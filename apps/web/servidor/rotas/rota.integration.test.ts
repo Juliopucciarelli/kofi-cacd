@@ -1,7 +1,7 @@
 import { ErroDominio } from '@kofi/core';
-import { obterPrisma } from '@kofi/db';
+import { obterPrisma, semear } from '@kofi/db';
 import { definirCapturador } from '@kofi/integracoes';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../teste/sessao';
 import { logger } from '../log';
@@ -23,6 +23,11 @@ function chamar(rota: ReturnType<typeof rotaAluno>, opcoes: { cookie?: string; c
 const servico = vi.fn(async () => ({ ok: true }));
 const rotaDeAluno = rotaAluno({ saida: z.object({ ok: z.boolean() }), executar: servico });
 const rotaDeAdmin = rotaAdmin({ saida: z.object({ ok: z.boolean() }), executar: servico });
+
+// Os limites de login e de API vêm de configuracoes.
+beforeAll(async () => {
+  await semear(obterPrisma());
+});
 
 beforeEach(() => {
   usarAmbienteWebDeTeste();
@@ -195,4 +200,18 @@ describe('rotaAluno e rotaAdmin', () => {
     expect(resposta.headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
     expect(registrar.mock.calls[0]?.[0]).toMatchObject({ status: 401, metodo: 'GET', rota: '/api/v1/teste' });
   });
+
+  it('BASE-39 a 121ª requisição do mesmo usuário em 1 minuto responde 429 limite_excedido com Retry-After', async () => {
+    const { cookie } = await entrarComo('aluno', 'aluno39@kofi.test');
+    const status = [];
+    for (let vez = 0; vez < 120; vez += 1) status.push((await chamar(rotaDeAluno, { cookie })).status);
+    expect(status.every((codigo) => codigo === 200)).toBe(true);
+    const resposta = await chamar(rotaDeAluno, { cookie });
+    expect(resposta.status).toBe(429);
+    expect(await resposta.json()).toEqual({
+      erro: { codigo: 'limite_excedido', mensagem: 'Muitas tentativas. Aguarde um instante e tente novamente.' },
+    });
+    expect(Number(resposta.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(servico).toHaveBeenCalledTimes(120);
+  }, 60_000);
 });

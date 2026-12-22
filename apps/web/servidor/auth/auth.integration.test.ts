@@ -1,10 +1,15 @@
-import { obterPrisma } from '@kofi/db';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { obterPrisma, semear } from '@kofi/db';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { authDeTeste, cookiesDe, pedido } from '../../teste/auth';
 import { criarAdminTeste } from '../../teste/fabricas';
 
 const SENHA = 'senha-forte-do-admin-123';
 const GOOGLE = { GOOGLE_CLIENT_ID: 'id-falso.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'segredo-falso' };
+
+// Os limites de login e de API vêm de configuracoes.
+beforeAll(async () => {
+  await semear(obterPrisma());
+});
 
 afterEach(() => {
   vi.restoreAllMocks();

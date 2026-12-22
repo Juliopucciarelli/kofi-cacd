@@ -1,8 +1,13 @@
 import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from '@kofi/contracts';
-import { obterPrisma } from '@kofi/db';
+import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { hashSenha, verificarSenha } from './senha';
+
+async function consumirLimitePorRegra(chave: string, regra: { window: number; max: number }) {
+  const { permitido, retryAfterSeg } = await consumirLimite(chave, regra.window, regra.max);
+  return { allowed: permitido, retryAfter: retryAfterSeg };
+}
 
 /** Configuração única do Better Auth sobre as tabelas do Kofi (BASE-18, BASE-24 a BASE-29). */
 export function criarAuth(ambiente: AmbienteWeb) {
@@ -76,6 +81,15 @@ export function criarAuth(ambiente: AmbienteWeb) {
       disableSignUp: true,
       minPasswordLength: 12,
       password: { hash: hashSenha, verify: verificarSenha },
+    },
+    // Contador no Postgres, ligado em todo ambiente; login limitado por IP (BASE-30, AD-004).
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      customStorage: { consume: (chave, regra) => consumirLimitePorRegra(`auth:${chave}`, regra) },
+      customRules: {
+        '/sign-in/*': async () => ({ window: 60, max: await lerConfiguracao('limite_login_por_minuto') }),
+      },
     },
     ...(google ? { socialProviders: google } : {}),
   });

@@ -9,9 +9,14 @@ export function authDeTeste(ajustes: Partial<Record<string, string>> = {}) {
 }
 
 /** Requisição ao handler do Better Auth, com corpo JSON e cookies opcionais. */
-export function pedido(caminho: string, opcoes: { metodo?: string; corpo?: unknown; cookie?: string; base?: string } = {}): Request {
+export function pedido(
+  caminho: string,
+  opcoes: { metodo?: string; corpo?: unknown; cookie?: string; base?: string; ip?: string } = {},
+): Request {
   const base = opcoes.base ?? BASE_URL;
-  const cabecalhos: Record<string, string> = { origin: base };
+  // Um IP por requisição, salvo quando o teste fixa um: o limite de login conta por IP (BASE-30).
+  const ip = opcoes.ip ?? `10.${Array.from(crypto.getRandomValues(new Uint8Array(3))).join('.')}`;
+  const cabecalhos: Record<string, string> = { origin: base, 'x-forwarded-for': ip };
   if (opcoes.corpo !== undefined) cabecalhos['content-type'] = 'application/json';
   if (opcoes.cookie) cabecalhos.cookie = opcoes.cookie;
   return new Request(`${base}/api/auth${caminho}`, {

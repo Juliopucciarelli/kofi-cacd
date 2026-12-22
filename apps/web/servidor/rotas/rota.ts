@@ -1,5 +1,6 @@
 import { CODIGOS_ERRO, type CodigoErro, ErroDominio } from '@kofi/core';
 import type { RespostaErro } from '@kofi/contracts';
+import { consumirLimite, lerConfiguracao } from '@kofi/db';
 import { capturarErro } from '@kofi/integracoes';
 import type { ZodType } from 'zod';
 import { obterAuth } from '../auth/auth';
@@ -60,7 +61,7 @@ async function lerEntrada<E>(requisicao: Request, schema: ZodType<E> | undefined
   return resultado.data;
 }
 
-/** Ordem: sessão → papel → entrada → serviço → saída. Toda resposta leva x-request-id e uma linha de log (BASE-43). */
+/** Ordem: sessão → papel → limite → entrada → serviço → saída. Toda resposta leva x-request-id e uma linha de log (BASE-43). */
 function criarRota(papel: Papel) {
   return function rota<E = undefined, S = unknown>(definicao: DefinicaoRota<E, S>) {
     return async (requisicao: Request, contexto: { params: Promise<Record<string, string | string[]>> }): Promise<Response> => {
@@ -76,6 +77,13 @@ function criarRota(papel: Papel) {
           usuarioId = sessao.user.id;
           // O papel vem do banco; aluno e admin têm rotas separadas (BASE-32, BASE-33, N4).
           if (sessao.user.papel !== papel) return respostaDeErro('sem_permissao');
+          // 120 requisições por minuto por usuário, contadas no Postgres (BASE-39).
+          const limite = await consumirLimite(`api:${sessao.user.id}`, 60, await lerConfiguracao('limite_requisicoes_por_minuto'));
+          if (!limite.permitido) {
+            const resposta = respostaDeErro('limite_excedido');
+            resposta.headers.set('Retry-After', String(limite.retryAfterSeg));
+            return resposta;
+          }
 
           const entrada = await lerEntrada(requisicao, definicao.entrada);
           const resultado = await definicao.executar({

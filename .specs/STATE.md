@@ -41,3 +41,9 @@
 - **Reason**: Sem Redis (PRD) e com mais de uma instância possível no Railway; o dono aprovou a tabela (req-000a, Q2).
 - **Trade-off**: Uma escrita no banco por requisição limitada; limpeza diária pelo job `limites.limpar`.
 - **Status**: active
+
+### AD-005
+- **Decision**: O design system do Kofi usa a paleta Petróleo, Esmeralda e Areia e as fontes Source Sans 3 (interface e Livro Vivo) e Source Serif 4 (títulos principais), com tokens em português no `@theme` do Tailwind v4, conforme `.agents/skills/kofi-cacd/references/front-design-system.md`. Substitui o teal `#14796f`, navy `#123a46`, gold `#c89b3c` e a Inter que a PRD v2.1 citava.
+- **Reason**: Premissas de design do dono (2026-12-22), que chamou a troca de "decisão definitiva". Tons abaixo do WCAG AA foram escurecidos com a aprovação dele.
+- **Trade-off**: O protótipo `04_Prototipo_Interativo_Kofi_CACD_ABRA_AQUI.html` segue com as cores antigas e não serve mais de referência de cor; vale para fluxo e conteúdo.
+- **Status**: active

@@ -24,7 +24,7 @@ const form = useForm<SalvarNotaReq>({
 **Rótulos e ajuda**
 - Rótulo sempre visível, acima do campo. **Placeholder não substitui rótulo** (use só para exemplo de formato).
 - Como quase todos os campos são obrigatórios, marque os opcionais com "(opcional)".
-- Texto de ajuda abaixo do rótulo, em `text-sm text-texto-secundario`.
+- Texto de ajuda abaixo do rótulo, em `text-meta text-texto-secundario`.
 - Campos com limite mostram contador (`1.050 / 1.200`), que fica `aviso` a 90% e `perigo` no limite.
 
 **Validação e erros**

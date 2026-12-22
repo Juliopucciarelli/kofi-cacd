@@ -1,0 +1,90 @@
+import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from '@kofi/contracts';
+import { obterPrisma } from '@kofi/db';
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { hashSenha, verificarSenha } from './senha';
+
+/** Configuração única do Better Auth sobre as tabelas do Kofi (BASE-18, BASE-24 a BASE-29). */
+export function criarAuth(ambiente: AmbienteWeb) {
+  const google =
+    ambiente.GOOGLE_CLIENT_ID && ambiente.GOOGLE_CLIENT_SECRET
+      ? { google: { clientId: ambiente.GOOGLE_CLIENT_ID, clientSecret: ambiente.GOOGLE_CLIENT_SECRET } }
+      : undefined;
+
+  return betterAuth({
+    baseURL: ambiente.BETTER_AUTH_URL,
+    secret: ambiente.BETTER_AUTH_SECRET,
+    database: prismaAdapter(obterPrisma(), { provider: 'postgresql' }),
+    // O Prisma gera o id em UUID v7 (@default(uuid(7)), AD-001).
+    advanced: { database: { generateId: false } },
+    user: {
+      modelName: 'usuarios',
+      fields: {
+        name: 'nome',
+        emailVerified: 'email_verificado',
+        image: 'imagem_url',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+      },
+      // O papel nunca vem do cliente: o banco põe 'aluno' (BASE-28, N6).
+      additionalFields: {
+        papel: { type: 'string', input: false, required: false, defaultValue: 'aluno' },
+        ativo: { type: 'boolean', input: false, required: false, defaultValue: true },
+      },
+    },
+    session: {
+      modelName: 'sessoes',
+      fields: {
+        userId: 'usuario_id',
+        expiresAt: 'expires_at',
+        ipAddress: 'ip_address',
+        userAgent: 'user_agent',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+      },
+      // cookieCache fica desligado: a sessão é lida do banco a cada requisição (BASE-27, N7).
+    },
+    account: {
+      modelName: 'contas',
+      fields: {
+        userId: 'usuario_id',
+        accountId: 'account_id',
+        providerId: 'provider_id',
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        idToken: 'id_token',
+        accessTokenExpiresAt: 'access_token_expires_at',
+        refreshTokenExpiresAt: 'refresh_token_expires_at',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+      },
+      // Login Google com e-mail de conta existente é recusado (Q3, BASE-26, N5).
+      accountLinking: { disableImplicitLinking: true },
+    },
+    verification: {
+      modelName: 'verificacoes',
+      fields: {
+        identifier: 'identificador',
+        value: 'valor',
+        expiresAt: 'expires_at',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+      },
+    },
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: 12,
+      password: { hash: hashSenha, verify: verificarSenha },
+    },
+    ...(google ? { socialProviders: google } : {}),
+  });
+}
+
+let instancia: ReturnType<typeof criarAuth> | undefined;
+
+/** A instância do processo, criada na primeira requisição com o ambiente validado. */
+export function obterAuth(): ReturnType<typeof criarAuth> {
+  instancia ??= criarAuth(lerAmbiente(EsquemaAmbienteWeb, process.env));
+  return instancia;
+}

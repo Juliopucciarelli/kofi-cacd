@@ -24,7 +24,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
   Where: `migrations/1_ajustes_fundacao`, `schema.prisma` (`@default(uuid(7))`), `packages/core/src/ids/`, `packages/core/src/cripto/`, `packages/db/src/consultas/usuarios.ts`.
 - [x] **S5** Configurações e seed - BASE-19, BASE-20, BASE-22, BASE-23
   Where: `packages/contracts/src/configuracoes.ts`, `packages/db/src/consultas/configuracoes.ts`, `packages/db/seed/`.
-- [ ] **S6** Better Auth - BASE-18, BASE-24..29
+- [x] **S6** Better Auth - BASE-18, BASE-24..29
   Where: `apps/web/servidor/auth/`, `apps/web/app/api/auth/[...all]/route.ts`, `apps/web/teste/fabricas.ts`. BASE-26 simula o retorno do Google com `fetch` interceptado no teste, sem rede.
 - [ ] **S7** Wrappers de rota, erros e log por requisição - BASE-31..38, BASE-40, BASE-43
   Where: `packages/core/src/erros.ts`, `packages/contracts/src/erros.ts`, `apps/web/servidor/rotas/`, rotas de teste em `apps/web/teste/`.

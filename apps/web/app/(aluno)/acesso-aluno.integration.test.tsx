@@ -10,6 +10,8 @@ import LayoutAluno from './layout';
 // O layout lê os cabeçalhos da requisição; aqui eles vêm do caso de teste.
 const requisicaoAtual = vi.hoisted(() => ({ cabecalhos: new Headers() }));
 vi.mock('next/headers', () => ({ headers: async () => requisicaoAtual.cabecalhos }));
+// Fora do roteador do Next não há caminho atual; o redirect continua o de verdade.
+vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), usePathname: () => '/inicio' }));
 
 function cabecalhosCom(cookie?: string): Headers {
   return new Headers(cookie ? { cookie } : {});

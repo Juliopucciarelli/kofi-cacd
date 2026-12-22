@@ -11,10 +11,17 @@
     "./estilos/tokens.css": "./src/estilos/tokens.css"
   },
   "peerDependencies": {
+    "next": "16.5.3",
     "react": "19.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
+    "next": "16.5.3",
     "react": "19.3.1"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "lucide-react": "1.94.0",
+    "tailwind-merge": "3.7.3"
   }
 }

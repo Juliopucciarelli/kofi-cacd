@@ -1,1 +1,1 @@
-export { CascaAplicacao } from './componentes/casca/casca-aplicacao.js';
+export { CascaAplicacao, itemAtivo, type ItemNavegacao, type RecursoTopo } from './componentes/casca/casca-aplicacao.js';

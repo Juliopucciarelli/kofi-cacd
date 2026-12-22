@@ -17,16 +17,16 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
   Gate also runs: `apps/web/app/layout.test.tsx` (BASE-52)
 - [x] **S2** Regra de lint contra cor solta - CASCA-03
   Where: `eslint.config.*`, `ferramentas/exemplos/lint/`, `ferramentas/lint.test.ts`
-- [ ] **S3** Menu lateral do aluno, disponibilidade e item ativo - CASCA-06..10, CASCA-14
-  Where: `apps/web/navegacao/`, `packages/ui/src/utilitarios/cn.ts`, `packages/ui/src/componentes/{selo,botao}.tsx`, `componentes/casca/{menu-lateral,barra-superior}.tsx`, `primitivos/dica.tsx`, `app/(aluno)/_casca/casca-aluno.tsx`
+- [x] **S3** Menu lateral do aluno, disponibilidade e item ativo - CASCA-06..10, CASCA-14
+  Where: `apps/web/navegacao/`, `packages/ui/src/utilitarios/cn.ts`, `packages/ui/src/componentes/selo.tsx`, `componentes/casca/casca-aplicacao.tsx`, `app/(aluno)/_casca/casca-aluno.tsx`, Testing Library e jsdom
 - [ ] **S4** Catálogo de mensagens, `Aviso` e o motivo em `/` - CASCA-29, CASCA-32..34, CASCA-45
   Where: `packages/ui/src/mensagens/`, `componentes/aviso.tsx`, `apps/web/app/page.tsx`, exemplo de catálogo incompleto em `ferramentas/exemplos/`
 - [ ] **S5** `apiCliente`, `ErroApi` e provedor de dados - CASCA-35..41
   Where: `apps/web/cliente/{api-cliente.ts,provedor-dados.tsx}`, `app/provedores.tsx`
 - [ ] **S6** Toasts, `EstadoVazio` e `EstadoErro` - CASCA-23..28, CASCA-30, CASCA-31
-  Where: `packages/ui/src/feedback/`, `primitivos/toast.tsx`, `componentes/{estado-vazio,estado-erro}.tsx`, `app/provedores.tsx`
+  Where: `packages/ui/src/feedback/`, `primitivos/toast.tsx`, `componentes/{botao,estado-vazio,estado-erro}.tsx`, `app/provedores.tsx`
 - [ ] **S7** Menu da conta, "Sair", menu no celular e ordem do Tab - CASCA-11..13, CASCA-15
-  Where: `componentes/casca/{menu-conta,painel-menu}.tsx`, `primitivos/{menu-suspenso,painel}.tsx`, `apps/web/cliente/sessao.ts`, `casca-aluno.tsx`
+  Where: `componentes/casca/{menu-conta,painel-menu}.tsx`, `primitivos/{menu-suspenso,painel,dica}.tsx` (a dica dos ícones entre 768 e 1023px), `apps/web/cliente/sessao.ts`, `casca-aluno.tsx`
 - [ ] **S8** Casca do Admin e acesso por papel - CASCA-16, CASCA-17, CASCA-19..22
   Where: `apps/web/app/admin/{layout.tsx,page.tsx,_casca/casca-admin.tsx}`, `ITENS_ADMIN`, `servidor/acesso/`
 - [ ] **S9** PWA: manifest, link e ícones - CASCA-42..44

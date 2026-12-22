@@ -57,7 +57,7 @@ flowchart LR
 ```
 
 **Onde as regras rodam.** Toda regra que muda o que o usuário vê fica numa função pura ou de servidor
-com teste: quem acessa (`decidirAcessoPagina`, integração), quais itens aparecem (`itensVisiveis`,
+com teste: quem acessa (`decidirAcessoPagina`, integração), quais itens aparecem (`visiveis`,
 unidade), qual texto aparece (`mensagemDoErro`, unidade), o que o `apiCliente` lança (unidade). Os
 componentes só exibem o que recebem.
 
@@ -100,7 +100,7 @@ componentes só exibem o que recebem.
 ### Como o `apps/web` consome o `packages/ui`
 
 Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
-- `packages/ui/tsconfig.json` acrescenta `"jsx": "react-jsx"`, `"lib": ["ES2023", "DOM", "DOM.Iterable"]` e exclui `src/**/*.test.tsx`. O `tsc` preserva a diretiva `'use client'` no topo de cada arquivo emitido.
+- `packages/ui/tsconfig.json` acrescenta `"jsx": "react-jsx"`, `"lib": ["ES2023", "DOM", "DOM.Iterable"]`, `"module": "ESNext"`, `"moduleResolution": "Bundler"` e exclui `src/**/*.test.tsx`. O `tsc` preserva a diretiva `'use client'` no topo de cada arquivo emitido.
 - `packages/ui/package.json`: `exports` ganha `"./estilos/tokens.css": "./src/estilos/tokens.css"` (CSS não passa pelo `tsc`; o `@import` do Tailwind resolve pelo `exports`). Componentes, feedback, mensagens e `cn` saem do `"."` (`src/index.ts`), já existente. `react`, `react-dom` e `next` como `peerDependencies` (com as mesmas versões fixas em `devDependencies`), `@types/react` em `devDependencies`, e as bibliotecas da tabela abaixo em `dependencies`.
 - `apps/web/package.json` ganha `"@kofi/ui": "workspace:*"`. O `next build` lê `dist/`, que o `tsc -b` da raiz gera antes (`package.json` raiz, script `build`); os testes leem `src/` pela condição `kofi-fonte`.
 
@@ -170,7 +170,7 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 - **Interfaces**:
   - `ITENS_ALUNO` (os 10 de CASCA-07, com ícone lucide e `gratis` em Raio-X, Cronograma e Meu Caderno); `ITENS_ADMIN` (os 16 de CASCA-17, rotas `/admin/admins`, `/admin/concursos`, `/admin/assuntos`, `/admin/questoes`, `/admin/conteudos`, `/admin/atualidades`, `/admin/simulados`, `/admin/alertas`, `/admin/alunos`, `/admin/lgpd`, `/admin/planos`, `/admin/nps`, `/admin/metricas`, `/admin/configuracoes`, `/admin/editais`, `/admin/feriados`, das pastas do roteiro §4); `RECURSOS_TOPO` (`busca`, `sineta`, `ajuda`).
   - `DISPONIVEIS: ReadonlySet<ChaveNavegacao>` = `{'inicio'}`, uma linha por feature.
-  - `itensVisiveis(itens, disponiveis = DISPONIVEIS)` e `recursosVisiveis(...)` (puras).
+  - `visiveis(lista, disponiveis = DISPONIVEIS)` (pura), para os itens do menu e os recursos da barra.
   - `ROTAS_PUBLICAS = ['/']` (028a acrescenta as páginas legais).
 
 ### Acesso às páginas
@@ -243,7 +243,7 @@ Nenhuma mudança no banco. Tipos novos (`ItemNavegacao`, `Mensagem`, `ChaveErroC
 | Suporte do Tailwind a `--text-*--letter-spacing` não confirmado na doc lida | `front-design-system.md` §8 | `text-display` sem o `-0.02em` | Conferir no código do `tailwindcss` instalado na S1; se não houver, usar `--text-display--letter-spacing` → `tracking-*` no componente via token `--tracking-titulo` |
 | `@theme` com `var()` de fonte exige `@theme inline` | `front-design-system.md` §8 | Fonte não aplicada | O `tokens.css` separa as fontes em `@theme inline`; o doc §8 é corrigido no mesmo commit |
 | `ImageResponse` (`next/og`) dentro do Vitest | `apps/web/app/icones/[tamanho]/route.tsx` | Teste dos ícones pode não rodar fora do Next | Se não rodar no Vitest, os PNG são gerados uma vez por script e versionados em `apps/web/public/icones/`, e o teste lê os arquivos |
-| `packages/ui` compila com `moduleResolution: NodeNext`, e `next/link`/`next/navigation` não têm `exports` no pacote `next` | `packages/ui/src/componentes/casca/*` | `tsc -b` pode recusar o import sem extensão | Conferir na S2; se recusar, importar `next/link.js` e `next/navigation.js`, que o bundler do Next resolve igual |
+| `packages/ui` com `moduleResolution: NodeNext` recusa `next/link` e `next/navigation` (o pacote `next` não tem `exports`) | `packages/ui/tsconfig.json` | `tsc -b` falha | Resolvido na S3: o `tsconfig` do `packages/ui` usa `module: ESNext` e `moduleResolution: Bundler`, porque só o bundler do Next e o Vitest leem o pacote |
 | `next build` baixa as fontes do Google | `apps/web/app/layout.tsx` | Build sem rede falha | CI tem rede; registrar no `README` de desenvolvimento |
 
 ---

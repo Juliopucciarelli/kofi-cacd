@@ -15,7 +15,7 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
 - [x] **S1** Casca mínima do aluno em `/inicio`, protegida pelo proxy, com tokens e fontes - CASCA-01, CASCA-02, CASCA-04, CASCA-05, CASCA-18
   Where: `packages/ui` (`tsconfig`, `package.json`, `estilos/tokens.css`, `componentes/casca/casca-aplicacao.tsx` só com barra e `<main>`), `apps/web` (`package.json`, `postcss.config.mjs`, `app/globals.css`, `app/layout.tsx`, `app/(aluno)/layout.tsx`, `app/(aluno)/inicio/page.tsx`, `proxy.ts`, `servidor/acesso/`), `vitest.config.ts` (arquivos `.integration.test.tsx` no projeto `integracao`), `knip.json`, `docs/engenharia/bibliotecas.md`, `front-design-system.md` §8 e `node scripts/sync-skills.mjs`
   Gate also runs: `apps/web/app/layout.test.tsx` (BASE-52)
-- [ ] **S2** Regra de lint contra cor solta - CASCA-03
+- [x] **S2** Regra de lint contra cor solta - CASCA-03
   Where: `eslint.config.*`, `ferramentas/exemplos/lint/`, `ferramentas/lint.test.ts`
 - [ ] **S3** Menu lateral do aluno, disponibilidade e item ativo - CASCA-06..10, CASCA-14
   Where: `apps/web/navegacao/`, `packages/ui/src/utilitarios/cn.ts`, `packages/ui/src/componentes/{selo,botao}.tsx`, `componentes/casca/{menu-lateral,barra-superior}.tsx`, `primitivos/dica.tsx`, `app/(aluno)/_casca/casca-aluno.tsx`

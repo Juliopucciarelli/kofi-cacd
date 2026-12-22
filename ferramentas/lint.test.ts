@@ -58,6 +58,34 @@ describe('pnpm lint', () => {
     expect(erros.map((erro) => erro.ruleId)).not.toContain('no-restricted-properties');
   }, 60_000);
 
+  describe('CASCA-03 cor solta em .tsx de apps/web e packages/ui', () => {
+    const caminhos = ['apps/web/app/exemplo.tsx', 'packages/ui/src/componentes/exemplo.tsx'];
+    const casos = caminhos.flatMap((caminho) => [
+      ['cor-hexadecimal.tsx', caminho, [2]],
+      ['cor-rgb.tsx', caminho, [2, 2]],
+      ['valor-arbitrario.tsx', caminho, [2]],
+    ]) as [string, string, number[]][];
+
+    it.each(casos)('CASCA-03 falha com %s em %s, citando a linha', async (exemplo, caminho, linhas) => {
+      const { arquivo, erros } = await errosDoExemplo(exemplo, caminho);
+      expect(arquivo.replaceAll('\\', '/')).toMatch(new RegExp(`${caminho.replaceAll('.', '\\.')}$`));
+      const daRegra = erros.filter((erro) => erro.ruleId === 'kofi/sem-cor-solta');
+      expect(daRegra.map((erro) => erro.line)).toEqual(linhas);
+    }, 60_000);
+
+    it.each(caminhos)('CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em %s', async (caminho) => {
+      const { erros } = await errosDoExemplo('cor-com-token.tsx', caminho);
+      expect(erros).toEqual([]);
+    }, 60_000);
+
+    it('CASCA-03 pnpm lint imprime arquivo:linha do erro', async () => {
+      const codigo = readFileSync('ferramentas/exemplos/lint/cor-hexadecimal.tsx', 'utf8');
+      const resultados = await eslint.lintText(codigo, { filePath: 'apps/web/app/exemplo.tsx' });
+      const saida = await (await eslint.loadFormatter('stylish')).format(resultados);
+      expect(saida.replaceAll('\\', '/')).toMatch(/apps\/web\/app\/exemplo\.tsx\s+2:\d+\s+error .* kofi\/sem-cor-solta/);
+    }, 60_000);
+  });
+
   it('BASE-14 falha quando apps/web/app importa @kofi/core/cripto', async () => {
     const { erros } = await errosDoExemplo('importa-cripto.ts', 'apps/web/app/exemplo.tsx');
     expect(erros.map((erro) => erro.ruleId)).toContain('no-restricted-imports');

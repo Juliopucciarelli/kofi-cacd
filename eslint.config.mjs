@@ -12,6 +12,31 @@ const ARQUIVOS_WEB = ['apps/web/**/*.{ts,tsx,js,jsx,mjs}'];
 const apenasNoWeb = (configs) =>
   configs.map((config) => ({ ...config, files: config.files ?? ARQUIVOS_WEB }));
 
+// CASCA-03 e N6: cor e medida só por token do design system. Procura em cada texto do arquivo
+// hexadecimal, rgb()/hsl() e valor arbitrário do Tailwind (`p-[13px]`); variante `data-[...]:` passa.
+const COR_SOLTA = [
+  { padrao: /(?<![\w&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/i, tipo: 'cor hexadecimal' },
+  { padrao: /\b(?:rgba?|hsla?)\(/i, tipo: 'cor rgb()/hsl()' },
+  { padrao: /(?<![\w-])[\w-]+-\[[^\]\s]+\](?!:)/, tipo: 'valor arbitrário do Tailwind' },
+];
+
+const semCorSolta = {
+  meta: { type: 'problem', schema: [] },
+  create(contexto) {
+    const conferir = (no, texto) => {
+      const achado = COR_SOLTA.find(({ padrao }) => padrao.test(texto));
+      if (achado) {
+        contexto.report({ node: no, message: `${achado.tipo} solta: use um token de packages/ui/src/estilos/tokens.css.` });
+      }
+    };
+    return {
+      Literal: (no) => typeof no.value === 'string' && conferir(no, no.value),
+      TemplateElement: (no) => conferir(no, no.value.raw),
+      JSXText: (no) => conferir(no, no.value),
+    };
+  },
+};
+
 export default defineConfig([
   globalIgnores([
     '**/node_modules/**',
@@ -82,6 +107,11 @@ export default defineConfig([
         { paths: [{ name: '@kofi/core/cripto', message: 'A cifra roda só no servidor (apps/web/servidor).' }] },
       ],
     },
+  },
+  {
+    files: ['apps/web/**/*.tsx', 'packages/ui/**/*.tsx'],
+    plugins: { kofi: { rules: { 'sem-cor-solta': semCorSolta } } },
+    rules: { 'kofi/sem-cor-solta': 'error' },
   },
   {
     // Scripts de ferramenta escrevem no terminal.

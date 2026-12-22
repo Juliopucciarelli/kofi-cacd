@@ -1,0 +1,1339 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/gerado/prisma"
+  previewFeatures     = ["partialIndexes"]
+  importFileExtension = "js"
+  moduleFormat        = "esm"
+  runtime             = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model agenda_ausencias {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id  String    @db.Uuid
+  concurso_id String    @db.Uuid
+  data_inicio DateTime  @db.Date
+  data_fim    DateTime  @db.Date
+  motivo      String?   @db.VarChar(140)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  concursos   concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios    usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, concurso_id, data_inicio], map: "idx_ausencias_usuario_concurso")
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model ajuda_artigos {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoria_id     String           @db.Uuid
+  slug             String           @unique @db.VarChar(120)
+  titulo           String           @db.VarChar(220)
+  corpo_md         String
+  publicado        Boolean          @default(true)
+  ordem            Int              @default(0) @db.SmallInt
+  created_at       DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime         @default(now()) @db.Timestamptz(6)
+  ajuda_categorias ajuda_categorias @relation(fields: [categoria_id], references: [id], onUpdate: NoAction)
+  ajuda_votos      ajuda_votos[]
+}
+
+model ajuda_categorias {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug          String          @unique @db.VarChar(80)
+  nome          String          @db.VarChar(140)
+  ordem         Int             @default(0) @db.SmallInt
+  ajuda_artigos ajuda_artigos[]
+}
+
+model ajuda_votos {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  artigo_id     String        @db.Uuid
+  usuario_id    String?       @db.Uuid
+  util          Boolean
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  ajuda_artigos ajuda_artigos @relation(fields: [artigo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios      usuarios?     @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+}
+
+model alerta_leituras {
+  alerta_id  String   @db.Uuid
+  usuario_id String   @db.Uuid
+  lido_em    DateTime @default(now()) @db.Timestamptz(6)
+  alertas    alertas  @relation(fields: [alerta_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios   usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([alerta_id, usuario_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model alerta_vinculos {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alerta_id  String    @db.Uuid
+  assunto_id String?   @db.Uuid
+  questao_id String?   @db.Uuid
+  alertas    alertas   @relation(fields: [alerta_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  assuntos   assuntos? @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  questoes   questoes? @relation(fields: [questao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([assunto_id], map: "idx_alerta_vinculos_assunto", where: raw("(assunto_id IS NOT NULL)"))
+  @@index([questao_id], map: "idx_alerta_vinculos_questao", where: raw("(questao_id IS NOT NULL)"))
+}
+
+model alertas {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id     String            @db.Uuid
+  titulo          String            @db.VarChar(220)
+  corpo_md        String
+  severidade      severidade_alerta @default(importante)
+  ativo           Boolean           @default(true)
+  criado_por      String?           @db.Uuid
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  alerta_leituras alerta_leituras[]
+  alerta_vinculos alerta_vinculos[]
+  concursos       concursos         @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios        usuarios?         @relation(fields: [criado_por], references: [id], onUpdate: NoAction)
+}
+
+model assinaturas {
+  id                                                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id                                            String            @db.Uuid
+  concurso_id                                           String            @db.Uuid
+  plano_preco_id                                        String            @db.Uuid
+  produto_codigo                                        String            @db.VarChar(48)
+  escopo_extra                                          String?           @db.VarChar(32)
+  status                                                status_assinatura @default(pendente)
+  cortesia                                              Boolean           @default(false)
+  motivo_cortesia                                       String?
+  concedida_por_admin_id                                String?           @db.Uuid
+  inicio_em                                             DateTime          @default(now()) @db.Timestamptz(6)
+  fim_em                                                DateTime          @db.Timestamptz(6)
+  arrependimento_ate                                    DateTime?         @db.Timestamptz(6)
+  cancelada_em                                          DateTime?         @db.Timestamptz(6)
+  aviso_30d_enviado_em                                  DateTime?         @db.Timestamptz(6)
+  aviso_7d_enviado_em                                   DateTime?         @db.Timestamptz(6)
+  created_at                                            DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at                                            DateTime          @default(now()) @db.Timestamptz(6)
+  usuarios_assinaturas_concedida_por_admin_idTousuarios usuarios?         @relation("assinaturas_concedida_por_admin_idTousuarios", fields: [concedida_por_admin_id], references: [id], onUpdate: NoAction)
+  concursos                                             concursos         @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  planos_precos                                         planos_precos     @relation(fields: [plano_preco_id], references: [id], onUpdate: NoAction)
+  usuarios_assinaturas_usuario_idTousuarios             usuarios          @relation("assinaturas_usuario_idTousuarios", fields: [usuario_id], references: [id], onUpdate: NoAction)
+  pagamentos                                            pagamentos[]
+
+  @@index([usuario_id, concurso_id, status, fim_em(sort: Desc)], map: "idx_assinaturas_usuario_ativas")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model assuntos {
+  id                           String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id                  String                      @db.Uuid
+  pai_id                       String?                     @db.Uuid
+  codigo                       String                      @db.VarChar(64)
+  nivel_arvore                 Int                         @db.SmallInt
+  ordem                        Int                         @default(0)
+  ordem_edital                 Int                         @default(0)
+  nome                         String                      @db.VarChar(300)
+  codigo_edital_literal        String?                     @db.VarChar(120)
+  escopo_fase                  escopo_fase_assunto         @default(a_fase_tps)
+  descritor_analitico          String?
+  fronteira_entra              String?
+  fronteira_exclui             String?
+  incidencia_2003_2018         Int                         @default(0)
+  incidencia_2024_2026         Int                         @default(0)
+  incidencia_discursivas       Int                         @default(0)
+  incidencia_propria           Decimal                     @default(0.00) @db.Decimal(10, 2)
+  incidencia_indice_peso_total Decimal                     @default(0.00) @db.Decimal(10, 2)
+  faixa_incidencia_ref         String?                     @db.Char(1)
+  alvo_acerto                  Int                         @default(95) @db.SmallInt
+  min_respostas                Int                         @default(10) @db.SmallInt
+  janela                       Int                         @default(20) @db.SmallInt
+  bibliografia_primaria_md     String?
+  ativo                        Boolean                     @default(true)
+  created_at                   DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                   DateTime                    @default(now()) @db.Timestamptz(6)
+  alerta_vinculos              alerta_vinculos[]
+  concursos                    concursos                   @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  assuntos                     assuntos?                   @relation("assuntosToassuntos", fields: [pai_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  other_assuntos               assuntos[]                  @relation("assuntosToassuntos")
+  atualidades_assuntos         atualidades_assuntos[]
+  base_conhecimento            base_conhecimento[]
+  base_conhecimento_eventos    base_conhecimento_eventos[]
+  caderno_erros                caderno_erros[]
+  caderno_notas                caderno_notas[]
+  conteudo_assuntos            conteudo_assuntos[]
+  discursivas_questoes         discursivas_questoes[]
+  edital_assuntos              edital_assuntos[]
+  flashcards_cartoes           flashcards_cartoes[]
+  questao_assuntos             questao_assuntos[]
+  tarefas                      tarefas[]
+
+  @@unique([concurso_id, codigo], map: "uq_assuntos_concurso_codigo")
+  @@index([concurso_id, nivel_arvore, ordem], map: "idx_assuntos_concurso_nivel_ordem")
+  @@index([pai_id], map: "idx_assuntos_pai")
+}
+
+model atualidades_assuntos {
+  dossie_id           String              @db.Uuid
+  assunto_id          String              @db.Uuid
+  assuntos            assuntos            @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  atualidades_dossies atualidades_dossies @relation(fields: [dossie_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([dossie_id, assunto_id])
+}
+
+model atualidades_dossies {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id          String                 @db.Uuid
+  codigo               String                 @db.VarChar(80)
+  semana_ref           DateTime               @db.Date
+  titulo               String                 @db.VarChar(260)
+  resumo               String
+  corpo_md             String
+  fontes_json          Json                   @default("[]")
+  amostra_free         Boolean                @default(false)
+  status               status_publicacao      @default(rascunho)
+  publicado_em         DateTime?              @db.Timestamptz(6)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  atualidades_assuntos atualidades_assuntos[]
+  concursos            concursos              @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+
+  @@unique([concurso_id, codigo], map: "uq_atualidades_concurso_codigo")
+}
+
+model auditoria {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ator_id     String?   @db.Uuid
+  acao        String    @db.VarChar(80)
+  entidade    String    @db.VarChar(64)
+  entidade_id String?   @db.Uuid
+  antes_json  Json?
+  depois_json Json?
+  ip_address  String?   @db.VarChar(64)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  usuarios    usuarios? @relation(fields: [ator_id], references: [id], onUpdate: NoAction)
+
+  @@index([entidade, entidade_id, created_at(sort: Desc)], map: "idx_auditoria_entidade")
+}
+
+model bancas {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sigla      String     @unique @db.VarChar(40)
+  nome       String     @db.VarChar(160)
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  editais    editais[]
+  questoes   questoes[]
+}
+
+model base_conhecimento {
+  usuario_id String              @db.Uuid
+  assunto_id String              @db.Uuid
+  status     status_conhecimento @default(nao_concluido)
+  updated_at DateTime            @default(now()) @db.Timestamptz(6)
+  assuntos   assuntos            @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios   usuarios            @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([usuario_id, assunto_id])
+}
+
+model base_conhecimento_eventos {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id      String              @db.Uuid
+  assunto_id      String              @db.Uuid
+  status_anterior status_conhecimento
+  status_novo     status_conhecimento
+  origem          String              @db.VarChar(40)
+  created_at      DateTime            @default(now()) @db.Timestamptz(6)
+  assuntos        assuntos            @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios        usuarios            @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, created_at(sort: Desc)], map: "idx_bc_eventos_usuario")
+}
+
+model caderno_erros {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id     String              @db.Uuid
+  concurso_id    String              @db.Uuid
+  questao_id     String              @db.Uuid
+  assunto_id     String              @db.Uuid
+  origem_erro    origem_erro_caderno @default(treino)
+  qtd_erros      Int                 @default(1)
+  status         status_erro_caderno @default(pendente)
+  ultimo_erro_em DateTime            @default(now()) @db.Timestamptz(6)
+  superado_em    DateTime?           @db.Timestamptz(6)
+  created_at     DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime            @default(now()) @db.Timestamptz(6)
+  assuntos       assuntos            @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  concursos      concursos           @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  questoes       questoes            @relation(fields: [questao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios       usuarios            @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([usuario_id, questao_id], map: "uq_caderno_erros_usuario_questao")
+  @@index([usuario_id, concurso_id, status, ultimo_erro_em(sort: Desc)], map: "idx_caderno_erros_fila")
+}
+
+model caderno_notas {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id         String              @db.Uuid
+  concurso_id        String              @db.Uuid
+  assunto_id         String              @db.Uuid
+  origem_tipo        origem_nota_caderno @default(livre)
+  origem_id          String?             @db.Uuid
+  trecho_selecionado String?
+  ancora_posicao     Json?
+  texto_md           String
+  created_at         DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime            @default(now()) @db.Timestamptz(6)
+  assuntos           assuntos            @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  concursos          concursos           @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios           usuarios            @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, origem_tipo, origem_id], map: "idx_caderno_notas_origem", where: raw("(origem_id IS NOT NULL)"))
+  @@index([usuario_id, concurso_id, assunto_id, created_at(sort: Desc)], map: "idx_caderno_notas_usuario_assunto")
+}
+
+model conclusoes_aula {
+  usuario_id   String    @db.Uuid
+  conteudo_id  String    @db.Uuid
+  concluido_em DateTime  @default(now()) @db.Timestamptz(6)
+  conteudos    conteudos @relation(fields: [conteudo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios     usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([usuario_id, conteudo_id])
+}
+
+model concursos {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sigla                  String                   @unique @db.VarChar(32)
+  nome                   String                   @db.VarChar(160)
+  dominio                String?                  @db.VarChar(160)
+  status                 status_concurso          @default(rascunho)
+  peso_acerto_padrao     Decimal                  @default(1.00) @db.Decimal(4, 2)
+  peso_erro_padrao       Decimal                  @default(-0.25) @db.Decimal(4, 2)
+  created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  agenda_ausencias       agenda_ausencias[]
+  alertas                alertas[]
+  assinaturas            assinaturas[]
+  assuntos               assuntos[]
+  atualidades_dossies    atualidades_dossies[]
+  caderno_erros          caderno_erros[]
+  caderno_notas          caderno_notas[]
+  configuracoes          configuracoes[]
+  consumo_free           consumo_free[]
+  conteudos              conteudos[]
+  cronogramas            cronogramas[]
+  discursivas_questoes   discursivas_questoes[]
+  discursivas_submissoes discursivas_submissoes[]
+  editais                editais?
+  eventos_produto        eventos_produto[]
+  flashcards_cartoes     flashcards_cartoes[]
+  ia_idiomas_estado      ia_idiomas_estado[]
+  ia_interacoes_log      ia_interacoes_log[]
+  importacoes            importacoes[]
+  nps_configuracoes      nps_configuracoes?
+  nps_respostas          nps_respostas[]
+  pagamentos             pagamentos[]
+  perfis_estudo          perfis_estudo[]
+  planos_precos          planos_precos[]
+  questoes               questoes[]
+  reportes_erro          reportes_erro[]
+  respostas              respostas[]
+  sessoes_treino_livre   sessoes_treino_livre[]
+  simulados              simulados[]
+  vouchers               vouchers[]
+}
+
+model configuracoes {
+  chave       String     @id @db.VarChar(120)
+  concurso_id String?    @db.Uuid
+  valor_json  Json
+  descricao   String?
+  updated_by  String?    @db.Uuid
+  updated_at  DateTime   @default(now()) @db.Timestamptz(6)
+  concursos   concursos? @relation(fields: [concurso_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios    usuarios?  @relation(fields: [updated_by], references: [id], onUpdate: NoAction)
+}
+
+model consumo_free {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id  String    @db.Uuid
+  concurso_id String    @db.Uuid
+  recurso     String    @db.VarChar(64)
+  recurso_id  String    @db.Uuid
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  concursos   concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios    usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([usuario_id, concurso_id, recurso, recurso_id], map: "uq_consumo_free_item")
+  @@index([usuario_id, concurso_id, recurso], map: "idx_consumo_free_contagem")
+}
+
+model contas {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id              String    @db.Uuid
+  provider_id             String    @db.VarChar(64)
+  account_id              String    @db.VarChar(255)
+  access_token            String?
+  refresh_token           String?
+  id_token                String?
+  access_token_expires_at DateTime? @db.Timestamptz(6)
+  scope                   String?
+  created_at              DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime  @default(now()) @db.Timestamptz(6)
+  usuarios                usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([provider_id, account_id], map: "uq_contas_provider_account")
+  @@index([usuario_id], map: "idx_contas_usuario")
+}
+
+model conteudo_assuntos {
+  conteudo_id String    @db.Uuid
+  assunto_id  String    @db.Uuid
+  assuntos    assuntos  @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  conteudos   conteudos @relation(fields: [conteudo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([conteudo_id, assunto_id])
+  @@index([assunto_id], map: "idx_conteudo_assuntos_assunto")
+}
+
+model conteudos {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id          String              @db.Uuid
+  codigo               String              @db.VarChar(80)
+  titulo               String              @db.VarChar(300)
+  trilha               trilha_estudo
+  duracao_estimada_min Int                 @default(90)
+  corpo_md             String
+  amostra_free         Boolean             @default(false)
+  status               status_publicacao   @default(publicado)
+  versao               Int                 @default(1)
+  created_at           DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime            @default(now()) @db.Timestamptz(6)
+  conclusoes_aula      conclusoes_aula[]
+  conteudo_assuntos    conteudo_assuntos[]
+  concursos            concursos           @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  midias               midias[]
+
+  @@unique([concurso_id, codigo], map: "uq_conteudos_concurso_codigo")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cronogramas {
+  id                  String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id          String                 @db.Uuid
+  concurso_id         String                 @db.Uuid
+  edital_id           String?                @db.Uuid
+  ativo               Boolean                @default(true)
+  dias_semana         Int[]                  @db.SmallInt
+  trilha_tempo_ref    trilha_estudo          @default(iniciante)
+  ritmo_mult          Decimal                @default(1.00) @db.Decimal(3, 2)
+  horas_semana        Decimal                @db.Decimal(4, 1)
+  data_inicio         DateTime               @default(dbgenerated("CURRENT_DATE")) @db.Date
+  data_final          DateTime               @db.Date
+  organizacao         organizacao_cronograma @default(ordem_edital)
+  folhas_selecionadas Json                   @default("[]")
+  folhas_fora         Json                   @default("[]")
+  created_at          DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime               @default(now()) @db.Timestamptz(6)
+  concursos           concursos              @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  editais             editais?               @relation(fields: [edital_id], references: [id], onUpdate: NoAction)
+  usuarios            usuarios               @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tarefas             tarefas[]
+
+  @@unique([usuario_id, concurso_id], map: "uq_cronogramas_ativo_usuario_concurso", where: raw("(ativo = true)"))
+}
+
+model dados_fiscais_usuario {
+  usuario_id        String   @id @db.Uuid
+  cpf_ciphertext    String
+  cpf_hash_busca    String   @db.Char(64)
+  nome_fiscal       String   @db.VarChar(200)
+  cep               String   @db.VarChar(16)
+  endereco_numero   String   @db.VarChar(32)
+  telefone          String?  @db.VarChar(32)
+  asaas_customer_id String?  @unique @db.VarChar(80)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime @default(now()) @db.Timestamptz(6)
+  usuarios          usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([cpf_hash_busca], map: "idx_dados_fiscais_cpf_hash")
+}
+
+model discursivas_questoes {
+  id                          String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id                 String                   @db.Uuid
+  codigo                      String                   @db.VarChar(80)
+  ano                         Int                      @db.SmallInt
+  banca                       String                   @db.VarChar(64)
+  disciplina                  String                   @db.VarChar(64)
+  rotulo_questao              String                   @db.VarChar(120)
+  tipo_tarefa                 String                   @db.VarChar(80)
+  idioma_resposta             String                   @default("pt-BR") @db.VarChar(24)
+  limite_oficial              String?                  @db.VarChar(120)
+  valor_pontos                Decimal                  @default(100.00) @db.Decimal(5, 2)
+  assunto_principal_id        String?                  @db.Uuid
+  assuntos_secundarios_ids    String[]                 @default([]) @db.Uuid
+  enunciado_oficial_verbatim  String
+  nota_atualizacao_2026       String?
+  rubrica_analitica_nc        Json
+  avaliacao_linguistica_banca Json
+  cinco_versoes_ancora        Json
+  amostra_free                Boolean                  @default(false)
+  ativo                       Boolean                  @default(true)
+  created_at                  DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime                 @default(now()) @db.Timestamptz(6)
+  assuntos                    assuntos?                @relation(fields: [assunto_principal_id], references: [id], onUpdate: NoAction)
+  concursos                   concursos                @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  discursivas_submissoes      discursivas_submissoes[]
+
+  @@unique([concurso_id, codigo], map: "uq_discursivas_concurso_codigo")
+  @@index([concurso_id, disciplina, ano(sort: Desc)], map: "idx_discursivas_concurso_disc_ano", where: raw("(ativo = true)"))
+}
+
+model discursivas_submissoes {
+  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id            String               @db.Uuid
+  concurso_id           String               @db.Uuid
+  discursiva_questao_id String               @db.Uuid
+  texto_resposta        String
+  contagem_palavras     Int                  @default(0)
+  nota_conteudo         Decimal?             @db.Decimal(5, 2)
+  nota_linguistica      Decimal?             @db.Decimal(5, 2)
+  nota_final            Decimal?             @db.Decimal(5, 2)
+  feedback_json         Json
+  is_degustacao_free    Boolean              @default(false)
+  chave_idempotencia    String?              @unique @db.VarChar(120)
+  created_at            DateTime             @default(now()) @db.Timestamptz(6)
+  concursos             concursos            @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  discursivas_questoes  discursivas_questoes @relation(fields: [discursiva_questao_id], references: [id], onUpdate: NoAction)
+  usuarios              usuarios             @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, concurso_id], map: "idx_disc_sub_degustacao", where: raw("(is_degustacao_free = true)"))
+  @@index([usuario_id, concurso_id, created_at(sort: Desc)], map: "idx_disc_sub_usuario_concurso")
+}
+
+model editais {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id     String            @unique(map: "uq_editais_proxima_prova_por_concurso", where: raw("(proxima_prova = true)")) @db.Uuid
+  banca_id        String?           @db.Uuid
+  numero          String            @db.VarChar(64)
+  titulo          String            @db.VarChar(220)
+  data_prova      DateTime?         @db.Date
+  proxima_prova   Boolean           @default(false)
+  ativo           Boolean           @default(true)
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  cronogramas     cronogramas[]
+  bancas          bancas?           @relation(fields: [banca_id], references: [id], onUpdate: NoAction)
+  concursos       concursos         @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  edital_assuntos edital_assuntos[]
+  questoes        questoes[]
+
+  @@unique([concurso_id, numero], map: "uq_editais_concurso_numero")
+}
+
+model edital_assuntos {
+  edital_id  String   @db.Uuid
+  assunto_id String   @db.Uuid
+  assuntos   assuntos @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  editais    editais  @relation(fields: [edital_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([edital_id, assunto_id])
+}
+
+model eventos_produto {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id     String?    @db.Uuid
+  concurso_id    String?    @db.Uuid
+  nome_evento    String     @db.VarChar(80)
+  ponto_bloqueio String?    @db.VarChar(80)
+  metadata_json  Json       @default("{}")
+  created_at     DateTime   @default(now()) @db.Timestamptz(6)
+  concursos      concursos? @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios       usuarios?  @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+
+  @@index([nome_evento, created_at(sort: Desc)], map: "idx_eventos_produto_nome_data")
+}
+
+model feriados {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  data_feriado DateTime @unique @db.Date
+  nome         String   @db.VarChar(160)
+  nacional     Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model flashcards_cartoes {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id           String                 @db.Uuid
+  assunto_id            String                 @db.Uuid
+  codigo                String                 @db.VarChar(80)
+  ordem                 Int                    @db.SmallInt
+  nivel_alvo            trilha_estudo          @default(iniciante)
+  tipo_card             String                 @db.VarChar(64)
+  frente_pergunta       String
+  verso_resposta_direta String
+  ancora_referencia     String?
+  ativo                 Boolean                @default(true)
+  created_at            DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime               @default(now()) @db.Timestamptz(6)
+  assuntos              assuntos               @relation(fields: [assunto_id], references: [id], onUpdate: NoAction)
+  concursos             concursos              @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  flashcards_progresso  flashcards_progresso[]
+
+  @@unique([concurso_id, codigo], map: "uq_flashcards_concurso_codigo")
+  @@index([assunto_id, ordem], map: "idx_flashcards_assunto_ordem", where: raw("(ativo = true)"))
+}
+
+model flashcards_progresso {
+  usuario_id         String             @db.Uuid
+  cartao_id          String             @db.Uuid
+  stability          Float              @default(0.0)
+  difficulty         Float              @default(0.0)
+  reps               Int                @default(0)
+  lapses             Int                @default(0)
+  state              Int                @default(0) @db.SmallInt
+  last_review_at     DateTime?          @db.Timestamptz(6)
+  due_at             DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime           @default(now()) @db.Timestamptz(6)
+  flashcards_cartoes flashcards_cartoes @relation(fields: [cartao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios           usuarios           @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([usuario_id, cartao_id])
+  @@index([usuario_id, due_at], map: "idx_flashcards_progresso_due")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ia_idiomas_estado {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id             String    @db.Uuid
+  concurso_id            String    @db.Uuid
+  frente                 String    @db.VarChar(16)
+  diagnostico_concluido  Boolean   @default(false)
+  tijolo_atual           String    @default("DIAGNOSTICO") @db.VarChar(24)
+  rodadas_limpas         Int       @default(0) @db.SmallInt
+  lista_viva_json        Json      @default("[]")
+  ultimo_exercicio_json  Json?
+  interacoes_free_usadas Int       @default(0) @db.SmallInt
+  interacoes_mes_usadas  Int       @default(0) @db.SmallInt
+  mes_ref                String    @default(dbgenerated("to_char(now(), 'YYYY-MM'::text)")) @db.Char(7)
+  created_at             DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime  @default(now()) @db.Timestamptz(6)
+  concursos              concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios               usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([usuario_id, concurso_id, frente], map: "uq_ia_idiomas_usuario_concurso_frente")
+}
+
+model ia_interacoes_log {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id         String    @db.Uuid
+  concurso_id        String    @db.Uuid
+  modulo             String    @db.VarChar(32)
+  frente_ou_disc     String?   @db.VarChar(32)
+  modelo             String    @db.VarChar(64)
+  tokens_input       Int       @default(0)
+  tokens_cache_read  Int       @default(0)
+  tokens_output      Int       @default(0)
+  custo_estimado_usd Decimal   @default(0) @db.Decimal(10, 6)
+  latencia_ms        Int?
+  sucesso            Boolean   @default(true)
+  erro_codigo        String?   @db.VarChar(64)
+  is_free            Boolean   @default(false)
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  concursos          concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios           usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([created_at(sort: Desc), modulo, is_free], map: "idx_ia_log_data_modulo")
+  @@index([usuario_id, modulo, created_at(sort: Desc)], map: "idx_ia_log_usuario_mes")
+}
+
+model importacoes {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id        String    @db.Uuid
+  admin_id           String?   @db.Uuid
+  tipo_ativo         String    @db.VarChar(64)
+  arquivo_nome       String    @db.VarChar(260)
+  total_linhas       Int       @default(0)
+  linhas_inseridas   Int       @default(0)
+  linhas_atualizadas Int       @default(0)
+  linhas_erro        Int       @default(0)
+  log_erros_json     Json      @default("[]")
+  status             String    @default("pendente") @db.VarChar(32)
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  finalizado_em      DateTime? @db.Timestamptz(6)
+  usuarios           usuarios? @relation(fields: [admin_id], references: [id], onUpdate: NoAction)
+  concursos          concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+}
+
+model midias {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conteudo_id      String    @db.Uuid
+  tipo             String    @default("video_hls") @db.VarChar(32)
+  storage_key      String
+  duracao_seg      Int?
+  status_transcode String    @default("pendente") @db.VarChar(32)
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  conteudos        conteudos @relation(fields: [conteudo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model nps_configuracoes {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id              String    @unique @db.Uuid
+  ativo                    Boolean   @default(false)
+  pergunta                 String
+  dias_minimos_conta       Int       @default(14) @db.SmallInt
+  intervalo_repeticao_dias Int       @default(90) @db.SmallInt
+  updated_at               DateTime  @default(now()) @db.Timestamptz(6)
+  concursos                concursos @relation(fields: [concurso_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model nps_respostas {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id     String    @db.Uuid
+  concurso_id    String    @db.Uuid
+  nota           Int?      @db.SmallInt
+  comentario     String?
+  validado_admin Boolean   @default(false)
+  dispensado     Boolean   @default(false)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  concursos      concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios       usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, concurso_id, created_at(sort: Desc)], map: "idx_nps_usuario_data")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pagamentos {
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id                  String                        @db.Uuid
+  concurso_id                 String                        @db.Uuid
+  assinatura_id               String?                       @db.Uuid
+  voucher_id                  String?                       @db.Uuid
+  asaas_payment_id            String?                       @unique @db.VarChar(120)
+  meio_pagamento              meio_pagamento
+  parcelas                    Int                           @default(1) @db.SmallInt
+  valor_bruto_centavos        Int
+  desconto_centavos           Int                           @default(0)
+  valor_liquido_centavos      Int
+  is_upgrade_proporcional     Boolean                       @default(false)
+  status                      status_pagamento              @default(pendente)
+  confirmado_em               DateTime?                     @db.Timestamptz(6)
+  estornado_em                DateTime?                     @db.Timestamptz(6)
+  webhook_evento_id           String?                       @db.Uuid
+  chave_idempotencia          String?                       @unique @db.VarChar(120)
+  created_at                  DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime                      @default(now()) @db.Timestamptz(6)
+  assinaturas                 assinaturas?                  @relation(fields: [assinatura_id], references: [id], onUpdate: NoAction)
+  concursos                   concursos                     @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios                    usuarios                      @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+  vouchers                    vouchers?                     @relation(fields: [voucher_id], references: [id], onUpdate: NoAction)
+  webhook_eventos             webhook_eventos?              @relation(fields: [webhook_evento_id], references: [id], onUpdate: NoAction)
+  simulados_avulsos_comprados simulados_avulsos_comprados[]
+  voucher_usos                voucher_usos[]
+
+  @@index([status, created_at(sort: Desc)], map: "idx_pagamentos_status")
+  @@index([usuario_id, created_at(sort: Desc)], map: "idx_pagamentos_usuario")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model parcelamento_acrescimos {
+  parcelas      Int      @id @db.SmallInt
+  acrescimo_pct Decimal  @db.Decimal(6, 4)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model pedidos_lgpd {
+  id                                           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id                                   String?            @db.Uuid
+  email_solicitante                            String             @db.VarChar(254)
+  tipo                                         tipo_pedido_lgpd
+  status                                       status_pedido_lgpd @default(aberto)
+  prazo_limite                                 DateTime           @default(dbgenerated("(now() + '15 days'::interval)")) @db.Timestamptz(6)
+  observacao_admin                             String?
+  atendido_por                                 String?            @db.Uuid
+  atendido_em                                  DateTime?          @db.Timestamptz(6)
+  created_at                                   DateTime           @default(now()) @db.Timestamptz(6)
+  usuarios_pedidos_lgpd_atendido_porTousuarios usuarios?          @relation("pedidos_lgpd_atendido_porTousuarios", fields: [atendido_por], references: [id], onUpdate: NoAction)
+  usuarios_pedidos_lgpd_usuario_idTousuarios   usuarios?          @relation("pedidos_lgpd_usuario_idTousuarios", fields: [usuario_id], references: [id], onUpdate: NoAction)
+}
+
+model perfis_estudo {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id        String            @db.Uuid
+  concurso_id       String            @db.Uuid
+  modo_tela_inicial modo_tela_inicial @default(descoberta)
+  trilha_preferida  trilha_estudo     @default(iniciante)
+  created_at        DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime          @default(now()) @db.Timestamptz(6)
+  concursos         concursos         @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios          usuarios          @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([usuario_id, concurso_id], map: "uq_perfis_usuario_concurso")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model planos_precos {
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id                String                 @db.Uuid
+  produto_codigo             String                 @db.VarChar(48)
+  tipo_produto               tipo_produto_comercial
+  nome_exibicao              String                 @db.VarChar(160)
+  descricao                  String?
+  preco_vista_centavos       Int
+  preco_12x_fixo_centavos    Int?
+  preco_cartao_fixo_centavos Int?
+  parcelas_max               Int                    @default(12) @db.SmallInt
+  duracao_dias               Int                    @default(365) @db.SmallInt
+  ativo                      Boolean                @default(true)
+  created_at                 DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at                 DateTime               @default(now()) @db.Timestamptz(6)
+  assinaturas                assinaturas[]
+  concursos                  concursos              @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+
+  @@unique([concurso_id, produto_codigo], map: "uq_planos_concurso_codigo")
+}
+
+model questao_assuntos {
+  questao_id String   @db.Uuid
+  assunto_id String   @db.Uuid
+  principal  Boolean  @default(true)
+  assuntos   assuntos @relation(fields: [assunto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  questoes   questoes @relation(fields: [questao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([questao_id, assunto_id])
+  @@index([assunto_id, questao_id], map: "idx_questao_assuntos_assunto")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model questoes {
+  id                      String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id             String                   @db.Uuid
+  banca_id                String?                  @db.Uuid
+  edital_id               String?                  @db.Uuid
+  codigo                  String                   @db.VarChar(80)
+  grupo_tronco            String?                  @db.VarChar(80)
+  categoria_origem        categoria_origem_questao
+  ano                     Int?                     @db.SmallInt
+  fase                    String?                  @db.VarChar(80)
+  caderno                 String?                  @db.VarChar(160)
+  questao_fonte           String?                  @db.VarChar(40)
+  numero_item             String?                  @db.VarChar(24)
+  tipo                    tipo_questao
+  texto_base              String?
+  referencia_texto_base   String?
+  comando                 String?
+  enunciado               String
+  alternativas_me         Json?
+  imagens_media           String?
+  gabarito                String                   @db.Char(1)
+  comentario_legado       String?
+  comentario_cirurgico    String?
+  ancoragem_obra_ou_norma String?
+  dificuldade             Int?                     @db.SmallInt
+  classificacao           classificacao_questao    @default(nuclear_direta)
+  nivel                   trilha_estudo?
+  exclusiva_simulado      Boolean                  @default(false)
+  status_triagem          String?                  @db.VarChar(64)
+  status_vigencia         String?                  @default("VIGENTE_2026") @db.VarChar(64)
+  data_avaliacao_vigencia DateTime?                @db.Date
+  anulada                 Boolean                  @default(false)
+  ativo                   Boolean                  @default(true)
+  versao                  Int                      @default(1)
+  created_at              DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                 @default(now()) @db.Timestamptz(6)
+  alerta_vinculos         alerta_vinculos[]
+  caderno_erros           caderno_erros[]
+  questao_assuntos        questao_assuntos[]
+  bancas                  bancas?                  @relation(fields: [banca_id], references: [id], onUpdate: NoAction)
+  concursos               concursos                @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  editais                 editais?                 @relation(fields: [edital_id], references: [id], onUpdate: NoAction)
+  reportes_erro           reportes_erro[]
+  respostas               respostas[]
+  respostas_simulado      respostas_simulado[]
+  simulado_itens          simulado_itens[]
+  tarefa_questoes         tarefa_questoes[]
+
+  @@unique([concurso_id, codigo], map: "uq_questoes_concurso_codigo")
+  @@index([concurso_id, ativo, anulada, exclusiva_simulado, categoria_origem, classificacao], map: "idx_questoes_filtro_composto")
+  @@index([concurso_id, grupo_tronco], map: "idx_questoes_grupo_tronco", where: raw("(grupo_tronco IS NOT NULL)"))
+}
+
+model realizacoes_simulado {
+  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id               String               @db.Uuid
+  simulado_id              String               @db.Uuid
+  turno1_iniciado_em       DateTime?            @db.Timestamptz(6)
+  turno1_expira_em         DateTime?            @db.Timestamptz(6)
+  turno1_finalizado_em     DateTime?            @db.Timestamptz(6)
+  turno2_iniciado_em       DateTime?            @db.Timestamptz(6)
+  turno2_expira_em         DateTime?            @db.Timestamptz(6)
+  turno2_finalizado_em     DateTime?            @db.Timestamptz(6)
+  finalizada_em            DateTime?            @db.Timestamptz(6)
+  acertos                  Int                  @default(0) @db.SmallInt
+  erros                    Int                  @default(0) @db.SmallInt
+  brancos                  Int                  @default(0) @db.SmallInt
+  nota_liquida             Decimal              @default(0.00) @db.Decimal(6, 2)
+  erros_importados_caderno Boolean              @default(false)
+  created_at               DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime             @default(now()) @db.Timestamptz(6)
+  simulados                simulados            @relation(fields: [simulado_id], references: [id], onUpdate: NoAction)
+  usuarios                 usuarios             @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  respostas_simulado       respostas_simulado[]
+
+  @@unique([usuario_id, simulado_id], map: "uq_realizacoes_usuario_simulado")
+  @@index([simulado_id, nota_liquida(sort: Desc)], map: "idx_realizacoes_simulado_finalizadas", where: raw("(finalizada_em IS NOT NULL)"))
+}
+
+model reportes_erro {
+  id                                             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id                                     String              @db.Uuid
+  concurso_id                                    String              @db.Uuid
+  questao_id                                     String              @db.Uuid
+  categoria                                      String              @db.VarChar(64)
+  descricao                                      String
+  status                                         status_reporte_erro @default(aberto)
+  resposta_admin                                 String?
+  resolvido_por                                  String?             @db.Uuid
+  resolvido_em                                   DateTime?           @db.Timestamptz(6)
+  created_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  concursos                                      concursos           @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  questoes                                       questoes            @relation(fields: [questao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios_reportes_erro_resolvido_porTousuarios usuarios?           @relation("reportes_erro_resolvido_porTousuarios", fields: [resolvido_por], references: [id], onUpdate: NoAction)
+  usuarios_reportes_erro_usuario_idTousuarios    usuarios            @relation("reportes_erro_usuario_idTousuarios", fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([status, created_at(sort: Desc)], map: "idx_reportes_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model respostas {
+  id                     String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id             String                @db.Uuid
+  concurso_id            String                @db.Uuid
+  questao_id             String                @db.Uuid
+  tarefa_id              String?               @db.Uuid
+  sessao_treino_livre_id String?               @db.Uuid
+  resposta_marcada       String                @db.Char(1)
+  acertou                Boolean
+  tempo_ms               Int?
+  chave_idempotencia     String?               @unique @db.VarChar(120)
+  created_at             DateTime              @default(now()) @db.Timestamptz(6)
+  concursos              concursos             @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  questoes               questoes              @relation(fields: [questao_id], references: [id], onUpdate: NoAction)
+  sessoes_treino_livre   sessoes_treino_livre? @relation(fields: [sessao_treino_livre_id], references: [id], onUpdate: NoAction)
+  tarefas                tarefas?              @relation(fields: [tarefa_id], references: [id], onUpdate: NoAction)
+  usuarios               usuarios              @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, concurso_id, created_at(sort: Desc)], map: "idx_respostas_usuario_concurso_data")
+  @@index([usuario_id, questao_id, created_at(sort: Desc)], map: "idx_respostas_usuario_questao_recent")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model respostas_simulado {
+  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  realizacao_id        String               @db.Uuid
+  questao_id           String               @db.Uuid
+  resposta_marcada     String?              @db.Char(1)
+  acertou              Boolean?
+  updated_at           DateTime             @default(now()) @db.Timestamptz(6)
+  questoes             questoes             @relation(fields: [questao_id], references: [id], onUpdate: NoAction)
+  realizacoes_simulado realizacoes_simulado @relation(fields: [realizacao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([realizacao_id, questao_id], map: "uq_respostas_simulado_item")
+}
+
+model sessoes {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id          String   @db.Uuid
+  token               String   @unique @db.VarChar(255)
+  expires_at          DateTime @db.Timestamptz(6)
+  ip_address          String?  @db.VarChar(64)
+  user_agent          String?
+  revogada_por_limite Boolean  @default(false)
+  created_at          DateTime @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime @default(now()) @db.Timestamptz(6)
+  usuarios            usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, expires_at(sort: Desc)], map: "idx_sessoes_usuario_ativas")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sessoes_treino_livre {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id     String      @db.Uuid
+  concurso_id    String      @db.Uuid
+  caminho        Int         @db.SmallInt
+  filtros_json   Json        @default("{}")
+  qtd_solicitada Int         @db.SmallInt
+  questoes_ids   String[]    @default([]) @db.Uuid
+  finalizada_em  DateTime?   @db.Timestamptz(6)
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
+  respostas      respostas[]
+  concursos      concursos   @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios       usuarios    @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, concurso_id, created_at(sort: Desc)], map: "idx_treino_livre_usuario")
+}
+
+model simulado_estatisticas {
+  simulado_id        String    @id @db.Uuid
+  total_concluintes  Int       @default(0)
+  media_nota         Decimal?  @db.Decimal(6, 2)
+  mediana_nota       Decimal?  @db.Decimal(6, 2)
+  maior_nota         Decimal?  @db.Decimal(6, 2)
+  histograma_json    Json      @default("[]")
+  desempenho_frentes Json      @default("{}")
+  psicometria_itens  Json      @default("{}")
+  calculado_em       DateTime  @default(now()) @db.Timestamptz(6)
+  simulados          simulados @relation(fields: [simulado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model simulado_itens {
+  simulado_id String    @db.Uuid
+  questao_id  String    @db.Uuid
+  turno       Int       @db.SmallInt
+  ordem       Int       @db.SmallInt
+  questoes    questoes  @relation(fields: [questao_id], references: [id], onUpdate: NoAction)
+  simulados   simulados @relation(fields: [simulado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([simulado_id, questao_id])
+  @@unique([simulado_id, turno, ordem], map: "uq_simulado_itens_ordem")
+}
+
+model simulados {
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id                 String                        @db.Uuid
+  codigo                      String                        @db.VarChar(64)
+  titulo                      String                        @db.VarChar(220)
+  edicao_numero               Int                           @db.SmallInt
+  nivel                       trilha_estudo
+  simulado_free               Boolean                       @default(false)
+  duracao_turno1_min          Int                           @default(210) @db.SmallInt
+  duracao_turno2_min          Int                           @default(210) @db.SmallInt
+  peso_acerto                 Decimal                       @default(1.00) @db.Decimal(4, 2)
+  peso_erro                   Decimal                       @default(-0.25) @db.Decimal(4, 2)
+  nota_corte                  Decimal                       @default(120.00) @db.Decimal(6, 2)
+  min_participantes           Int                           @default(30) @db.SmallInt
+  criterios                   Json                          @default("{}")
+  status                      status_publicacao             @default(rascunho)
+  publicado_em                DateTime?                     @db.Timestamptz(6)
+  created_at                  DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime                      @default(now()) @db.Timestamptz(6)
+  realizacoes_simulado        realizacoes_simulado[]
+  simulado_estatisticas       simulado_estatisticas?
+  simulado_itens              simulado_itens[]
+  concursos                   concursos                     @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  simulados_avulsos_comprados simulados_avulsos_comprados[]
+
+  @@unique([concurso_id, codigo], map: "uq_simulados_concurso_codigo")
+}
+
+model simulados_avulsos_comprados {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id   String      @db.Uuid
+  simulado_id  String      @db.Uuid
+  pagamento_id String?     @db.Uuid
+  created_at   DateTime    @default(now()) @db.Timestamptz(6)
+  pagamentos   pagamentos? @relation(fields: [pagamento_id], references: [id], onUpdate: NoAction)
+  simulados    simulados   @relation(fields: [simulado_id], references: [id], onUpdate: NoAction)
+  usuarios     usuarios    @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([usuario_id, simulado_id], map: "uq_sim_avulso_usuario_simulado")
+}
+
+model tarefa_questoes {
+  tarefa_id  String   @db.Uuid
+  questao_id String   @db.Uuid
+  ordem      Int      @db.SmallInt
+  questoes   questoes @relation(fields: [questao_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tarefas    tarefas  @relation(fields: [tarefa_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tarefa_id, questao_id])
+}
+
+model tarefas {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cronograma_id     String            @db.Uuid
+  usuario_id        String            @db.Uuid
+  assunto_id        String            @db.Uuid
+  data_agendada     DateTime          @db.Date
+  ordem_dia         Int               @default(1) @db.SmallInt
+  minutos_estimados Int
+  parte_numero      Int               @default(1) @db.SmallInt
+  total_partes      Int               @default(1) @db.SmallInt
+  status            status_tarefa     @default(pendente)
+  concluida_em      DateTime?         @db.Timestamptz(6)
+  created_at        DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime          @default(now()) @db.Timestamptz(6)
+  respostas         respostas[]
+  tarefa_questoes   tarefa_questoes[]
+  assuntos          assuntos          @relation(fields: [assunto_id], references: [id], onUpdate: NoAction)
+  cronogramas       cronogramas       @relation(fields: [cronograma_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios          usuarios          @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([cronograma_id, status], map: "idx_tarefas_cronograma_status")
+  @@index([usuario_id, data_agendada, status], map: "idx_tarefas_usuario_data")
+}
+
+model usuarios {
+  id                                                       String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                                                    String                        @unique @db.VarChar(254)
+  email_verificado                                         Boolean                       @default(false)
+  nome                                                     String                        @db.VarChar(180)
+  imagem_url                                               String?
+  papel                                                    papel_usuario                 @default(aluno)
+  senha_hash_argon2                                        String?
+  tentativas_falhas                                        Int                           @default(0) @db.SmallInt
+  bloqueado_ate                                            DateTime?                     @db.Timestamptz(6)
+  termos_versao_aceita                                     String?                       @db.VarChar(32)
+  termos_aceito_em                                         DateTime?                     @db.Timestamptz(6)
+  boas_vindas_vista_em                                     DateTime?                     @db.Timestamptz(6)
+  ativo                                                    Boolean                       @default(true)
+  created_at                                               DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at                                               DateTime                      @default(now()) @db.Timestamptz(6)
+  agenda_ausencias                                         agenda_ausencias[]
+  ajuda_votos                                              ajuda_votos[]
+  alerta_leituras                                          alerta_leituras[]
+  alertas                                                  alertas[]
+  assinaturas_assinaturas_concedida_por_admin_idTousuarios assinaturas[]                 @relation("assinaturas_concedida_por_admin_idTousuarios")
+  assinaturas_assinaturas_usuario_idTousuarios             assinaturas[]                 @relation("assinaturas_usuario_idTousuarios")
+  auditoria                                                auditoria[]
+  base_conhecimento                                        base_conhecimento[]
+  base_conhecimento_eventos                                base_conhecimento_eventos[]
+  caderno_erros                                            caderno_erros[]
+  caderno_notas                                            caderno_notas[]
+  conclusoes_aula                                          conclusoes_aula[]
+  configuracoes                                            configuracoes[]
+  consumo_free                                             consumo_free[]
+  contas                                                   contas[]
+  cronogramas                                              cronogramas[]
+  dados_fiscais_usuario                                    dados_fiscais_usuario?
+  discursivas_submissoes                                   discursivas_submissoes[]
+  eventos_produto                                          eventos_produto[]
+  flashcards_progresso                                     flashcards_progresso[]
+  ia_idiomas_estado                                        ia_idiomas_estado[]
+  ia_interacoes_log                                        ia_interacoes_log[]
+  importacoes                                              importacoes[]
+  nps_respostas                                            nps_respostas[]
+  pagamentos                                               pagamentos[]
+  pedidos_lgpd_pedidos_lgpd_atendido_porTousuarios         pedidos_lgpd[]                @relation("pedidos_lgpd_atendido_porTousuarios")
+  pedidos_lgpd_pedidos_lgpd_usuario_idTousuarios           pedidos_lgpd[]                @relation("pedidos_lgpd_usuario_idTousuarios")
+  perfis_estudo                                            perfis_estudo[]
+  realizacoes_simulado                                     realizacoes_simulado[]
+  reportes_erro_reportes_erro_resolvido_porTousuarios      reportes_erro[]               @relation("reportes_erro_resolvido_porTousuarios")
+  reportes_erro_reportes_erro_usuario_idTousuarios         reportes_erro[]               @relation("reportes_erro_usuario_idTousuarios")
+  respostas                                                respostas[]
+  sessoes                                                  sessoes[]
+  sessoes_treino_livre                                     sessoes_treino_livre[]
+  simulados_avulsos_comprados                              simulados_avulsos_comprados[]
+  tarefas                                                  tarefas[]
+  voucher_usos                                             voucher_usos[]
+}
+
+model verificacoes {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identificador String   @db.VarChar(254)
+  valor         String
+  expires_at    DateTime @db.Timestamptz(6)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model voucher_usos {
+  voucher_id   String      @db.Uuid
+  usuario_id   String      @db.Uuid
+  pagamento_id String?     @db.Uuid
+  usado_em     DateTime    @default(now()) @db.Timestamptz(6)
+  pagamentos   pagamentos? @relation(fields: [pagamento_id], references: [id], onUpdate: NoAction)
+  usuarios     usuarios    @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vouchers     vouchers    @relation(fields: [voucher_id], references: [id], onUpdate: NoAction)
+
+  @@id([voucher_id, usuario_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model vouchers {
+  id                         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  concurso_id                String         @db.Uuid
+  codigo                     String         @unique @db.VarChar(48)
+  tipo                       tipo_voucher
+  valor                      Int
+  produtos_permitidos        String[]       @db.VarChar(48)
+  usuario_destinatario_email String?        @db.VarChar(254)
+  limite_usos_global         Int?
+  usos_atuais                Int            @default(0)
+  valido_de                  DateTime       @default(now()) @db.Timestamptz(6)
+  valido_ate                 DateTime       @db.Timestamptz(6)
+  ativo                      Boolean        @default(true)
+  created_at                 DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at                 DateTime       @default(now()) @db.Timestamptz(6)
+  pagamentos                 pagamentos[]
+  voucher_usos               voucher_usos[]
+  concursos                  concursos      @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+}
+
+model webhook_eventos {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provedor      String       @default("asaas") @db.VarChar(32)
+  evento_id     String       @unique @db.VarChar(120)
+  tipo_evento   String       @db.VarChar(80)
+  payload_json  Json
+  processado_em DateTime?    @db.Timestamptz(6)
+  erro_processo String?
+  created_at    DateTime     @default(now()) @db.Timestamptz(6)
+  pagamentos    pagamentos[]
+}
+
+enum categoria_origem_questao {
+  cacd_oficial
+  mesma_banca
+  inedita
+}
+
+enum classificacao_questao {
+  nuclear_direta
+  aprofundamento
+  fronteira_transversal
+}
+
+enum escopo_fase_assunto {
+  a_fase_tps       @map("1a_fase_tps")
+  a_fase_exclusiva @map("2a_fase_exclusiva")
+  a_e_2a_fase      @map("1a_e_2a_fase")
+}
+
+enum meio_pagamento {
+  pix
+  cartao_credito
+  cortesia
+}
+
+enum modo_tela_inicial {
+  descoberta
+  rotina
+}
+
+enum organizacao_cronograma {
+  ordem_edital
+  faixas_incidencia
+}
+
+enum origem_erro_caderno {
+  treino
+  simulado
+  simulado_retroativo
+}
+
+enum origem_nota_caderno {
+  apostila
+  questao
+  atualidades
+  livre
+}
+
+enum papel_usuario {
+  aluno
+  admin
+}
+
+enum severidade_alerta {
+  informativo
+  importante
+  critico
+}
+
+enum status_assinatura {
+  pendente
+  ativa
+  cancelada_arrependimento
+  cancelada_admin
+  expirada
+}
+
+enum status_concurso {
+  rascunho
+  ativo
+  inativo
+}
+
+enum status_conhecimento {
+  nao_concluido
+  concluido
+}
+
+enum status_erro_caderno {
+  pendente
+  superado
+}
+
+enum status_pagamento {
+  pendente
+  confirmado
+  recusado
+  estornado
+  chargeback
+}
+
+enum status_pedido_lgpd {
+  aberto
+  em_analise
+  concluido
+  recusado
+}
+
+enum status_publicacao {
+  rascunho
+  publicado
+  arquivado
+}
+
+enum status_reporte_erro {
+  aberto
+  em_analise
+  resolvido
+  descartado
+}
+
+enum status_tarefa {
+  pendente
+  em_andamento
+  concluida
+  cancelada
+}
+
+enum tipo_pedido_lgpd {
+  exportacao
+  exclusao
+}
+
+enum tipo_produto_comercial {
+  passaporte
+  avulso_modulo
+  avulso_simulado_unit
+}
+
+enum tipo_questao {
+  certo_errado
+  multipla_escolha
+}
+
+enum tipo_voucher {
+  valor_fixo
+  percentual
+}
+
+enum trilha_estudo {
+  iniciante
+  avancado
+}

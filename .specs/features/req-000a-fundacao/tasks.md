@@ -14,7 +14,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 
 ## Slices
 
-- [ ] **S1** Esqueleto ponta a ponta: monorepo, linha de base, `kofi_test`, `/api/saude` e página raiz - BASE-01, BASE-08, BASE-11, BASE-51..54
+- [x] **S1** Esqueleto ponta a ponta: monorepo, linha de base, `kofi_test`, `/api/saude` e página raiz - BASE-01, BASE-08, BASE-11, BASE-51..54
   Where: raiz (`package.json`, `pnpm-workspace.yaml`, `tsconfig*.json`, `vitest.workspace.ts`, `.gitignore`), `packages/db` (`prisma.config.ts`, `schema.prisma` via `db pull`, `migrations/0_init`, `src/cliente.ts`, `src/consultas/saude.ts`, `teste/preparar-base.ts`, `teste/limpar.ts`), `apps/web` (`app/layout.tsx`, `app/page.tsx`, `app/api/saude/route.ts`), pacotes vazios `core`, `contracts`, `ui`, `integracoes` e `apps/worker` compilando. Atualiza `bibliotecas.md` com as bibliotecas aprovadas.
 - [ ] **S2** Qualidade: camadas, supressões, `any`, cobertura, duplicação e CI - BASE-02..07
   Where: `eslint.config.mjs`, `ferramentas/checar-supressoes.mjs`, `ferramentas/exemplos/`, `ferramentas/*.test.ts`, `knip.json`, `.jscpd.json`, `.github/workflows/ci.yml`. BASE-06 é provado por um teste que lê o `ci.yml`; a CI verde no GitHub só aparece depois do push, que pede o seu ok.
@@ -35,6 +35,6 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-21, pnpm desta máquina quebrado (lançador do nvm sem pnpm instalado): "Instalar pnpm global (Recomendado)" - instalado `pnpm@11.29.1` com `npm i -g`; o projeto fixa `packageManager: pnpm@11.29.1` porque o corepack 0.33 não roda o pnpm 12.
 **Dispatched:** none
 **Walked:** none

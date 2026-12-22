@@ -1,0 +1,4 @@
+# LF em todo texto: o checksum das migrations do Prisma muda com CRLF.
+* text=auto eol=lf
+*.docx binary
+*.png binary

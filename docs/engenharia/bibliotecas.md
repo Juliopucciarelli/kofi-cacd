@@ -45,6 +45,9 @@ Para incluir uma nova: justifique no PR, atualize este arquivo e avise o outro d
 
 | Finalidade | Biblioteca |
 |---|---|
+| Driver do Postgres para o Prisma 7 | `pg` + `@prisma/adapter-pg` (o Prisma 7 exige driver adapter) |
+| Hash de senha do Admin (Argon2id) | `@node-rs/argon2` (usado só por `apps/web/servidor/auth/senha.ts`) |
+| Sentry | `@sentry/nextjs` no web e `@sentry/node` no worker |
 | Datas e fuso | `date-fns` v4 + `@date-fns/tz` |
 | Criptografia AES-256-GCM | `node:crypto` (nativo) |
 | CSV | `papaparse` |
@@ -55,6 +58,7 @@ Para incluir uma nova: justifique no PR, atualize este arquivo e avise o outro d
 | Finalidade | Ferramenta |
 |---|---|
 | Lint | ESLint (config do Next + `typescript-eslint` strict) |
+| Cobertura | `@vitest/coverage-v8` |
 | Formatação | Prettier |
 | Código duplicado | `jscpd` |
 | Exports e arquivos sem uso | `knip` |

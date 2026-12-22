@@ -1,1 +1,20 @@
 .claude/settings.local.json
+
+# Variáveis de ambiente: só o exemplo entra no Git (BASE-08)
+.env
+.env.*
+!.env.example
+
+# Dependências e saídas de build
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+coverage/
+packages/db/src/gerado/
+
+# Carga editorial: nunca no Git (repositório público)
+Seed_Producao_Kofi_PostgreSQL/
+
+# Gerado pelo Next
+apps/web/next-env.d.ts

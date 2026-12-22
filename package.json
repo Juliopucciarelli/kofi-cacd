@@ -1,0 +1,21 @@
+{
+  "name": "kofi-cacd",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @kofi/db generate && tsc -b && pnpm --filter web build",
+    "typecheck": "pnpm --filter @kofi/db generate && tsc -b && pnpm --filter web typecheck",
+    "test": "vitest run",
+    "db:generate": "pnpm --filter @kofi/db generate",
+    "db:migrate": "pnpm --filter @kofi/db migrate"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

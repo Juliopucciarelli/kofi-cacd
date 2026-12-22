@@ -8,6 +8,6 @@ export async function proxy(req: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  // Fora: APIs, arquivos do Next e arquivos com extensão.
-  matcher: ['/((?!api|_next|.*\\..*).*)'],
+  // Fora: APIs, arquivos do Next, ícones do PWA e arquivos com extensão (o manifest é /manifest.webmanifest).
+  matcher: ['/((?!api|_next|icones/|.*\\..*).*)'],
 };

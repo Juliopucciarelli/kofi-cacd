@@ -4,7 +4,12 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { Provedores } from './provedores';
 
-export const metadata: Metadata = { title: 'Kofi CACD' };
+// O manifest e o apple-touch-icon entram no <head> de toda página (CASCA-43).
+export const metadata: Metadata = {
+  title: 'Kofi CACD',
+  manifest: '/manifest.webmanifest',
+  icons: { apple: { url: '/icones/180', sizes: '180x180', type: 'image/png' } },
+};
 
 // As variáveis ficam no <body>; o tokens.css as lê em `@theme inline` (font-sans, font-serifada).
 const fonteSans = Source_Sans_3({ subsets: ['latin'], variable: '--fonte-source-sans' });

@@ -29,7 +29,7 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
   Where: `componentes/casca/{casca-aplicacao,menu-lateral,menu-conta}.tsx`, `primitivos/{menu-suspenso,painel,dica}.tsx` (a dica dos ícones entre 768 e 1023px), `apps/web/cliente/sessao.ts`, `casca-aluno.tsx`, `ferramentas/teste/largura-da-tela.ts`
 - [x] **S8** Casca do Admin e acesso por papel - CASCA-16, CASCA-17, CASCA-19..22
   Where: `apps/web/app/admin/{layout.tsx,page.tsx,_casca/casca-admin.tsx}`, `ITENS_ADMIN`, `servidor/acesso/`, `cliente/use-sair.ts`, `teste/paginas.ts`, `app/acesso.integration.test.tsx` (acesso das duas áreas num arquivo só)
-- [ ] **S9** PWA: manifest, link e ícones - CASCA-42..44
+- [x] **S9** PWA: manifest, link e ícones - CASCA-42..44
   Where: `apps/web/app/manifest.ts`, `app/icones/`, `packages/ui/src/estilos/cores-pwa.ts`, `metadata` de `app/layout.tsx`, matcher do `proxy.ts`
 
 - [ ] **S10** Tema claro e escuro - CASCA-46..50

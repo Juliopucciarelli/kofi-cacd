@@ -47,4 +47,19 @@ describe('pnpm lint', () => {
     },
     60_000,
   );
+
+  it('BASE-14 falha quando dados_fiscais_usuario é acessado fora de consultas/usuarios.ts', async () => {
+    const { erros } = await errosDoExemplo('le-dados-fiscais.ts', 'apps/web/servidor/exemplo.ts');
+    expect(erros.map((erro) => erro.ruleId)).toContain('no-restricted-properties');
+  }, 60_000);
+
+  it('BASE-14 deixa consultas/usuarios.ts acessar dados_fiscais_usuario', async () => {
+    const { erros } = await errosDoExemplo('le-dados-fiscais.ts', 'packages/db/src/consultas/usuarios.ts');
+    expect(erros.map((erro) => erro.ruleId)).not.toContain('no-restricted-properties');
+  }, 60_000);
+
+  it('BASE-14 falha quando apps/web/app importa @kofi/core/cripto', async () => {
+    const { erros } = await errosDoExemplo('importa-cripto.ts', 'apps/web/app/exemplo.tsx');
+    expect(erros.map((erro) => erro.ruleId)).toContain('no-restricted-imports');
+  }, 60_000);
 });

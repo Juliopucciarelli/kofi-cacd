@@ -13,7 +13,7 @@ datasource db {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model agenda_ausencias {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String    @id @default(uuid(7)) @db.Uuid
   usuario_id  String    @db.Uuid
   concurso_id String    @db.Uuid
   data_inicio DateTime  @db.Date
@@ -28,7 +28,7 @@ model agenda_ausencias {
 
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model ajuda_artigos {
-  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id               String           @id @default(uuid(7)) @db.Uuid
   categoria_id     String           @db.Uuid
   slug             String           @unique @db.VarChar(120)
   titulo           String           @db.VarChar(220)
@@ -42,7 +42,7 @@ model ajuda_artigos {
 }
 
 model ajuda_categorias {
-  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String          @id @default(uuid(7)) @db.Uuid
   slug          String          @unique @db.VarChar(80)
   nome          String          @db.VarChar(140)
   ordem         Int             @default(0) @db.SmallInt
@@ -50,7 +50,7 @@ model ajuda_categorias {
 }
 
 model ajuda_votos {
-  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String        @id @default(uuid(7)) @db.Uuid
   artigo_id     String        @db.Uuid
   usuario_id    String?       @db.Uuid
   util          Boolean
@@ -71,7 +71,7 @@ model alerta_leituras {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model alerta_vinculos {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id         String    @id @default(uuid(7)) @db.Uuid
   alerta_id  String    @db.Uuid
   assunto_id String?   @db.Uuid
   questao_id String?   @db.Uuid
@@ -84,7 +84,7 @@ model alerta_vinculos {
 }
 
 model alertas {
-  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String            @id @default(uuid(7)) @db.Uuid
   concurso_id     String            @db.Uuid
   titulo          String            @db.VarChar(220)
   corpo_md        String
@@ -100,7 +100,7 @@ model alertas {
 }
 
 model assinaturas {
-  id                                                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                                                    String            @id @default(uuid(7)) @db.Uuid
   usuario_id                                            String            @db.Uuid
   concurso_id                                           String            @db.Uuid
   plano_preco_id                                        String            @db.Uuid
@@ -130,7 +130,7 @@ model assinaturas {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model assuntos {
-  id                           String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                           String                      @id @default(uuid(7)) @db.Uuid
   concurso_id                  String                      @db.Uuid
   pai_id                       String?                     @db.Uuid
   codigo                       String                      @db.VarChar(64)
@@ -187,7 +187,7 @@ model atualidades_assuntos {
 }
 
 model atualidades_dossies {
-  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                   String                 @id @default(uuid(7)) @db.Uuid
   concurso_id          String                 @db.Uuid
   codigo               String                 @db.VarChar(80)
   semana_ref           DateTime               @db.Date
@@ -207,7 +207,7 @@ model atualidades_dossies {
 }
 
 model auditoria {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String    @id @default(uuid(7)) @db.Uuid
   ator_id     String?   @db.Uuid
   acao        String    @db.VarChar(80)
   entidade    String    @db.VarChar(64)
@@ -222,7 +222,7 @@ model auditoria {
 }
 
 model bancas {
-  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id         String     @id @default(uuid(7)) @db.Uuid
   sigla      String     @unique @db.VarChar(40)
   nome       String     @db.VarChar(160)
   created_at DateTime   @default(now()) @db.Timestamptz(6)
@@ -242,7 +242,7 @@ model base_conhecimento {
 }
 
 model base_conhecimento_eventos {
-  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String              @id @default(uuid(7)) @db.Uuid
   usuario_id      String              @db.Uuid
   assunto_id      String              @db.Uuid
   status_anterior status_conhecimento
@@ -256,7 +256,7 @@ model base_conhecimento_eventos {
 }
 
 model caderno_erros {
-  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String              @id @default(uuid(7)) @db.Uuid
   usuario_id     String              @db.Uuid
   concurso_id    String              @db.Uuid
   questao_id     String              @db.Uuid
@@ -278,7 +278,7 @@ model caderno_erros {
 }
 
 model caderno_notas {
-  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                 String              @id @default(uuid(7)) @db.Uuid
   usuario_id         String              @db.Uuid
   concurso_id        String              @db.Uuid
   assunto_id         String              @db.Uuid
@@ -308,7 +308,7 @@ model conclusoes_aula {
 }
 
 model concursos {
-  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                     String                   @id @default(uuid(7)) @db.Uuid
   sigla                  String                   @unique @db.VarChar(32)
   nome                   String                   @db.VarChar(160)
   dominio                String?                  @db.VarChar(160)
@@ -336,6 +336,7 @@ model concursos {
   ia_idiomas_estado      ia_idiomas_estado[]
   ia_interacoes_log      ia_interacoes_log[]
   importacoes            importacoes[]
+  notificacoes           notificacoes[]
   nps_configuracoes      nps_configuracoes?
   nps_respostas          nps_respostas[]
   pagamentos             pagamentos[]
@@ -350,18 +351,21 @@ model concursos {
 }
 
 model configuracoes {
-  chave       String     @id @db.VarChar(120)
+  chave       String     @db.VarChar(120)
   concurso_id String?    @db.Uuid
   valor_json  Json
   descricao   String?
   updated_by  String?    @db.Uuid
   updated_at  DateTime   @default(now()) @db.Timestamptz(6)
+  id          String     @id @default(uuid(7)) @db.Uuid
   concursos   concursos? @relation(fields: [concurso_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   usuarios    usuarios?  @relation(fields: [updated_by], references: [id], onUpdate: NoAction)
+
+  @@unique([chave, concurso_id], map: "uq_configuracoes_chave_concurso")
 }
 
 model consumo_free {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String    @id @default(uuid(7)) @db.Uuid
   usuario_id  String    @db.Uuid
   concurso_id String    @db.Uuid
   recurso     String    @db.VarChar(64)
@@ -375,18 +379,20 @@ model consumo_free {
 }
 
 model contas {
-  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuario_id              String    @db.Uuid
-  provider_id             String    @db.VarChar(64)
-  account_id              String    @db.VarChar(255)
-  access_token            String?
-  refresh_token           String?
-  id_token                String?
-  access_token_expires_at DateTime? @db.Timestamptz(6)
-  scope                   String?
-  created_at              DateTime  @default(now()) @db.Timestamptz(6)
-  updated_at              DateTime  @default(now()) @db.Timestamptz(6)
-  usuarios                usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                       String    @id @default(uuid(7)) @db.Uuid
+  usuario_id               String    @db.Uuid
+  provider_id              String    @db.VarChar(64)
+  account_id               String    @db.VarChar(255)
+  access_token             String?
+  refresh_token            String?
+  id_token                 String?
+  access_token_expires_at  DateTime? @db.Timestamptz(6)
+  scope                    String?
+  created_at               DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime  @default(now()) @db.Timestamptz(6)
+  password                 String?
+  refresh_token_expires_at DateTime? @db.Timestamptz(6)
+  usuarios                 usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([provider_id, account_id], map: "uq_contas_provider_account")
   @@index([usuario_id], map: "idx_contas_usuario")
@@ -403,7 +409,7 @@ model conteudo_assuntos {
 }
 
 model conteudos {
-  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                   String              @id @default(uuid(7)) @db.Uuid
   concurso_id          String              @db.Uuid
   codigo               String              @db.VarChar(80)
   titulo               String              @db.VarChar(300)
@@ -425,7 +431,7 @@ model conteudos {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model cronogramas {
-  id                  String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                  String                 @id @default(uuid(7)) @db.Uuid
   usuario_id          String                 @db.Uuid
   concurso_id         String                 @db.Uuid
   edital_id           String?                @db.Uuid
@@ -454,9 +460,9 @@ model dados_fiscais_usuario {
   cpf_ciphertext    String
   cpf_hash_busca    String   @db.Char(64)
   nome_fiscal       String   @db.VarChar(200)
-  cep               String   @db.VarChar(16)
-  endereco_numero   String   @db.VarChar(32)
-  telefone          String?  @db.VarChar(32)
+  cep               String
+  endereco_numero   String
+  telefone          String?
   asaas_customer_id String?  @unique @db.VarChar(80)
   created_at        DateTime @default(now()) @db.Timestamptz(6)
   updated_at        DateTime @default(now()) @db.Timestamptz(6)
@@ -466,7 +472,7 @@ model dados_fiscais_usuario {
 }
 
 model discursivas_questoes {
-  id                          String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                          String                   @id @default(uuid(7)) @db.Uuid
   concurso_id                 String                   @db.Uuid
   codigo                      String                   @db.VarChar(80)
   ano                         Int                      @db.SmallInt
@@ -497,7 +503,7 @@ model discursivas_questoes {
 }
 
 model discursivas_submissoes {
-  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                    String               @id @default(uuid(7)) @db.Uuid
   usuario_id            String               @db.Uuid
   concurso_id           String               @db.Uuid
   discursiva_questao_id String               @db.Uuid
@@ -519,7 +525,7 @@ model discursivas_submissoes {
 }
 
 model editais {
-  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String            @id @default(uuid(7)) @db.Uuid
   concurso_id     String            @unique(map: "uq_editais_proxima_prova_por_concurso", where: raw("(proxima_prova = true)")) @db.Uuid
   banca_id        String?           @db.Uuid
   numero          String            @db.VarChar(64)
@@ -548,7 +554,7 @@ model edital_assuntos {
 }
 
 model eventos_produto {
-  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String     @id @default(uuid(7)) @db.Uuid
   usuario_id     String?    @db.Uuid
   concurso_id    String?    @db.Uuid
   nome_evento    String     @db.VarChar(80)
@@ -562,7 +568,7 @@ model eventos_produto {
 }
 
 model feriados {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String   @id @default(uuid(7)) @db.Uuid
   data_feriado DateTime @unique @db.Date
   nome         String   @db.VarChar(160)
   nacional     Boolean  @default(true)
@@ -571,7 +577,7 @@ model feriados {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model flashcards_cartoes {
-  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                    String                 @id @default(uuid(7)) @db.Uuid
   concurso_id           String                 @db.Uuid
   assunto_id            String                 @db.Uuid
   codigo                String                 @db.VarChar(80)
@@ -612,7 +618,7 @@ model flashcards_progresso {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model ia_idiomas_estado {
-  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                     String    @id @default(uuid(7)) @db.Uuid
   usuario_id             String    @db.Uuid
   concurso_id            String    @db.Uuid
   frente                 String    @db.VarChar(16)
@@ -633,7 +639,7 @@ model ia_idiomas_estado {
 }
 
 model ia_interacoes_log {
-  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                 String    @id @default(uuid(7)) @db.Uuid
   usuario_id         String    @db.Uuid
   concurso_id        String    @db.Uuid
   modulo             String    @db.VarChar(32)
@@ -656,7 +662,7 @@ model ia_interacoes_log {
 }
 
 model importacoes {
-  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                 String    @id @default(uuid(7)) @db.Uuid
   concurso_id        String    @db.Uuid
   admin_id           String?   @db.Uuid
   tipo_ativo         String    @db.VarChar(64)
@@ -674,7 +680,7 @@ model importacoes {
 }
 
 model midias {
-  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id               String    @id @default(uuid(7)) @db.Uuid
   conteudo_id      String    @db.Uuid
   tipo             String    @default("video_hls") @db.VarChar(32)
   storage_key      String
@@ -686,7 +692,7 @@ model midias {
 }
 
 model nps_configuracoes {
-  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                       String    @id @default(uuid(7)) @db.Uuid
   concurso_id              String    @unique @db.Uuid
   ativo                    Boolean   @default(false)
   pergunta                 String
@@ -698,7 +704,7 @@ model nps_configuracoes {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model nps_respostas {
-  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String    @id @default(uuid(7)) @db.Uuid
   usuario_id     String    @db.Uuid
   concurso_id    String    @db.Uuid
   nota           Int?      @db.SmallInt
@@ -714,7 +720,7 @@ model nps_respostas {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model pagamentos {
-  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                          String                        @id @default(uuid(7)) @db.Uuid
   usuario_id                  String                        @db.Uuid
   concurso_id                 String                        @db.Uuid
   assinatura_id               String?                       @db.Uuid
@@ -753,7 +759,7 @@ model parcelamento_acrescimos {
 }
 
 model pedidos_lgpd {
-  id                                           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                                           String             @id @default(uuid(7)) @db.Uuid
   usuario_id                                   String?            @db.Uuid
   email_solicitante                            String             @db.VarChar(254)
   tipo                                         tipo_pedido_lgpd
@@ -768,7 +774,7 @@ model pedidos_lgpd {
 }
 
 model perfis_estudo {
-  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                String            @id @default(uuid(7)) @db.Uuid
   usuario_id        String            @db.Uuid
   concurso_id       String            @db.Uuid
   modo_tela_inicial modo_tela_inicial @default(descoberta)
@@ -783,7 +789,7 @@ model perfis_estudo {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model planos_precos {
-  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                         String                 @id @default(uuid(7)) @db.Uuid
   concurso_id                String                 @db.Uuid
   produto_codigo             String                 @db.VarChar(48)
   tipo_produto               tipo_produto_comercial
@@ -817,7 +823,7 @@ model questao_assuntos {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model questoes {
-  id                      String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                      String                   @id @default(uuid(7)) @db.Uuid
   concurso_id             String                   @db.Uuid
   banca_id                String?                  @db.Uuid
   edital_id               String?                  @db.Uuid
@@ -870,7 +876,7 @@ model questoes {
 }
 
 model realizacoes_simulado {
-  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                       String               @id @default(uuid(7)) @db.Uuid
   usuario_id               String               @db.Uuid
   simulado_id              String               @db.Uuid
   turno1_iniciado_em       DateTime?            @db.Timestamptz(6)
@@ -896,7 +902,7 @@ model realizacoes_simulado {
 }
 
 model reportes_erro {
-  id                                             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                                             String              @id @default(uuid(7)) @db.Uuid
   usuario_id                                     String              @db.Uuid
   concurso_id                                    String              @db.Uuid
   questao_id                                     String              @db.Uuid
@@ -917,7 +923,7 @@ model reportes_erro {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model respostas {
-  id                     String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                     String                @id @default(uuid(7)) @db.Uuid
   usuario_id             String                @db.Uuid
   concurso_id            String                @db.Uuid
   questao_id             String                @db.Uuid
@@ -940,7 +946,7 @@ model respostas {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model respostas_simulado {
-  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                   String               @id @default(uuid(7)) @db.Uuid
   realizacao_id        String               @db.Uuid
   questao_id           String               @db.Uuid
   resposta_marcada     String?              @db.Char(1)
@@ -953,7 +959,7 @@ model respostas_simulado {
 }
 
 model sessoes {
-  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                  String   @id @default(uuid(7)) @db.Uuid
   usuario_id          String   @db.Uuid
   token               String   @unique @db.VarChar(255)
   expires_at          DateTime @db.Timestamptz(6)
@@ -969,7 +975,7 @@ model sessoes {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sessoes_treino_livre {
-  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String      @id @default(uuid(7)) @db.Uuid
   usuario_id     String      @db.Uuid
   concurso_id    String      @db.Uuid
   caminho        Int         @db.SmallInt
@@ -1012,7 +1018,7 @@ model simulado_itens {
 }
 
 model simulados {
-  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                          String                        @id @default(uuid(7)) @db.Uuid
   concurso_id                 String                        @db.Uuid
   codigo                      String                        @db.VarChar(64)
   titulo                      String                        @db.VarChar(220)
@@ -1040,7 +1046,7 @@ model simulados {
 }
 
 model simulados_avulsos_comprados {
-  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String      @id @default(uuid(7)) @db.Uuid
   usuario_id   String      @db.Uuid
   simulado_id  String      @db.Uuid
   pagamento_id String?     @db.Uuid
@@ -1063,7 +1069,7 @@ model tarefa_questoes {
 }
 
 model tarefas {
-  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                String            @id @default(uuid(7)) @db.Uuid
   cronograma_id     String            @db.Uuid
   usuario_id        String            @db.Uuid
   assunto_id        String            @db.Uuid
@@ -1087,13 +1093,12 @@ model tarefas {
 }
 
 model usuarios {
-  id                                                       String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                                                       String                        @id @default(uuid(7)) @db.Uuid
   email                                                    String                        @unique @db.VarChar(254)
   email_verificado                                         Boolean                       @default(false)
   nome                                                     String                        @db.VarChar(180)
   imagem_url                                               String?
   papel                                                    papel_usuario                 @default(aluno)
-  senha_hash_argon2                                        String?
   tentativas_falhas                                        Int                           @default(0) @db.SmallInt
   bloqueado_ate                                            DateTime?                     @db.Timestamptz(6)
   termos_versao_aceita                                     String?                       @db.VarChar(32)
@@ -1117,6 +1122,7 @@ model usuarios {
   configuracoes                                            configuracoes[]
   consumo_free                                             consumo_free[]
   contas                                                   contas[]
+  convites_admin                                           convites_admin[]
   cronogramas                                              cronogramas[]
   dados_fiscais_usuario                                    dados_fiscais_usuario?
   discursivas_submissoes                                   discursivas_submissoes[]
@@ -1125,6 +1131,7 @@ model usuarios {
   ia_idiomas_estado                                        ia_idiomas_estado[]
   ia_interacoes_log                                        ia_interacoes_log[]
   importacoes                                              importacoes[]
+  notificacoes                                             notificacoes[]
   nps_respostas                                            nps_respostas[]
   pagamentos                                               pagamentos[]
   pedidos_lgpd_pedidos_lgpd_atendido_porTousuarios         pedidos_lgpd[]                @relation("pedidos_lgpd_atendido_porTousuarios")
@@ -1142,7 +1149,7 @@ model usuarios {
 }
 
 model verificacoes {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String   @id @default(uuid(7)) @db.Uuid
   identificador String   @db.VarChar(254)
   valor         String
   expires_at    DateTime @db.Timestamptz(6)
@@ -1164,7 +1171,7 @@ model voucher_usos {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model vouchers {
-  id                         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                         String         @id @default(uuid(7)) @db.Uuid
   concurso_id                String         @db.Uuid
   codigo                     String         @unique @db.VarChar(48)
   tipo                       tipo_voucher
@@ -1184,7 +1191,7 @@ model vouchers {
 }
 
 model webhook_eventos {
-  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String       @id @default(uuid(7)) @db.Uuid
   provedor      String       @default("asaas") @db.VarChar(32)
   evento_id     String       @unique @db.VarChar(120)
   tipo_evento   String       @db.VarChar(80)
@@ -1193,6 +1200,42 @@ model webhook_eventos {
   erro_processo String?
   created_at    DateTime     @default(now()) @db.Timestamptz(6)
   pagamentos    pagamentos[]
+}
+
+model convites_admin {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  email      String    @db.VarChar(255)
+  token_hash String    @unique @db.Char(64)
+  expira_em  DateTime  @db.Timestamptz(6)
+  aceito_em  DateTime? @db.Timestamptz(6)
+  criado_por String?   @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  usuarios   usuarios? @relation(fields: [criado_por], references: [id], onUpdate: NoAction)
+}
+
+model limites_requisicao {
+  chave         String   @id @db.VarChar(200)
+  contagem      Int
+  janela_inicio DateTime @db.Timestamptz(6)
+  janela_fim    DateTime @db.Timestamptz(6)
+
+  @@index([janela_fim], map: "idx_limites_requisicao_fim")
+}
+
+model notificacoes {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  usuario_id  String    @db.Uuid
+  concurso_id String    @db.Uuid
+  tipo        String    @db.VarChar(60)
+  titulo      String    @db.VarChar(200)
+  corpo       String
+  link        String?
+  lida_em     DateTime? @db.Timestamptz(6)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  concursos   concursos @relation(fields: [concurso_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios    usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, concurso_id, created_at(sort: Desc)], map: "idx_notificacoes_usuario")
 }
 
 enum categoria_origem_questao {

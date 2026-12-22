@@ -20,7 +20,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
   Where: `eslint.config.mjs`, `ferramentas/checar-supressoes.mjs`, `ferramentas/exemplos/`, `ferramentas/*.test.ts`, `knip.json`, `.jscpd.json`, `.github/workflows/ci.yml`. BASE-06 é provado por um teste que lê o `ci.yml`; a CI verde no GitHub só aparece depois do push, que pede o seu ok.
 - [x] **S3** Ambiente, logger e Sentry - BASE-09, BASE-10, BASE-41, BASE-42, BASE-44
   Where: `packages/contracts/src/ambiente.ts`, `.env.example`, `packages/integracoes/src/observabilidade/`, `apps/web/instrumentation.ts`, `apps/web/sentry.*.config.ts`.
-- [ ] **S4** Ajustes de schema, ids v7 e cifra - BASE-12..17, BASE-21
+- [x] **S4** Ajustes de schema, ids v7 e cifra - BASE-12..17, BASE-21
   Where: `migrations/1_ajustes_fundacao`, `schema.prisma` (`@default(uuid(7))`), `packages/core/src/ids/`, `packages/core/src/cripto/`, `packages/db/src/consultas/usuarios.ts`.
 - [ ] **S5** Configurações e seed - BASE-19, BASE-20, BASE-22, BASE-23
   Where: `packages/contracts/src/configuracoes.ts`, `packages/db/src/consultas/configuracoes.ts`, `packages/db/seed/`.

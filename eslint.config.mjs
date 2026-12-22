@@ -60,6 +60,30 @@ export default defineConfig([
     },
   },
   {
+    // N10: só consultas/usuarios.ts escreve e lê dados_fiscais_usuario, sempre cifrando.
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['packages/db/src/consultas/usuarios.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          property: 'dados_fiscais_usuario',
+          message: 'Use gravarDadosFiscais/lerDadosFiscais de @kofi/db: os dados fiscais vão cifrados (N10).',
+        },
+      ],
+    },
+  },
+  {
+    // R13: a cifra usa node:crypto e nunca entra no bundle do navegador.
+    files: ['apps/web/app/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: '@kofi/core/cripto', message: 'A cifra roda só no servidor (apps/web/servidor).' }] },
+      ],
+    },
+  },
+  {
     // Scripts de ferramenta escrevem no terminal.
     files: ['ferramentas/**/*.mjs', 'scripts/**/*.mjs'],
     rules: { 'no-console': 'off' },

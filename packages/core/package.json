@@ -7,6 +7,11 @@
       "kofi-fonte": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./cripto": {
+      "kofi-fonte": "./src/cripto/cifra.ts",
+      "types": "./dist/cripto/cifra.d.ts",
+      "default": "./dist/cripto/cifra.js"
     }
   }
 }

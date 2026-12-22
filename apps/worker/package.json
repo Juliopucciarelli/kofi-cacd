@@ -4,5 +4,10 @@
   "type": "module",
   "scripts": {
     "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@kofi/contracts": "workspace:*",
+    "@kofi/integracoes": "workspace:*",
+    "@sentry/node": "11.28.0"
   }
 }

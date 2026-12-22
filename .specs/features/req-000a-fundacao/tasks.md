@@ -18,7 +18,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
   Where: raiz (`package.json`, `pnpm-workspace.yaml`, `tsconfig*.json`, `vitest.workspace.ts`, `.gitignore`), `packages/db` (`prisma.config.ts`, `schema.prisma` via `db pull`, `migrations/0_init`, `src/cliente.ts`, `src/consultas/saude.ts`, `teste/preparar-base.ts`, `teste/limpar.ts`), `apps/web` (`app/layout.tsx`, `app/page.tsx`, `app/api/saude/route.ts`), pacotes vazios `core`, `contracts`, `ui`, `integracoes` e `apps/worker` compilando. Atualiza `bibliotecas.md` com as bibliotecas aprovadas.
 - [x] **S2** Qualidade: camadas, supressões, `any`, cobertura, duplicação e CI - BASE-02..07
   Where: `eslint.config.mjs`, `ferramentas/checar-supressoes.mjs`, `ferramentas/exemplos/`, `ferramentas/*.test.ts`, `knip.json`, `.jscpd.json`, `.github/workflows/ci.yml`. BASE-06 é provado por um teste que lê o `ci.yml`; a CI verde no GitHub só aparece depois do push, que pede o seu ok.
-- [ ] **S3** Ambiente, logger e Sentry - BASE-09, BASE-10, BASE-41, BASE-42, BASE-44
+- [x] **S3** Ambiente, logger e Sentry - BASE-09, BASE-10, BASE-41, BASE-42, BASE-44
   Where: `packages/contracts/src/ambiente.ts`, `.env.example`, `packages/integracoes/src/observabilidade/`, `apps/web/instrumentation.ts`, `apps/web/sentry.*.config.ts`.
 - [ ] **S4** Ajustes de schema, ids v7 e cifra - BASE-12..17, BASE-21
   Where: `migrations/1_ajustes_fundacao`, `schema.prisma` (`@default(uuid(7))`), `packages/core/src/ids/`, `packages/core/src/cripto/`, `packages/db/src/consultas/usuarios.ts`.
@@ -37,5 +37,6 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 
 **Settled mid-build:** 2026-12-21, pnpm desta máquina quebrado (lançador do nvm sem pnpm instalado): "Instalar pnpm global (Recomendado)" - instalado `pnpm@11.29.1` com `npm i -g`; o projeto fixa `packageManager: pnpm@11.29.1` porque o corepack 0.33 não roda o pnpm 12.
 **Settled mid-build:** 2026-12-21, S2: ESLint 10.17.0, como no design. O `eslint-config-next` 16.5.3 aceita `eslint >=9`, mas os plugins que ele traz (`eslint-plugin-react`, `-import`, `-jsx-a11y`) declaram peer só até o 9; rodam no 10 (as regras de React, Next e jsx-a11y disparam no lint) e o `pnpm peers check` avisa. O ESLint 9 foi descartado por estar fora de suporte. Versões publicadas há menos de 1 dia não entram: nada em `minimumReleaseAgeExclude`; `typescript-eslint` 8.76.0 e `globals` 17.15.0.
+**Settled mid-build:** 2026-12-21, S3: o web liga o Sentry em `apps/web/servidor/observabilidade.ts`, chamado pelo `register` do `instrumentation.ts` nos dois runtimes (o `@sentry/nextjs` escolhe o SDK de cada um), no lugar de `sentry.server.config.ts` e `sentry.edge.config.ts`, que seriam cópias. Sem `withSentryConfig` no `next.config.ts`: ele só serve para source maps e Sentry no navegador, fora da `000a`. `@sentry/nextjs` e `@sentry/node` 11.28.0, porque o 11.29.0 saiu há menos de 1 dia. `dataCollection` também desliga `genAI`. O pino não passa os vínculos de `logger.child` pelo formatador, então `criarLogger` envolve `child` para redigi-los.
 **Dispatched:** none
 **Walked:** none

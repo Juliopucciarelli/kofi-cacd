@@ -19,8 +19,8 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
   Where: `eslint.config.*`, `ferramentas/exemplos/lint/`, `ferramentas/lint.test.ts`
 - [x] **S3** Menu lateral do aluno, disponibilidade e item ativo - CASCA-06..10, CASCA-14
   Where: `apps/web/navegacao/`, `packages/ui/src/utilitarios/cn.ts`, `packages/ui/src/componentes/selo.tsx`, `componentes/casca/casca-aplicacao.tsx`, `app/(aluno)/_casca/casca-aluno.tsx`, Testing Library e jsdom
-- [ ] **S4** Catálogo de mensagens, `Aviso` e o motivo em `/` - CASCA-29, CASCA-32..34, CASCA-45
-  Where: `packages/ui/src/mensagens/`, `componentes/aviso.tsx`, `apps/web/app/page.tsx`, exemplo de catálogo incompleto em `ferramentas/exemplos/`
+- [x] **S4** Catálogo de mensagens, `Aviso` e o motivo em `/` - CASCA-29, CASCA-32..34, CASCA-45
+  Where: `packages/ui/src/mensagens/`, `componentes/aviso.tsx`, `apps/web/app/{page.tsx,_publico/}`, `apps/web/navegacao/termos-proibidos.test.ts`, exemplos de catálogo em `ferramentas/exemplos/tipos/`
 - [ ] **S5** `apiCliente`, `ErroApi` e provedor de dados - CASCA-35..41
   Where: `apps/web/cliente/{api-cliente.ts,provedor-dados.tsx}`, `app/provedores.tsx`
 - [ ] **S6** Toasts, `EstadoVazio` e `EstadoErro` - CASCA-23..28, CASCA-30, CASCA-31
@@ -45,6 +45,6 @@ Proof: visit `pnpm --filter web build && pnpm --filter web start`, Chrome em `ht
 
 ## Handoff
 
-**Settled mid-build:** depois da S3, o dono mandou o Manual da Marca v1.0 e o logo: "Mantém os tons ajustados, segue com a logo em anexo". CASCA-06 passou a pedir o logo oficial (spec Q13, AD-008); entra num commit próprio antes da S4.
+**Settled mid-build:** depois da S3, o dono mandou o Manual da Marca v1.0 e o logo: "Mantém os tons ajustados, segue com a logo em anexo". CASCA-06 passou a pedir o logo oficial (spec Q13, AD-008); entra num commit próprio antes da S4. Depois da S4, o dono pediu a main atualizada com tudo, antes do Verifier, como exceção ao §5 da `colaboracao.md`: "Tudo, até a S4 da 000b", "Push direto na main". O PR por feature volta a valer no fim da 000b.
 **Dispatched:** none
 **Walked:** none

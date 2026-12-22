@@ -32,7 +32,7 @@ export function CascaAplicacao({ itens, recursosTopo, children }: PropsCasca) {
       <header className="flex h-16 items-center gap-2 border-b border-borda px-6">
         {/* Logo horizontal do Manual da Marca v1.0: 32px de altura na barra de 64px, arquivo em apps/web/public. */}
         <Link href="/inicio" className="flex items-center">
-          <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={460} height={112} priority className="h-8 w-auto" />
+          <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={436} height={104} priority className="h-8 w-auto" />
         </Link>
         <div className="flex-1" />
         {recursosTopo.map(({ chave, rotulo, icone: Icone }) => (

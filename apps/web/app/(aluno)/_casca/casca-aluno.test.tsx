@@ -32,7 +32,7 @@ describe('casca do aluno', () => {
     expect(links[0]?.getAttribute('href')).toBe('/inicio');
     const logo = within(links[0] as HTMLElement).getByRole('img', { name: 'Kofi Concursos' });
     expect(logo.getAttribute('src')).toContain('kofi-concursos-horizontal.png');
-    expect(logo.getAttribute('height')).toBe('112');
+    expect(logo.getAttribute('height')).toBe('104');
     expect(logo.getAttribute('class')).toContain('h-8');
     expect(existsSync('apps/web/public/marca/kofi-concursos-horizontal.png')).toBe(true);
     const botoes = barra.getAllByRole('button');

@@ -1,0 +1,10 @@
+import type { CatalogoMensagens } from '../../../packages/ui/src/mensagens/catalogo.ts';
+
+export const catalogo = {
+  nao_autenticado: { tipo: 'erro', texto: 'a' },
+  sem_permissao: { tipo: 'erro', texto: 'a' },
+  entrada_invalida: { tipo: 'erro', texto: 'a' },
+  limite_excedido: { tipo: 'erro', texto: 'a' },
+  falha_rede: { tipo: 'erro', texto: 'a' },
+  erro_inesperado: { tipo: 'erro', texto: 'a' },
+} as const satisfies CatalogoMensagens;

@@ -349,7 +349,7 @@ packages/
   db/             schema.prisma (Prisma 7), migrations, SQL vw_atlas, seeds dos CSVs/TSVs/JSONs
   core/           regras puras + Vitest ≥ 80% (faixas, conhecimento, cronograma, +1/-0.25, benchmark, FSRS, parcelas, upgrade, podeAcessar)
   contracts/      schemas Zod (APIs, CSVs, JSONs de resposta estruturada Gemini)
-  ui/             Tailwind CSS + Radix/shadcn (design system Kofi: teal #14796f, navy #123a46, gold #c89b3c)
+  ui/             Tailwind CSS + Radix/shadcn (design system Kofi: Petróleo, Esmeralda e Areia — tokens em `.agents/skills/kofi-cacd/references/front-design-system.md`)
 ```
 
 ## 2. Decisões Arquiteturais Consolidadas (`ADR-01` a `ADR-23`)

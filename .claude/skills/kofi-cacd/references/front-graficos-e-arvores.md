@@ -43,26 +43,34 @@ sobre `recharts` com o `ChartContainer` do shadcn. **Nenhum outro arquivo import
 
 Não use pizza, rosca, radar nem 3D. "Top 10 Lacunas" é uma **lista ordenada** com barra, não um gráfico.
 
-**Cores dos gráficos** (tokens `--grafico-1` a `--grafico-6` no `tokens.css`)
-1. `primaria` (teal) — o aluno / série principal
-2. `secundaria` (navy) — média da turma / comparação
-3. `destaque` (gold)
-4. `informacao`
-5. `#7c8b90` (cinza médio)
-6. `#0f5f57` (teal escuro)
+**Cores dos gráficos** (tokens `grafico-1` a `grafico-7` em `front-design-system.md` §8), nesta ordem.
+Todas passam 3:1 sobre `fundo`:
+
+| Ordem | Token | Valor | Uso |
+|---|---|---|---|
+| 1 | `grafico-1` | `#2A9674` (esmeralda) | o aluno / série principal |
+| 2 | `grafico-2` | `#133A42` (petróleo) | média da turma / benchmark |
+| 3 | `grafico-3` | `#9C9470` (areia, ajustado de `#C8BE8F`) | |
+| 4 | `grafico-4` | `#3B6E9C` (índigo) | |
+| 5 | `grafico-5` | `#B26135` (terracota) | |
+| 6 | `grafico-6` | `#7A4E82` (ameixa) | |
+| 7 | `grafico-7` | `#667D42` (oliva) | |
 
 - Série do aluno sempre na cor 1; média/referência sempre na cor 2.
 - Linha de referência tracejada para a nota de corte (120,00) e para a média.
-- Escala do mapa de calor (5 faixas + sem itens), sempre com o número na célula:
+- Escala do mapa de calor (5 faixas + sem itens, REQ-010), sempre com o número na célula em `texto`:
 
-| Acerto | Fundo | Texto do número | Contraste |
+| Acerto | Token | Fundo | Contraste do número |
 |---|---|---|---|
-| 0–20% | `#b91c1c` | branco | 6,5:1 |
-| 20–40% | `#c2410c` | branco | 5,2:1 |
-| 40–60% | `#eab308` | `secundaria` | 6,4:1 |
-| 60–80% | `#84cc16` | `secundaria` | 6,2:1 |
-| 80–100% | `#15803d` | branco | 5,0:1 |
-| sem itens | `#cbd5e1` | `secundaria` | 8,2:1 |
+| 0–20% | `calor-1` | `#FDECEC` | 13,6:1 |
+| 21–40% | `calor-2` | `#FCE2CC` | 12,4:1 |
+| 41–60% | `calor-3` | `#F8F0D2` | 13,6:1 |
+| 61–80% | `calor-4` | `#D4EFE5` | 12,7:1 |
+| 81–100% | `calor-5` | `#9EDCC6` | 10,0:1 |
+| sem itens | `calor-vazio` | `neutro-100` | 13,4:1 |
+
+As faixas são suaves e próximas entre si. A célula mostra sempre o percentual, e a legenda lista as
+faixas com o intervalo escrito.
 
 **Regras de todos os gráficos**
 - Título (h3) e uma frase que diz a conclusão ("Você ficou acima da média em 9 de 14 frentes").

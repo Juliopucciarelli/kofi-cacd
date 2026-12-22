@@ -84,9 +84,9 @@ Se uma feature precisar de um componente genérico que não está na lista, crie
 **Larguras máximas do conteúdo**
 | Tipo de tela | Largura |
 |---|---|
-| Leitura (Livro Vivo, dossiê, artigo de ajuda) | `max-w-prose` (~72 caracteres) |
+| Leitura (Livro Vivo, dossiê, artigo de ajuda) | `max-w-leitura` (68ch) |
 | Formulário | `max-w-2xl` |
-| Listas, painéis, Tela Inicial, Admin | largura toda até `max-w-screen-2xl` |
+| Listas, painéis, Tela Inicial, Admin | largura toda até `max-w-conteudo` (1280px) |
 
 **Formulário e modal**
 - Botões no rodapé, **alinhados à direita**: `[Cancelar]` (secundário) à esquerda de `[Salvar]` (primário).
@@ -103,6 +103,10 @@ Se uma feature precisar de um componente genérico que não está na lista, crie
 
 Regras:
 - **Nunca cartão dentro de cartão.**
+- **Lista é um único contêiner** (`rounded-cartao`, 1px `borda`) com divisórias internas
+  (`divide-y divide-borda`). Nunca vários cartões empilhados com sombra (Raio-X, Mesa de Hoje, Caderno).
+- Cartão tem borda de 1px e nenhuma sombra. `shadow-flutuante` só no cartão flutuante de métricas,
+  em popovers, menus e modais.
 - Na área do aluno, tabela com mais de 4 colunas vira lista abaixo de `md`.
 - Grade de cartões: 3 ou 4 colunas no desktop, 2 em `max-lg:`, 1 em `max-md:`. Cartões da mesma grade têm a mesma altura.
 - Cartão inteiro clicável só quando ele tem uma única ação. Com várias ações, use botões dentro dele.
@@ -133,7 +137,7 @@ Regras para todos:
 
 **Divisor (`Separator`)**
 - Use: entre grupos de natureza diferente dentro da mesma superfície (grupos do menu lateral, blocos de
-  um painel lateral, entre itens de uma lista densa sem fundo próprio).
+  um painel lateral), entre os itens de uma lista (`divide-y`) e entre as colunas do cartão de métricas.
 - Não use: entre cartões, logo abaixo de títulos, entre seções que já têm fundo ou espaçamento, junto
   com borda no mesmo lugar (linha dupla), dentro de formulários curtos.
 - Regra prática: se `gap-8` ou `gap-12` já separa bem, não ponha divisor.
@@ -147,10 +151,74 @@ Regras para todos:
 - Use para detalhes opcionais que a maioria não precisa ver (FAQ, detalhes de fatura).
 - Não use para árvores (use `ArvoreAssuntos`) nem para esconder conteúdo principal.
 
-## 7. Estados de carregamento
+## 7. Estados de toda tela
+
+Toda página ou lista implementa: **carregando** (esqueleto com as dimensões exatas, sem deslocar o
+layout), **vazio** (ícone sutil + 1 frase + 1 ação), **erro** (mensagem amigável + "Tentar novamente"),
+**preenchido** e, quando se aplica, **bloqueado (Free)** e **sem permissão**. Textos em `front-feedback.md`.
+
+## 8. Estados de carregamento
 
 - Listas, cartões e tabelas: **esqueleto** com o formato do conteúdo (`EsqueletoLista`, `EsqueletoCartao`).
 - Botão durante envio: spinner dentro do botão + desabilitado + texto no gerúndio ("Salvando…").
 - Chamadas de IA (até 45 s): indicador com texto que muda por etapa ("Lendo sua resposta…", "Corrigindo…").
 - Use `loading.tsx` e `Suspense` do Next.js por seção, não uma tela de carregamento inteira.
 - Nunca deixe a tela vazia sem indicação.
+
+## 9. Layout das telas principais
+
+Ponto de partida do Design de cada REQ. A PRD decide o conteúdo e o comportamento; isto decide a
+disposição. A spec da feature pode refinar, nunca contrariar sem decisão do dono.
+
+**Casca do aluno (`CascaAplicacao`)**
+- Barra superior: altura fixa `h-16` (64px), `fundo`, borda inferior 1px `borda`. Logo Kofi CACD à
+  esquerda, busca em pílula ao centro (`rounded-full`, `fundo-sutil`), à direita a sineta de Alertas
+  de Atualização, Ajuda e o avatar.
+- Menu lateral na ordem: Tela Inicial, Raio-X do Edital, Cronograma, Questões, Simulados, Flashcards,
+  Idiomas & Lit IA, Discursivas IA, Atualidades, Meu Caderno. Os itens 100% gratuitos (Raio-X do
+  Edital, Cronograma, Meu Caderno) levam o `Selo` `gratis`, discreto.
+
+**Tela Inicial em 2 estados (REQ-003)**
+- *Modo Descoberta:* faixa hero em `fundo-destaque` com boas-vindas e um convite discreto para montar
+  o Cronograma; abaixo, grade de 5 `CartaoProduto` (borda 1px, `rounded-cartao`, ícone, título,
+  2 linhas de descrição, selo de degustação) para os 5 produtos pagos.
+- *Modo Rotina Diária:* faixa hero + cartão flutuante de métricas (`shadow-flutuante`, sobreposto à
+  borda inferior do hero) com 4 colunas separadas por divisórias verticais: Progresso no Edital %,
+  Dias até a Prova, Previsão de Término, Flashcards Vencidos Hoje. Abaixo, a **Mesa de Estudo de Hoje**
+  como lista (contêiner único, `divide-y`), cada subtópico com as ações em linha (Ler Apostila,
+  20 Questões, 18 Flashcards, Concluir).
+
+**Raio-X do Edital (REQ-007)**
+- No topo, filtros em pílula: Frente, Faixa A–D, Status, Incidência.
+- Linha fechada com 48px de altura (`min-h-12`): checkbox, código, selo da faixa, título, resumo
+  (Apostila · 12/20 Q) e seta. Árvore e linha seguem `front-graficos-e-arvores.md`.
+- Linha aberta: gaveta com 3 abas (aba ativa em `primaria-suave` com texto `esmeralda-700`):
+  Apostilas (Dupla Trilha), Questões & 18 Flashcards, Bibliografia Gratuita & Incidência.
+
+**Livro Vivo (REQ-007) e Meu Caderno (REQ-032)**
+- Coluna central `max-w-leitura`, índice lateral recolhível à esquerda e seletor segmentado no topo
+  Trilha Iniciante | Trilha Avançada (troca em 1 clique).
+- Selecionar um trecho abre popover em `fundo-marca` com as cores de grifo e "+ Salvar no Meu Caderno".
+- Rodapé discreto com a marca do fingerprint e "✓ Marcar leitura concluída".
+
+**Laboratórios de IA (REQ-035 Idiomas & Lit, REQ-036 Discursivas)**
+- Tela dividida 60% / 40%. Esquerda: enunciado e área de resposta (contador de palavras; nas
+  Discursivas, estimativa de linhas manuscritas). Direita: painel da correção em `fundo-sutil`, borda
+  esquerda 1px e cabeçalho com acento `ameixa`, com o retorno estruturado (🟢🟡🔴, Lista Viva, ou
+  Notas de Conteúdo + CGPL + Reescrita Diplomática).
+
+**Simulados (REQ-009, REQ-010)**
+- Durante a prova, modo foco: barra superior reduzida ao título do caderno, cronômetro
+  (`tabular-nums`), progresso (42/120) e "Finalizar turno". Sem menu lateral.
+- Pós-simulado (sem blur no Free): cartão flutuante com a Nota Líquida, Benchmark (≥ 30 alunos), Mapa
+  de Calor e a lista das Top 10 Lacunas.
+
+**Checkout (REQ-011)**
+- Cabeçalho mínimo (só logo e avatar, sem menus de saída).
+- Duas colunas 65% / 35%. Esquerda: campos altos (44–48px) com validação imediata (borda `sucesso` +
+  ícone), formas de pagamento empilhadas (Pix em destaque, Cartão 1x–12x), dados fiscais e o aceite
+  dos Termos v1.1. Direita: cartão fixo (`sticky`) com o resumo do Passaporte ou Avulso, campo de
+  voucher e o valor total.
+
+**Modal de Destravamento (REQ-011)**
+- Fundo `fundo`, tipografia limpa, comparação objetiva entre Passaportes e Avulsos, fecha por Esc e X.

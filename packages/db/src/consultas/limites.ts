@@ -24,3 +24,9 @@ export async function consumirLimite(chave: string, janelaSeg: number, max: numb
   const permitido = linha.contagem <= max;
   return { permitido, retryAfterSeg: permitido ? null : Math.max(1, linha.restante) };
 }
+
+/** Apaga os contadores com janela vencida em `agora`; os vigentes ficam (BASE-47). */
+export async function limparLimitesVencidos(agora: Date): Promise<number> {
+  const { count } = await obterPrisma().limites_requisicao.deleteMany({ where: { janela_fim: { lte: agora } } });
+  return count;
+}

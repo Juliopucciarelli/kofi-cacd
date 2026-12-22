@@ -11,7 +11,13 @@ export function obterPrisma(): PrismaClient {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL não definida');
   cliente = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: url, connectionTimeoutMillis: TIMEOUT_CONEXAO_MS }),
+    adapter: new PrismaPg({
+      connectionString: url,
+      connectionTimeoutMillis: TIMEOUT_CONEXAO_MS,
+      // O adapter envia Date sem fuso; com a sessão em UTC, o Postgres lê o instante certo,
+      // seja qual for o TimeZone do servidor (o local é America/Sao_Paulo).
+      options: '-c TimeZone=UTC',
+    }),
   });
   return cliente;
 }

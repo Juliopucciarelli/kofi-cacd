@@ -30,7 +30,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
   Where: `packages/core/src/erros.ts`, `packages/contracts/src/erros.ts`, `apps/web/servidor/rotas/`, rotas de teste em `apps/web/teste/`.
 - [x] **S8** Rate-limit no Postgres - BASE-30, BASE-39
   Where: `packages/db/src/consultas/limites.ts`, `servidor/auth/auth.ts` (`customStorage`, `customRules`), resposta 429 em `[...all]/route.ts`, `servidor/rotas/rota.ts`.
-- [ ] **S9** Eventos de produto e worker - BASE-45..50
+- [x] **S9** Eventos de produto e worker - BASE-45..50
   Where: `packages/contracts/src/eventos.ts`, `apps/web/servidor/eventos/`, `packages/db/src/consultas/eventos.ts`, `apps/worker/src/`, `apps/worker/jobs/limites.limpar.ts`.
 
 ## Handoff
@@ -39,5 +39,6 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 **Settled mid-build:** 2026-12-21, S2: ESLint 10.17.0, como no design. O `eslint-config-next` 16.5.3 aceita `eslint >=9`, mas os plugins que ele traz (`eslint-plugin-react`, `-import`, `-jsx-a11y`) declaram peer só até o 9; rodam no 10 (as regras de React, Next e jsx-a11y disparam no lint) e o `pnpm peers check` avisa. O ESLint 9 foi descartado por estar fora de suporte. Versões publicadas há menos de 1 dia não entram: nada em `minimumReleaseAgeExclude`; `typescript-eslint` 8.76.0 e `globals` 17.15.0.
 **Settled mid-build:** 2026-12-21, S3: o web liga o Sentry em `apps/web/servidor/observabilidade.ts`, chamado pelo `register` do `instrumentation.ts` nos dois runtimes (o `@sentry/nextjs` escolhe o SDK de cada um), no lugar de `sentry.server.config.ts` e `sentry.edge.config.ts`, que seriam cópias. Sem `withSentryConfig` no `next.config.ts`: ele só serve para source maps e Sentry no navegador, fora da `000a`. `@sentry/nextjs` e `@sentry/node` 11.28.0, porque o 11.29.0 saiu há menos de 1 dia. `dataCollection` também desliga `genAI`. O pino não passa os vínculos de `logger.child` pelo formatador, então `criarLogger` envolve `child` para redigi-los.
 **Settled mid-build:** 2026-12-21, S5: o seed fica em `packages/db/src/seed/` (`dados.ts`, `semear.ts`, `executar.ts`) e não em `packages/db/seed/`, porque o client gerado do Prisma 7 só roda compilado (AD-003). `pnpm db:seed` gera o client, roda `tsc -b` e executa `dist/seed/executar.js`; sem `DATABASE_URL` ele recusa. O pnpm desta máquina às vezes falha com `CommandNotFound` quando vários `pnpm` rodam ao mesmo tempo; rodar de novo, ou chamar `node_modules/.bin`, resolve.
+**Settled mid-build:** 2026-12-22, S9: o job fica em `apps/worker/src/jobs/limites-limpar.ts` (dentro de `src/`, que o `tsc -b` compila, AD-003). Achado no teste de BASE-47: o `@prisma/adapter-pg` envia `Date` sem fuso, e a sessão do Postgres local está em `America/Sao_Paulo`, então tudo que o Prisma gravava ou comparava ficava 3 h deslocado (a limpeza apagaria contadores vigentes). `obterPrisma` agora abre a sessão com `TimeZone=UTC`, coberto por um teste BASE-47.
 **Dispatched:** none
 **Walked:** none

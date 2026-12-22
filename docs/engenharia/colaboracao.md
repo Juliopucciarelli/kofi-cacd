@@ -27,7 +27,7 @@ back dela.
 
 | Feature (`.specs/features/...`) | REQ | Dono | Fase atual |
 |---|---|---|---|
-| `req-000a-fundacao` | — | Dev A | Execute (M0) |
+| `req-000a-fundacao` | — | Dev A | Validate concluído, PR aberto (M0) |
 | `req-000b-casca-e-design-system` | — | Dev B | Não iniciada (M0) |
 | `req-029-controle-acesso` | REQ-029 | Dev A | Não iniciada (M1) |
 | `req-015-auth-admin` | REQ-015 | Dev A | Não iniciada (M1) |

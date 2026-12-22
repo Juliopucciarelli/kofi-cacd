@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 2,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::when a must never forbids a path test every route the library exposes to reach that outcome not only the default flow",
+      "text": "When a must-never forbids a path, test every route the library exposes to reach that outcome, not only the default flow",
+      "signal": "weak_test",
+      "scope": "auth",
+      "status": "candidate",
+      "features": [
+        "req-000a-fundacao"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "apps/web/servidor/auth/auth.ts:66 (verification.md finding 1) (auth)"
+      ],
+      "created": "2026-12-22T14:05:31Z",
+      "last_seen": "2026-12-22T14:05:31Z"
+    }
+  ]
+}

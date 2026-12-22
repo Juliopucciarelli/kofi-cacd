@@ -1,0 +1,50 @@
+# req-000b-casca-e-design-system Tasks
+
+**Approved**: 2026-12-22 - user: "Aprovado"
+**Slice gate**: `pnpm exec vitest run --reporter=verbose <arquivos de teste da slice>`
+**Run unidade**: `pnpm exec vitest run --project unidade --reporter=verbose`
+**Run integracao**: `pnpm exec vitest run --project integracao --reporter=verbose`
+**Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm test; pnpm jscpd; pnpm knip`
+
+Antes da S1, fora de slice: a branch `feat/req-000b-casca-e-design-system` nasce de `feat/req-000a-fundacao`
+depois do commit do dono que fecha a req-000a. As versões das bibliotecas são as de `design.md` (Bibliotecas
+novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão anterior à 1.95.0.
+
+## Slices
+
+- [ ] **S1** Casca mínima do aluno em `/inicio`, protegida pelo proxy, com tokens e fontes - CASCA-01, CASCA-02, CASCA-04, CASCA-05, CASCA-18
+  Where: `packages/ui` (`tsconfig`, `package.json`, `estilos/tokens.css`, `utilitarios/cn.ts`, `componentes/casca/casca-aplicacao.tsx` só com barra e `<main>`), `apps/web` (`package.json`, `postcss.config.mjs`, `app/globals.css`, `app/layout.tsx`, `app/(aluno)/layout.tsx`, `app/(aluno)/inicio/page.tsx`, `proxy.ts`, `servidor/acesso/`), `vitest.config.ts` (arquivos `.test.tsx` no projeto `unidade`), `docs/engenharia/bibliotecas.md`, `front-design-system.md` §8 e `node scripts/sync-skills.mjs`
+  Gate also runs: `apps/web/app/layout.test.tsx` (BASE-52)
+- [ ] **S2** Regra de lint contra cor solta - CASCA-03
+  Where: `eslint.config.*`, `ferramentas/exemplos/lint/`, `ferramentas/lint.test.ts`
+- [ ] **S3** Menu lateral do aluno, disponibilidade e item ativo - CASCA-06..10, CASCA-14
+  Where: `apps/web/navegacao/`, `packages/ui/src/componentes/{selo,botao}.tsx`, `componentes/casca/{menu-lateral,barra-superior}.tsx`, `primitivos/dica.tsx`, `app/(aluno)/_casca/casca-aluno.tsx`
+- [ ] **S4** Catálogo de mensagens, `Aviso` e o motivo em `/` - CASCA-29, CASCA-32..34, CASCA-45
+  Where: `packages/ui/src/mensagens/`, `componentes/aviso.tsx`, `apps/web/app/page.tsx`, exemplo de catálogo incompleto em `ferramentas/exemplos/`
+- [ ] **S5** `apiCliente`, `ErroApi` e provedor de dados - CASCA-35..41
+  Where: `apps/web/cliente/{api-cliente.ts,provedor-dados.tsx}`, `app/provedores.tsx`
+- [ ] **S6** Toasts, `EstadoVazio` e `EstadoErro` - CASCA-23..28, CASCA-30, CASCA-31
+  Where: `packages/ui/src/feedback/`, `primitivos/toast.tsx`, `componentes/{estado-vazio,estado-erro}.tsx`, `app/provedores.tsx`
+- [ ] **S7** Menu da conta, "Sair", menu no celular e ordem do Tab - CASCA-11..13, CASCA-15
+  Where: `componentes/casca/{menu-conta,painel-menu}.tsx`, `primitivos/{menu-suspenso,painel}.tsx`, `apps/web/cliente/sessao.ts`, `casca-aluno.tsx`
+- [ ] **S8** Casca do Admin e acesso por papel - CASCA-16, CASCA-17, CASCA-19..22
+  Where: `apps/web/app/admin/{layout.tsx,page.tsx,_casca/casca-admin.tsx}`, `ITENS_ADMIN`, `servidor/acesso/`
+- [ ] **S9** PWA: manifest, link e ícones - CASCA-42..44
+  Where: `apps/web/app/manifest.ts`, `app/icones/`, `packages/ui/src/estilos/cores-pwa.ts`, `metadata` de `app/layout.tsx`, matcher do `proxy.ts`
+
+## Checks
+
+**C1** - A casca do aluno em `/inicio` a 1440px e a 360px segue `front-componentes-e-layout.md` §9 (barra lateral, barra de 64px, painel "Abrir menu" no celular, alvos de 44px) (CASCA-05, CASCA-13)
+Proof: visit `pnpm --filter web dev`, `/inicio` com sessão de aluno, janela a 1440x900 e a 360x780
+
+**C2** - A casca do Admin a 1440px sem aviso e a 1024px com o aviso "Tela pequena para o Admin" (CASCA-16)
+Proof: visit `pnpm --filter web dev`, `/admin` com sessão de admin, janela a 1440x900 e a 1024x768
+
+**C3** - O Chrome oferece instalar o app em `localhost` e abre em `/inicio` em janela própria (CASCA-42, CASCA-43)
+Proof: visit `pnpm --filter web build && pnpm --filter web start`, Chrome em `http://localhost:3000/inicio`, ícone de instalar na barra de endereço
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** none
+**Walked:** none

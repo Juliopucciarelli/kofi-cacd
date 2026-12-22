@@ -47,3 +47,15 @@
 - **Reason**: Premissas de design do dono (2026-12-22), que chamou a troca de "decisão definitiva". Tons abaixo do WCAG AA foram escurecidos com a aprovação dele.
 - **Trade-off**: O protótipo `04_Prototipo_Interativo_Kofi_CACD_ABRA_AQUI.html` segue com as cores antigas e não serve mais de referência de cor; vale para fluxo e conteúdo.
 - **Status**: active
+
+### AD-006
+- **Decision**: Toda a interface, aluno e Admin, é desktop-first: o estilo base é o do desktop (1280–1440px), adaptado para baixo com `max-lg:` e `max-md:`, como em `front-design-system.md` §7. A área do aluno continua funcionando a partir de 360px, sem rolagem horizontal e com alvos de 44×44px em telas de toque.
+- **Reason**: Pergunta "Responsividade (pergunta 21 do roteiro)" na req-000b; o dono escolheu "Desktop-first em tudo" em vez de seguir a NFR-015 da PRD, que pede a área do aluno mobile-first.
+- **Trade-off**: O desenho e a validação começam no desktop; o celular é adaptação, e cada tela do aluno precisa de conferência explícita em 360px.
+- **Status**: active
+
+### AD-007
+- **Decision**: A casca do aluno segue as premissas de design do dono (`front-componentes-e-layout.md` §9), não o protótipo: menu lateral plano com 10 itens (Tela Inicial, Raio-X do Edital, Cronograma, Questões, Simulados, Flashcards, Idiomas & Lit IA, Discursivas IA, Atualidades, Meu Caderno), sem grupos e sem os itens próprios "Apostilas" e "Mapa de Incidência"; barra superior só com o que já funciona (logo e menu do avatar com "Sair").
+- **Reason**: Na req-000b, à pergunta "Menu do aluno", o dono escolheu "Os 10 do DESIGN.md"; à pergunta "Barra superior", escolheu "Só o que funciona". Apostilas e incidência ficam dentro do Raio-X.
+- **Trade-off**: Quem conhece o protótipo procura Apostilas no menu e encontra no Raio-X.
+- **Status**: active

@@ -16,7 +16,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 
 - [x] **S1** Esqueleto ponta a ponta: monorepo, linha de base, `kofi_test`, `/api/saude` e página raiz - BASE-01, BASE-08, BASE-11, BASE-51..54
   Where: raiz (`package.json`, `pnpm-workspace.yaml`, `tsconfig*.json`, `vitest.workspace.ts`, `.gitignore`), `packages/db` (`prisma.config.ts`, `schema.prisma` via `db pull`, `migrations/0_init`, `src/cliente.ts`, `src/consultas/saude.ts`, `teste/preparar-base.ts`, `teste/limpar.ts`), `apps/web` (`app/layout.tsx`, `app/page.tsx`, `app/api/saude/route.ts`), pacotes vazios `core`, `contracts`, `ui`, `integracoes` e `apps/worker` compilando. Atualiza `bibliotecas.md` com as bibliotecas aprovadas.
-- [ ] **S2** Qualidade: camadas, supressões, `any`, cobertura, duplicação e CI - BASE-02..07
+- [x] **S2** Qualidade: camadas, supressões, `any`, cobertura, duplicação e CI - BASE-02..07
   Where: `eslint.config.mjs`, `ferramentas/checar-supressoes.mjs`, `ferramentas/exemplos/`, `ferramentas/*.test.ts`, `knip.json`, `.jscpd.json`, `.github/workflows/ci.yml`. BASE-06 é provado por um teste que lê o `ci.yml`; a CI verde no GitHub só aparece depois do push, que pede o seu ok.
 - [ ] **S3** Ambiente, logger e Sentry - BASE-09, BASE-10, BASE-41, BASE-42, BASE-44
   Where: `packages/contracts/src/ambiente.ts`, `.env.example`, `packages/integracoes/src/observabilidade/`, `apps/web/instrumentation.ts`, `apps/web/sentry.*.config.ts`.
@@ -36,5 +36,6 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 ## Handoff
 
 **Settled mid-build:** 2026-12-21, pnpm desta máquina quebrado (lançador do nvm sem pnpm instalado): "Instalar pnpm global (Recomendado)" - instalado `pnpm@11.29.1` com `npm i -g`; o projeto fixa `packageManager: pnpm@11.29.1` porque o corepack 0.33 não roda o pnpm 12.
+**Settled mid-build:** 2026-12-21, S2: ESLint 10.17.0, como no design. O `eslint-config-next` 16.5.3 aceita `eslint >=9`, mas os plugins que ele traz (`eslint-plugin-react`, `-import`, `-jsx-a11y`) declaram peer só até o 9; rodam no 10 (as regras de React, Next e jsx-a11y disparam no lint) e o `pnpm peers check` avisa. O ESLint 9 foi descartado por estar fora de suporte. Versões publicadas há menos de 1 dia não entram: nada em `minimumReleaseAgeExclude`; `typescript-eslint` 8.76.0 e `globals` 17.15.0.
 **Dispatched:** none
 **Walked:** none

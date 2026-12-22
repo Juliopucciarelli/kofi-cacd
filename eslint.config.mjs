@@ -1,0 +1,66 @@
+// Lint do monorepo. As supressões ficam em ferramentas/checar-supressoes.mjs,
+// porque uma diretiva do próprio ESLint silenciaria a regra que a proíbe (BASE-03).
+import js from '@eslint/js';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+const ARQUIVOS_WEB = ['apps/web/**/*.{ts,tsx,js,jsx,mjs}'];
+
+const apenasNoWeb = (configs) =>
+  configs.map((config) => ({ ...config, files: config.files ?? ARQUIVOS_WEB }));
+
+export default defineConfig([
+  globalIgnores([
+    '**/node_modules/**',
+    '**/dist/**',
+    '**/.next/**',
+    '**/coverage/**',
+    '**/next-env.d.ts',
+    'packages/db/src/gerado/**',
+    'ferramentas/exemplos/**',
+  ]),
+  js.configs.recommended,
+  tseslint.configs.strict,
+  ...apenasNoWeb(nextVitals),
+  ...apenasNoWeb(nextTs),
+  {
+    // O react fica só em apps/web; a detecção a partir da raiz não o acha.
+    settings: { next: { rootDir: 'apps/web/' }, react: { version: '19' } },
+  },
+  {
+    languageOptions: { globals: { ...globals.node } },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-console': 'error',
+    },
+  },
+  {
+    // BASE-02: packages/core só tem regras puras.
+    files: ['packages/core/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@kofi/db', '@kofi/db/*', '@kofi/ui', '@kofi/ui/*', '@kofi/integracoes', '@kofi/integracoes/*'],
+              message: 'packages/core não importa db, ui nem integracoes.',
+            },
+            {
+              group: ['next', 'next/*', 'react', 'react/*', 'react-dom', 'react-dom/*'],
+              message: 'packages/core não importa next nem react.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Scripts de ferramenta escrevem no terminal.
+    files: ['ferramentas/**/*.mjs', 'scripts/**/*.mjs'],
+    rules: { 'no-console': 'off' },
+  },
+]);

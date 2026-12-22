@@ -9,13 +9,24 @@
   "scripts": {
     "build": "pnpm --filter @kofi/db generate && tsc -b && pnpm --filter web build",
     "typecheck": "pnpm --filter @kofi/db generate && tsc -b && pnpm --filter web typecheck",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
+    "lint": "eslint . && node ferramentas/checar-supressoes.mjs",
+    "jscpd": "jscpd",
+    "knip": "knip",
     "db:generate": "pnpm --filter @kofi/db generate",
     "db:migrate": "pnpm --filter @kofi/db migrate"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "globals": "17.15.0",
+    "jscpd": "5.4.4",
+    "knip": "6.57.0",
     "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
   }
 }

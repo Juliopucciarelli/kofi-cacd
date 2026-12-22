@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["ferramentas/exemplos/**"],
+  "workspaces": {
+    ".": {
+      "entry": ["ferramentas/*.mjs", "scripts/*.mjs"]
+    }
+  }
+}

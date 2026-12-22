@@ -3,7 +3,8 @@
   "ignore": ["ferramentas/exemplos/**"],
   "workspaces": {
     ".": {
-      "entry": ["ferramentas/*.mjs", "scripts/*.mjs"]
+      "entry": ["ferramentas/*.mjs", "scripts/*.mjs"],
+      "ignoreDependencies": ["tailwindcss"]
     }
   }
 }

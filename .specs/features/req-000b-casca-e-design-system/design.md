@@ -93,7 +93,7 @@ componentes só exibem o que recebem.
 
 - **Purpose**: os tokens de `front-design-system.md` §8 como tema do Tailwind (CASCA-01, CASCA-02).
 - **Location**: `packages/ui/src/estilos/tokens.css`; `apps/web/app/globals.css`; `apps/web/postcss.config.mjs`.
-- **Interfaces**: `tokens.css` tem `@theme { --color-*: initial; ...cores, texto, raio, sombra, container }` e `@theme inline { --font-sans: var(--fonte-source-sans), ...; --font-serifada: var(--fonte-source-serif), ... }` (as fontes precisam de `inline` porque a variável vem do `next/font` no `<body>`). `globals.css`: `@import 'tailwindcss'; @import '@kofi/ui/estilos/tokens.css'; @source '../../../packages/ui/src';` e a regra de `body` (`font-sans text-texto bg-fundo`).
+- **Interfaces**: `tokens.css` tem `@theme { --color-*: initial; ...cores, texto, raio, sombra, container }` e `@theme inline { --font-sans: var(--fonte-source-sans), ...; --font-serifada: var(--fonte-source-serif), ... }` (as fontes precisam de `inline` porque a variável vem do `next/font` no `<body>`). `globals.css`: `@import 'tailwindcss'; @import '@kofi/ui/estilos/tokens.css'; @source '../../../packages/ui/src';`. O `<body>` do layout raiz leva as variáveis das fontes e as classes `font-sans text-texto bg-fundo`.
 - **Dependencies**: `tailwindcss`, `@tailwindcss/postcss`; `@tailwindcss/node` só no teste.
 - **Reuses**: valores de `front-design-system.md` §8, sem cópia: o arquivo de doc passa a dizer que o `tokens.css` é a fonte e mostra só o trecho (ajuste de doc no mesmo commit da S1).
 

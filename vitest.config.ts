@@ -23,7 +23,7 @@ export default defineConfig({
         test: {
           name: 'unidade',
           include: ['**/*.test.{ts,tsx}'],
-          exclude: [...ignorar, '**/*.integration.test.ts'],
+          exclude: [...ignorar, '**/*.integration.test.{ts,tsx}'],
           environment: 'node',
         },
       },
@@ -31,7 +31,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'integracao',
-          include: ['**/*.integration.test.ts'],
+          include: ['**/*.integration.test.{ts,tsx}'],
           exclude: ignorar,
           environment: 'node',
           globalSetup: ['packages/db/teste/preparar-base.ts'],

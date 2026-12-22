@@ -62,3 +62,5 @@ Para incluir uma nova: justifique no PR, atualize este arquivo e avise o outro d
 | Formatação | Prettier |
 | Código duplicado | `jscpd` |
 | Exports e arquivos sem uso | `knip` |
+| Teste dos tokens do Tailwind | `@tailwindcss/node` (`compile` sobre o `tokens.css`) |
+| Testes de componente | `@testing-library/react` + `@testing-library/user-event` + `@testing-library/dom`, em `jsdom` por arquivo |

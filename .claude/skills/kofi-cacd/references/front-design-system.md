@@ -6,7 +6,7 @@ faixas suaves de destaque, hierarquia tipográfica firme e nenhuma poluição vi
 editorial e diplomática: **Petróleo Profundo**, **Verde Esmeralda** e **Areia**.
 
 Todos os valores abaixo viram tokens em `packages/ui/src/estilos/tokens.css` (bloco `@theme` do
-Tailwind v4, seção 8), criado na primeira spec que tiver tela. **Use sempre o token, nunca o valor
+Tailwind v4, seção 8). **Use sempre o token, nunca o valor
 solto.** Proibido hexadecimal em componente, valores arbitrários do Tailwind (`p-[13px]`,
 `max-w-[1280px]`, `text-[#2A9674]`) e a paleta padrão do Tailwind (`bg-blue-600`, `text-gray-500`,
 `shadow-xl`): o `@theme` desliga a paleta padrão com `--color-*: initial`.
@@ -216,82 +216,27 @@ Regras:
 
 ## 8. `tokens.css`
 
-O arquivo nasce assim na primeira spec com tela. Nomes de token novos entram aqui no mesmo commit.
+O arquivo `packages/ui/src/estilos/tokens.css` é a fonte dos valores: as tabelas acima explicam os
+tokens, e um valor novo ou alterado entra no `tokens.css` no mesmo commit da tabela. O formato:
 
 ```css
-@import 'tailwindcss';
-
 @theme {
-  --color-*: initial;
-
-  --color-petroleo-50: #F4F7F6;  --color-petroleo-100: #E3ECEA;  --color-petroleo-500: #234B53;
-  --color-petroleo-700: #133A42; --color-petroleo-900: #0B282E;
-  --color-esmeralda-50: #EEF9F5;  --color-esmeralda-100: #D4EFE5; --color-esmeralda-500: #2A9674;
-  --color-esmeralda-700: #1E7358; --color-esmeralda-900: #124B39;
-  --color-areia-50: #FAF8F2;  --color-areia-100: #F2EFE4; --color-areia-500: #C8BE8F;
-  --color-areia-700: #7E7242; --color-areia-900: #574E29;
-  --color-neutro-50: #FAFAF8;  --color-neutro-100: #EFEFE9; --color-neutro-500: #8A9491;
-  --color-neutro-700: #4E5D59; --color-neutro-900: #1C2624;
-
-  --color-fundo: #FFFFFF;
-  --color-fundo-destaque: var(--color-petroleo-50);
-  --color-fundo-sutil: var(--color-areia-50);
-  --color-fundo-hover: #EDF2F1;
-  --color-fundo-marca: var(--color-petroleo-900);
-  --color-fundo-sobreposicao: rgb(11 40 46 / 0.58);
-  --color-borda: #DFE6E4;
-  --color-borda-forte: #C2D0CD;
-  --color-borda-campo: var(--color-neutro-500);
-
-  --color-texto: var(--color-petroleo-900);
-  --color-texto-leitura: #1A2E33;
-  --color-texto-secundario: #3E595F;
-  --color-texto-apagado: #5C7074;
-  --color-texto-inverso: #FFFFFF;
-
+  --color-*: initial; /* desliga a paleta padrão do Tailwind */
   --color-primaria: var(--color-esmeralda-700);
-  --color-primaria-hover: var(--color-esmeralda-900);
-  --color-primaria-suave: var(--color-esmeralda-50);
-  --color-progresso: var(--color-esmeralda-500);
+  --text-display: 2.25rem; --text-display--line-height: 1.15; --text-display--letter-spacing: -0.02em;
+  --radius-cartao: 12px;
+  --container-leitura: 68ch;
+  /* ... os demais tokens */
+}
 
-  --color-indigo-suave: #EDF3F8;    --color-indigo: #3B6E9C;    --color-indigo-texto: #234768;
-  --color-terracota-suave: #FDF2EB; --color-terracota: #B26135; --color-terracota-texto: #8F461E;
-  --color-ameixa-suave: #F5EFF7;    --color-ameixa: #7A4E82;    --color-ameixa-texto: #523058;
-  --color-oliva-suave: #F2F5EC;     --color-oliva: #667D42;     --color-oliva-texto: #435429;
-
-  --color-sucesso: #1E7358;    --color-sucesso-suave: #EEF9F5;
-  --color-aviso: #9A6613;      --color-aviso-suave: #FDF5E6;
-  --color-perigo: #C0352B;     --color-perigo-suave: #FDECEC;
-  --color-informacao: #234768; --color-informacao-suave: #EDF3F8;
-
-  --color-calor-1: #FDECEC; --color-calor-2: #FCE2CC; --color-calor-3: #F8F0D2;
-  --color-calor-4: #D4EFE5; --color-calor-5: #9EDCC6; --color-calor-vazio: var(--color-neutro-100);
-
-  --color-grifo-amarelo: #FBF0B2; --color-grifo-menta: #CDEFE2;
-  --color-grifo-azul: #D4E8F7;    --color-grifo-rosa: #FADBD8;
-
-  --color-grafico-1: #2A9674; --color-grafico-2: #133A42; --color-grafico-3: #9C9470;
-  --color-grafico-4: #3B6E9C; --color-grafico-5: #B26135; --color-grafico-6: #7A4E82;
-  --color-grafico-7: #667D42;
-
+/* As fontes leem variáveis que o next/font põe no <body>: precisam de `inline`. */
+@theme inline {
   --font-sans: var(--fonte-source-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serifada: var(--fonte-source-serif), ui-serif, Georgia, serif;
-
-  --text-display: 2.25rem;   --text-display--line-height: 1.15; --text-display--letter-spacing: -0.02em;
-  --text-secao: 1.5rem;      --text-secao--line-height: 1.25;
-  --text-cartao: 1.0625rem;  --text-cartao--line-height: 1.35;
-  --text-corpo: 0.9375rem;   --text-corpo--line-height: 1.55;
-  --text-leitura: 1.125rem;  --text-leitura--line-height: 1.7;
-  --text-meta: 0.8125rem;    --text-meta--line-height: 1.4;
-
-  --radius-controle: 6px;
-  --radius-cartao: 12px;
-  --shadow-flutuante: 0 8px 24px -4px rgb(11 40 46 / 0.08), 0 2px 6px -1px rgb(11 40 46 / 0.04);
-
-  --container-conteudo: 1280px;
-  --container-leitura: 68ch;
 }
 ```
 
-`--fonte-source-sans` e `--fonte-source-serif` são as variáveis que o `next/font` define no `<html>`
+O `apps/web/app/globals.css` importa `tailwindcss` e depois `@kofi/ui/estilos/tokens.css`.
+
+`--fonte-source-sans` e `--fonte-source-serif` são as variáveis que o `next/font` define no `<body>`
 do layout raiz.

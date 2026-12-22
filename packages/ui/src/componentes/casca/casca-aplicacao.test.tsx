@@ -37,7 +37,7 @@ const ITENS: ItemNavegacao[] = [
 function renderizar(caminho: string, itens = ITENS, { usuario = USUARIO, aoSair = async () => {} } = {}) {
   caminhoAtual.valor = caminho;
   render(
-    <CascaAplicacao itens={itens} recursosTopo={[{ chave: 'busca', rotulo: 'Buscar', icone: Search }]} usuario={usuario} aoSair={aoSair}>
+    <CascaAplicacao variante="aluno" itens={itens} recursosTopo={[{ chave: 'busca', rotulo: 'Buscar', icone: Search }]} usuario={usuario} aoSair={aoSair}>
       <h1>Conteúdo</h1>
     </CascaAplicacao>,
   );

@@ -15,17 +15,21 @@ export type { UsuarioCasca } from './menu-conta.js';
 export type RecursoTopo = { chave: string; rotulo: string; icone: LucideIcon };
 
 type PropsCasca = {
+  /** A página inicial da área, destino do logo. */
+  variante: 'aluno' | 'admin';
   itens: readonly ItemNavegacao[];
   recursosTopo: readonly RecursoTopo[];
   usuario: UsuarioCasca;
   aoSair: () => Promise<void>;
+  /** Aviso acima do conteúdo, sem escondê-lo (o de tela pequena do Admin, CASCA-16). */
+  avisoTopo?: ReactNode;
   children: ReactNode;
 };
 
 const BOTAO_ICONE = 'flex size-11 items-center justify-center rounded-controle text-texto-secundario hover:bg-fundo-hover';
 
 /** Moldura das páginas logadas: barra superior, menu lateral e conteúdo (front-componentes-e-layout.md §9). */
-export function CascaAplicacao({ itens, recursosTopo, usuario, aoSair, children }: PropsCasca) {
+export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair, avisoTopo, children }: PropsCasca) {
   const ativo = itemAtivo(usePathname(), itens);
   const [painelAberto, setPainelAberto] = useState(false);
   return (
@@ -44,7 +48,7 @@ export function CascaAplicacao({ itens, recursosTopo, usuario, aoSair, children 
             <Menu aria-hidden strokeWidth={1.75} className="size-5" />
           </button>
           {/* Logo horizontal do Manual da Marca v1.0: 32px de altura na barra de 64px, arquivo em apps/web/public. */}
-          <Link href="/inicio" className="flex items-center">
+          <Link href={variante === 'admin' ? '/admin' : '/inicio'} className="flex items-center">
             <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={436} height={104} priority className="h-8 w-auto" />
           </Link>
         </header>
@@ -62,6 +66,7 @@ export function CascaAplicacao({ itens, recursosTopo, usuario, aoSair, children 
             <MenuConta usuario={usuario} aoSair={aoSair} />
           </div>
           <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-conteudo px-6 py-8 outline-none">
+            {avisoTopo && <div className="mb-6">{avisoTopo}</div>}
             {children}
           </main>
         </div>

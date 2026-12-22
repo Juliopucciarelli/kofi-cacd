@@ -59,7 +59,7 @@ function barraSuperior() {
 /** A casca com tudo disponível, para ver os itens que a lista de disponibilidade esconde hoje. */
 function renderizarTudoDisponivel() {
   render(
-    <CascaAplicacao itens={ITENS_ALUNO} recursosTopo={RECURSOS_TOPO} usuario={USUARIO} aoSair={async () => {}}>
+    <CascaAplicacao variante="aluno" itens={ITENS_ALUNO} recursosTopo={RECURSOS_TOPO} usuario={USUARIO} aoSair={async () => {}}>
       <h1>Conteúdo</h1>
     </CascaAplicacao>,
   );
@@ -132,7 +132,7 @@ describe('casca do aluno', () => {
     cleanup();
     // Controle: disponíveis, eles aparecem.
     render(
-      <CascaAplicacao itens={[]} recursosTopo={visiveis(RECURSOS_TOPO, new Set(['busca', 'sineta', 'ajuda']))} usuario={USUARIO} aoSair={async () => {}}>
+      <CascaAplicacao variante="aluno" itens={[]} recursosTopo={visiveis(RECURSOS_TOPO, new Set(['busca', 'sineta', 'ajuda']))} usuario={USUARIO} aoSair={async () => {}}>
         conteúdo
       </CascaAplicacao>,
     );

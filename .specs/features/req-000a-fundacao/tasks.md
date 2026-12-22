@@ -26,7 +26,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
   Where: `packages/contracts/src/configuracoes.ts`, `packages/db/src/consultas/configuracoes.ts`, `packages/db/seed/`.
 - [x] **S6** Better Auth - BASE-18, BASE-24..29
   Where: `apps/web/servidor/auth/`, `apps/web/app/api/auth/[...all]/route.ts`, `apps/web/teste/fabricas.ts`. BASE-26 simula o retorno do Google com `fetch` interceptado no teste, sem rede.
-- [ ] **S7** Wrappers de rota, erros e log por requisição - BASE-31..38, BASE-40, BASE-43
+- [x] **S7** Wrappers de rota, erros e log por requisição - BASE-31..38, BASE-40, BASE-43
   Where: `packages/core/src/erros.ts`, `packages/contracts/src/erros.ts`, `apps/web/servidor/rotas/`, rotas de teste em `apps/web/teste/`.
 - [ ] **S8** Rate-limit no Postgres - BASE-30, BASE-39
   Where: `packages/db/src/consultas/limites.ts`, `servidor/auth/auth.ts` (`customStorage`, `customRules`), resposta 429 em `[...all]/route.ts`, `servidor/rotas/rota.ts`.

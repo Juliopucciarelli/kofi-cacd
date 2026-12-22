@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { CODIGOS_ERRO, ErroDominio } from './erros.ts';
+
+describe('ErroDominio', () => {
+  it.each(Object.entries(CODIGOS_ERRO))('BASE-37 %s leva o status e a mensagem da lista', (codigo, { status, mensagem }) => {
+    const erro = new ErroDominio(codigo as keyof typeof CODIGOS_ERRO, { motivo: 'x' });
+    expect([erro.codigo, erro.status, erro.message, erro.detalhes]).toEqual([codigo, status, mensagem, { motivo: 'x' }]);
+    expect(erro).toBeInstanceOf(Error);
+  });
+
+  it('BASE-40 a lista fechada tem os cinco códigos iniciais', () => {
+    expect(Object.keys(CODIGOS_ERRO).sort()).toEqual(['entrada_invalida', 'erro_interno', 'limite_excedido', 'nao_autenticado', 'sem_permissao']);
+  });
+});

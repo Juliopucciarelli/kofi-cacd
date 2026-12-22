@@ -1,0 +1,27 @@
+/** Lista fechada de erros de domínio: código → status HTTP e mensagem para o usuário (Q9). */
+export const CODIGOS_ERRO = {
+  nao_autenticado: { status: 401, mensagem: 'Entre na sua conta para continuar.' },
+  sem_permissao: { status: 403, mensagem: 'Você não tem acesso a esta área.' },
+  entrada_invalida: { status: 400, mensagem: 'Confira os dados enviados e tente novamente.' },
+  limite_excedido: { status: 429, mensagem: 'Muitas tentativas. Aguarde um instante e tente novamente.' },
+  erro_interno: { status: 500, mensagem: 'Algo deu errado do nosso lado. Tente novamente em instantes.' },
+} as const;
+
+export type CodigoErro = keyof typeof CODIGOS_ERRO;
+
+/** Erro esperado de uma regra. Só aceita códigos de CODIGOS_ERRO (BASE-40). */
+export class ErroDominio extends Error {
+  readonly codigo: CodigoErro;
+  readonly detalhes: Record<string, unknown> | undefined;
+
+  constructor(codigo: CodigoErro, detalhes?: Record<string, unknown>) {
+    super(CODIGOS_ERRO[codigo].mensagem);
+    this.name = 'ErroDominio';
+    this.codigo = codigo;
+    this.detalhes = detalhes;
+  }
+
+  get status(): number {
+    return CODIGOS_ERRO[this.codigo].status;
+  }
+}

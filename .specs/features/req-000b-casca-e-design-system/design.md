@@ -161,8 +161,8 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 ### `useFeedback` e `ProvedorFeedback`
 
 - **Purpose**: toasts (CASCA-23 a CASCA-28).
-- **Location**: `packages/ui/src/feedback/{use-feedback.ts,provedor-feedback.tsx}`.
-- **Interfaces**: `useFeedback(): { sucesso(chave), informacao(chave), aviso(chave), erro(chave, { acao? }), desfazivel(chave, { aoDesfazer }) }`. Cada chamada vira `toast.custom(render, { id: chave, duration })` do sonner, com o nosso markup (`role="status"` ou `role="alert"`, ícone, texto do catálogo, ação). `id = chave` faz a mesma chave substituir o toast visível (CASCA-26). Durações: 4000, 4000, 6000, `Infinity` (erro) e 6000 (desfazível). `ProvedorFeedback` monta `<Toaster position="bottom-right" visibleToasts={3} />` (CASCA-25). Único arquivo que importa `sonner` além do primitivo.
+- **Location**: `packages/ui/src/feedback/{use-feedback.tsx,provedor-feedback.tsx}`.
+- **Interfaces**: `useFeedback(): { sucesso(chave), informacao(chave), aviso(chave), erro(chave, { acao? }), desfazivel(chave, { aoDesfazer }) }`. Cada chamada vira `toast.custom(render, { id: chave, duration })` do sonner, com o nosso markup (`role="status"` ou `role="alert"`, ícone, texto do catálogo, ação). `id = chave` faz a mesma chave substituir o toast visível (CASCA-26). Durações: 4000, 4000, 6000, `Infinity` (erro) e 6000 (desfazível). `ProvedorFeedback` monta `<Toaster position="bottom-right" visibleToasts={3} />` sem estilo próprio do sonner (CASCA-25). Os dois são os únicos arquivos que importam `sonner`.
 
 ### Navegação e disponibilidade
 

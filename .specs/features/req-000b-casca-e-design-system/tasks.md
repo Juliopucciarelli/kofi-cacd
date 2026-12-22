@@ -23,8 +23,8 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
   Where: `packages/ui/src/mensagens/`, `componentes/aviso.tsx`, `apps/web/app/{page.tsx,_publico/}`, `apps/web/navegacao/termos-proibidos.test.ts`, exemplos de catálogo em `ferramentas/exemplos/tipos/`
 - [x] **S5** `apiCliente`, `ErroApi` e provedor de dados - CASCA-35..41
   Where: `apps/web/cliente/{api-cliente.ts,provedor-dados.tsx}`, `app/provedores.tsx`
-- [ ] **S6** Toasts, `EstadoVazio` e `EstadoErro` - CASCA-23..28, CASCA-30, CASCA-31
-  Where: `packages/ui/src/feedback/`, `primitivos/toast.tsx`, `componentes/{botao,estado-vazio,estado-erro}.tsx`, `app/provedores.tsx`
+- [x] **S6** Toasts, `EstadoVazio` e `EstadoErro` - CASCA-23..28, CASCA-30, CASCA-31
+  Where: `packages/ui/src/feedback/`, `componentes/{botao,estado-vazio,estado-erro}.tsx`, `app/provedores.tsx`
 - [ ] **S7** Menu da conta, "Sair", menu no celular e ordem do Tab - CASCA-11..13, CASCA-15
   Where: `componentes/casca/{menu-conta,painel-menu}.tsx`, `primitivos/{menu-suspenso,painel,dica}.tsx` (a dica dos ícones entre 768 e 1023px), `apps/web/cliente/sessao.ts`, `casca-aluno.tsx`
 - [ ] **S8** Casca do Admin e acesso por papel - CASCA-16, CASCA-17, CASCA-19..22

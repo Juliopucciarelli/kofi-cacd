@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn } from '../utilitarios/cn.js';
@@ -31,6 +32,25 @@ export function ItemMenu({ className, ...resto }: ComponentProps<typeof Dropdown
       className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-controle px-3 text-corpo text-texto outline-none data-highlighted:bg-fundo-hover', className)}
       {...resto}
     />
+  );
+}
+
+export const GrupoOpcoesMenu = DropdownMenu.RadioGroup;
+
+/** Opção de escolha única, com o sinal de marcada à esquerda. */
+export function OpcaoMenu({ className, children, ...resto }: ComponentProps<typeof DropdownMenu.RadioItem>) {
+  return (
+    <DropdownMenu.RadioItem
+      className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-controle px-3 text-corpo text-texto outline-none data-highlighted:bg-fundo-hover', className)}
+      {...resto}
+    >
+      <span className="flex size-5 items-center justify-center">
+        <DropdownMenu.ItemIndicator>
+          <Check aria-hidden strokeWidth={1.75} className="size-4 text-primaria" />
+        </DropdownMenu.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenu.RadioItem>
   );
 }
 

@@ -1,3 +1,4 @@
+import { SCRIPT_TEMA } from '@kofi/ui';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import LayoutRaiz, { metadata } from './layout.tsx';
@@ -40,6 +41,17 @@ it('CASCA-04 o layout raiz carrega Source Sans 3 e Source Serif 4 e aplica font-
       'bg-fundo',
     ]),
   );
+});
+
+it('CASCA-49 o layout raiz põe o script do tema no <head>, antes do <body>', () => {
+  const html = renderToStaticMarkup(
+    <LayoutRaiz>
+      <PaginaInicial />
+    </LayoutRaiz>,
+  );
+  const cabeca = /<head>([\s\S]*)<\/head>/.exec(html)?.[1] ?? '';
+  expect(cabeca).toContain(`<script>${SCRIPT_TEMA}</script>`);
+  expect(html.indexOf('<head>')).toBeLessThan(html.indexOf('<body'));
 });
 
 // O Next transforma o `metadata` do layout raiz em <link rel="manifest"> e <link rel="apple-touch-icon"> no <head> de toda página.

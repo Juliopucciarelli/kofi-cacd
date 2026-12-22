@@ -1,3 +1,4 @@
+import { SCRIPT_TEMA } from '@kofi/ui';
 import type { Metadata } from 'next';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -18,7 +19,12 @@ const fonteSerifada = Source_Serif_4({ subsets: ['latin'], variable: '--fonte-so
 // NFR-013: interface em português do Brasil.
 export default function LayoutRaiz({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    // O script do <head> troca data-tema antes da hidratação: o aviso de atributo diferente não vale aqui (CASCA-49).
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {/* Texto fixo do próprio código, sem dado do usuário: roda antes da primeira pintura. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className={`${fonteSans.variable} ${fonteSerifada.variable} bg-fundo font-sans text-texto`}>
         <Provedores>{children}</Provedores>
       </body>

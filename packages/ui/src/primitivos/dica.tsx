@@ -13,7 +13,7 @@ export function Dica({ texto, className, children }: { texto: string; className?
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content side="right" sideOffset={8} className={cn('z-50 rounded-controle bg-fundo-marca px-2 py-1 text-meta text-texto-inverso', className)}>
+        <Tooltip.Content side="right" sideOffset={8} className={cn('z-50 rounded-controle bg-texto px-2 py-1 text-meta text-fundo', className)}>
           {texto}
         </Tooltip.Content>
       </Tooltip.Portal>

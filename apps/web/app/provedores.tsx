@@ -1,6 +1,6 @@
 'use client';
 
-import { ProvedorFeedback } from '@kofi/ui';
+import { ProvedorFeedback, SincronizadorTema } from '@kofi/ui';
 import type { ReactNode } from 'react';
 import { ProvedorDados } from '../cliente/provedor-dados';
 
@@ -10,6 +10,7 @@ export function Provedores({ children }: { children: ReactNode }) {
     <ProvedorDados>
       {children}
       <ProvedorFeedback />
+      <SincronizadorTema />
     </ProvedorDados>
   );
 }

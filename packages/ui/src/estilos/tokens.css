@@ -36,6 +36,7 @@
   --color-terracota-suave: #FDF2EB; --color-terracota: #B26135; --color-terracota-texto: #8F461E;
   --color-ameixa-suave: #F5EFF7;    --color-ameixa: #7A4E82;    --color-ameixa-texto: #523058;
   --color-oliva-suave: #F2F5EC;     --color-oliva: #667D42;     --color-oliva-texto: #435429;
+  --color-areia-suave: var(--color-areia-50); --color-areia-base: var(--color-areia-500); --color-areia-texto: var(--color-areia-700);
 
   --color-sucesso: #1E7358;    --color-sucesso-suave: #EEF9F5;
   --color-aviso: #9A6613;      --color-aviso-suave: #FDF5E6;
@@ -71,4 +72,58 @@
 @theme inline {
   --font-sans: var(--fonte-source-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serifada: var(--fonte-source-serif), ui-serif, Georgia, serif;
+}
+
+/* Tema escuro (AD-009): o script do <head> põe data-tema no <html>; `dark:` aponta para o mesmo seletor. */
+@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));
+
+:root {
+  color-scheme: light;
+}
+
+/* Mesmos nomes, outros valores (front-design-system.md §2, "Tema escuro"). As escalas não mudam. */
+[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --color-fundo: #0B282E;
+  --color-fundo-destaque: #10323A;
+  --color-fundo-sutil: #133A42;
+  --color-fundo-hover: #184550;
+  --color-fundo-marca: #061B1F;
+  --color-fundo-sobreposicao: rgb(3 14 16 / 0.72);
+  --color-borda: #24505A;
+  --color-borda-forte: #2F6370;
+  --color-borda-campo: #6F949B;
+
+  --color-texto: #EEF4F3;
+  --color-texto-leitura: #DCE6E4;
+  --color-texto-secundario: #B5C7C4;
+  --color-texto-apagado: #9BB3B0;
+  --color-texto-inverso: #0B282E;
+
+  --color-primaria: #4FC39C;
+  --color-primaria-hover: #7AD5B5;
+  --color-primaria-suave: #123F37;
+  --color-progresso: #3FB58C;
+
+  --color-indigo-suave: #16314A;    --color-indigo: #86B3DE;    --color-indigo-texto: #AECCEB;
+  --color-terracota-suave: #3E2519; --color-terracota: #E8A177; --color-terracota-texto: #F2BE9C;
+  --color-ameixa-suave: #33233B;    --color-ameixa: #C9A2D0;    --color-ameixa-texto: #DDC1E2;
+  --color-oliva-suave: #263119;     --color-oliva: #AEC587;     --color-oliva-texto: #C8DAA9;
+  --color-areia-suave: #2F2B19;     --color-areia-base: #C8BE8F; --color-areia-texto: #DCD3A8;
+
+  --color-sucesso: #62CDA6;    --color-sucesso-suave: #123F37;
+  --color-aviso: #E9B65E;      --color-aviso-suave: #3A2D11;
+  --color-perigo: #F2938A;     --color-perigo-suave: #451C19;
+  --color-informacao: #AECCEB; --color-informacao-suave: #16314A;
+
+  --color-calor-1: #4E2421; --color-calor-2: #4D3219; --color-calor-3: #454220;
+  --color-calor-4: #1D4B3E; --color-calor-5: #296651; --color-calor-vazio: #184550;
+
+  --color-grifo-amarelo: #5A5017; --color-grifo-menta: #1F5547;
+  --color-grifo-azul: #1F4767;    --color-grifo-rosa: #5C2B28;
+
+  --color-grafico-1: #4FC39C; --color-grafico-2: #9FC1BD; --color-grafico-3: #C8BE8F;
+  --color-grafico-4: #86B3DE; --color-grafico-5: #E8A177; --color-grafico-6: #C9A2D0;
+  --color-grafico-7: #AEC587;
 }

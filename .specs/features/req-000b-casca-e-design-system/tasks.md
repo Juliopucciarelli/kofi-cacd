@@ -32,8 +32,8 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
 - [x] **S9** PWA: manifest, link e ícones - CASCA-42..44
   Where: `apps/web/app/manifest.ts`, `app/icones/`, `packages/ui/src/estilos/cores-pwa.ts`, `metadata` de `app/layout.tsx`, matcher do `proxy.ts`
 
-- [ ] **S10** Tema claro e escuro - CASCA-46..50
-  Where: `packages/ui/src/estilos/tokens.css`, `packages/ui/src/tema/`, menu da conta e logo em `componentes/casca/`, `apps/web/app/layout.tsx`
+- [x] **S10** Tema claro e escuro - CASCA-46..50
+  Where: `packages/ui/src/estilos/{tokens.css,leitor-tokens.ts}`, `packages/ui/src/tema/`, menu da conta e logo em `componentes/casca/`, `apps/web/app/{layout.tsx,provedores.tsx}`, `ferramentas/teste/radix-jsdom.ts`
   Gate also runs: `apps/web/app/layout.test.tsx` (BASE-52, CASCA-04)
 
 ## Checks

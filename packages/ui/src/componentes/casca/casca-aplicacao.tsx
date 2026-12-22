@@ -47,9 +47,11 @@ export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair,
           <button type="button" aria-label="Abrir menu" onClick={() => setPainelAberto(true)} className={`${BOTAO_ICONE} md:hidden`}>
             <Menu aria-hidden strokeWidth={1.75} className="size-5" />
           </button>
-          {/* Logo horizontal do Manual da Marca v1.0: 32px de altura na barra de 64px, arquivo em apps/web/public. */}
+          {/* Logo horizontal do Manual da Marca v1.0: 32px de altura na barra de 64px, arquivos em apps/web/public.
+              A versão escura entra no tema escuro (CASCA-50); sem texto alternativo, para o leitor de tela não ler duas vezes. */}
           <Link href={variante === 'admin' ? '/admin' : '/inicio'} className="flex items-center">
-            <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={436} height={104} priority className="h-8 w-auto" />
+            <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={436} height={104} priority className="h-8 w-auto dark:hidden" />
+            <Image src="/marca/kofi-concursos-horizontal_dark.png" alt="" width={436} height={104} priority className="hidden h-8 w-auto dark:block" />
           </Link>
         </header>
         <div className="flex">

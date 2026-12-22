@@ -8,3 +8,5 @@ export { ProvedorFeedback } from './feedback/provedor-feedback.js';
 export { useFeedback } from './feedback/use-feedback.js';
 export { type ChaveErroCliente, ehChaveMensagem, type Mensagem, MENSAGENS } from './mensagens/catalogo.js';
 export { chaveDoErro, mensagemDoErro } from './mensagens/mensagem-do-erro.js';
+export { SCRIPT_TEMA } from './tema/script-tema.js';
+export { SincronizadorTema } from './tema/use-tema.js';

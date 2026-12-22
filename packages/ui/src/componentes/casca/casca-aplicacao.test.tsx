@@ -2,24 +2,16 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { House, ListChecks, NotebookPen, Search } from 'lucide-react';
+import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { desfazerLargura, simularLargura } from '../../../../../ferramentas/teste/largura-da-tela';
+import { prepararRadixNoJsdom } from '../../../../../ferramentas/teste/radix-jsdom';
 import { CascaAplicacao, type ItemNavegacao, itemAtivo, type UsuarioCasca } from './casca-aplicacao';
 
 const caminhoAtual = vi.hoisted(() => ({ valor: '/inicio' }));
 vi.mock('next/navigation', () => ({ usePathname: () => caminhoAtual.valor }));
 
-beforeAll(() => {
-  // O Radix mede o menu suspenso com ResizeObserver, que o jsdom não tem.
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-});
+beforeAll(prepararRadixNoJsdom);
 
 afterEach(() => {
   cleanup();
@@ -71,6 +63,22 @@ describe('CascaAplicacao', () => {
     expect(within(menu.getByRole('link', { name: /Meu Caderno/ })).getByText('Grátis')).toBeTruthy();
     expect(within(menu.getByRole('link', { name: /Tela Inicial/ })).queryByText('Grátis')).toBeNull();
     expect(within(menu.getByRole('link', { name: /Questões/ })).queryByText('Grátis')).toBeNull();
+  });
+
+  it('CASCA-50 a barra tem o logo claro, escondido no escuro, e o escuro, só no escuro e sem texto alternativo', () => {
+    renderizar('/inicio');
+    const [claro, escuro] = [...document.querySelectorAll('header a img')];
+    expect([claro?.getAttribute('alt'), claro?.getAttribute('src'), claro?.getAttribute('class')]).toEqual([
+      'Kofi Concursos',
+      expect.stringContaining('kofi-concursos-horizontal.png'),
+      expect.stringContaining('dark:hidden'),
+    ]);
+    expect([escuro?.getAttribute('alt'), escuro?.getAttribute('src'), escuro?.getAttribute('class')?.split(' ')]).toEqual([
+      '',
+      expect.stringContaining('kofi-concursos-horizontal_dark.png'),
+      expect.arrayContaining(['hidden', 'dark:block', 'h-8']),
+    ]);
+    expect(existsSync('apps/web/public/marca/kofi-concursos-horizontal_dark.png')).toBe(true);
   });
 
   it('CASCA-12 o botão "Menu da conta" mostra o nome do usuário', () => {

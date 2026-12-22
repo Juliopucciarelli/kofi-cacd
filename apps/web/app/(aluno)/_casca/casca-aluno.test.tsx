@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { desfazerLargura, simularLargura } from '../../../../../ferramentas/teste/largura-da-tela';
+import { prepararRadixNoJsdom } from '../../../../../ferramentas/teste/radix-jsdom';
 import { ErroApi } from '../../../cliente/api-cliente';
 import { sair } from '../../../cliente/sessao';
 import { DISPONIVEIS, visiveis } from '../../../navegacao/disponibilidade';
@@ -15,17 +16,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/inicio' }));
 // O "Sair" de verdade é provado em sessao.integration.test.ts; aqui só a ligação da casca a ele.
 vi.mock('../../../cliente/sessao', () => ({ sair: vi.fn(async () => {}) }));
 
-beforeAll(() => {
-  // O Radix mede o menu suspenso com ResizeObserver, que o jsdom não tem.
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-});
+beforeAll(prepararRadixNoJsdom);
 
 beforeEach(() => {
   // A barra superior de CASCA-06 é a do desktop (AD-006); "Abrir menu" é só do celular (CASCA-13).

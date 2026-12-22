@@ -1,0 +1,40 @@
+# req-000a-fundacao Tasks
+
+**Approved**: 2026-12-21 - user: "bora"
+**Slice gate**: `pnpm exec vitest run --reporter=verbose <arquivos de teste da slice>`
+**Run unidade**: `pnpm exec vitest run --project unidade --reporter=verbose`
+**Run integracao**: `pnpm exec vitest run --project integracao --reporter=verbose`
+**Run build**: `pnpm build && echo "BASE-01 pnpm build terminou com código 0"`
+**Run duplicacao**: `pnpm jscpd && pnpm knip && echo "BASE-07 jscpd e knip sem itens na linha de base"`
+**Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm test; pnpm jscpd; pnpm knip`
+
+Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, remoção de `front/` e `back/`
+(roteiro, pergunta 2; `front/` só tem um README já enviado ao `kofi-front`), primeiro commit
+`chore: importa docs e skills` na `main` e branch `feat/req-000a-fundacao`.
+
+## Slices
+
+- [ ] **S1** Esqueleto ponta a ponta: monorepo, linha de base, `kofi_test`, `/api/saude` e página raiz - BASE-01, BASE-08, BASE-11, BASE-51..54
+  Where: raiz (`package.json`, `pnpm-workspace.yaml`, `tsconfig*.json`, `vitest.workspace.ts`, `.gitignore`), `packages/db` (`prisma.config.ts`, `schema.prisma` via `db pull`, `migrations/0_init`, `src/cliente.ts`, `src/consultas/saude.ts`, `teste/preparar-base.ts`, `teste/limpar.ts`), `apps/web` (`app/layout.tsx`, `app/page.tsx`, `app/api/saude/route.ts`), pacotes vazios `core`, `contracts`, `ui`, `integracoes` e `apps/worker` compilando. Atualiza `bibliotecas.md` com as bibliotecas aprovadas.
+- [ ] **S2** Qualidade: camadas, supressões, `any`, cobertura, duplicação e CI - BASE-02..07
+  Where: `eslint.config.mjs`, `ferramentas/checar-supressoes.mjs`, `ferramentas/exemplos/`, `ferramentas/*.test.ts`, `knip.json`, `.jscpd.json`, `.github/workflows/ci.yml`. BASE-06 é provado por um teste que lê o `ci.yml`; a CI verde no GitHub só aparece depois do push, que pede o seu ok.
+- [ ] **S3** Ambiente, logger e Sentry - BASE-09, BASE-10, BASE-41, BASE-42, BASE-44
+  Where: `packages/contracts/src/ambiente.ts`, `.env.example`, `packages/integracoes/src/observabilidade/`, `apps/web/instrumentation.ts`, `apps/web/sentry.*.config.ts`.
+- [ ] **S4** Ajustes de schema, ids v7 e cifra - BASE-12..17, BASE-21
+  Where: `migrations/1_ajustes_fundacao`, `schema.prisma` (`@default(uuid(7))`), `packages/core/src/ids/`, `packages/core/src/cripto/`, `packages/db/src/consultas/usuarios.ts`.
+- [ ] **S5** Configurações e seed - BASE-19, BASE-20, BASE-22, BASE-23
+  Where: `packages/contracts/src/configuracoes.ts`, `packages/db/src/consultas/configuracoes.ts`, `packages/db/seed/`.
+- [ ] **S6** Better Auth - BASE-18, BASE-24..29
+  Where: `apps/web/servidor/auth/`, `apps/web/app/api/auth/[...all]/route.ts`, `apps/web/teste/fabricas.ts`. BASE-26 simula o retorno do Google com `fetch` interceptado no teste, sem rede.
+- [ ] **S7** Wrappers de rota, erros e log por requisição - BASE-31..38, BASE-40, BASE-43
+  Where: `packages/core/src/erros.ts`, `packages/contracts/src/erros.ts`, `apps/web/servidor/rotas/`, rotas de teste em `apps/web/teste/`.
+- [ ] **S8** Rate-limit no Postgres - BASE-30, BASE-39
+  Where: `packages/db/src/consultas/limites.ts`, `servidor/auth/auth.ts` (`customStorage`, `customRules`), resposta 429 em `[...all]/route.ts`, `servidor/rotas/rota.ts`.
+- [ ] **S9** Eventos de produto e worker - BASE-45..50
+  Where: `packages/contracts/src/eventos.ts`, `apps/web/servidor/eventos/`, `packages/db/src/consultas/eventos.ts`, `apps/worker/src/`, `apps/worker/jobs/limites.limpar.ts`.
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** none
+**Walked:** none

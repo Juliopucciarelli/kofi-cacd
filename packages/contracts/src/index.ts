@@ -1,1 +1,2 @@
 export { AmbienteWeb, AmbienteWorker, lerAmbiente } from './ambiente.js';
+export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';

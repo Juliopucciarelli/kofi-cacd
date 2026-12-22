@@ -1,3 +1,5 @@
 export { obterPrisma, encerrarPrisma } from './cliente.js';
 export { verificarBanco } from './consultas/saude.js';
 export { type ChavesDadosFiscais, type DadosFiscais, gravarDadosFiscais, lerDadosFiscais } from './consultas/usuarios.js';
+export { lerConfiguracao } from './consultas/configuracoes.js';
+export { semear } from './seed/semear.js';

@@ -14,7 +14,8 @@
     "jscpd": "jscpd",
     "knip": "knip",
     "db:generate": "pnpm --filter @kofi/db generate",
-    "db:migrate": "pnpm --filter @kofi/db migrate"
+    "db:migrate": "pnpm --filter @kofi/db migrate",
+    "db:seed": "pnpm --filter @kofi/db generate && tsc -b && pnpm --filter @kofi/db seed"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

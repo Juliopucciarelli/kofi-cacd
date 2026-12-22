@@ -22,7 +22,7 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
   Where: `packages/contracts/src/ambiente.ts`, `.env.example`, `packages/integracoes/src/observabilidade/`, `apps/web/instrumentation.ts`, `apps/web/sentry.*.config.ts`.
 - [x] **S4** Ajustes de schema, ids v7 e cifra - BASE-12..17, BASE-21
   Where: `migrations/1_ajustes_fundacao`, `schema.prisma` (`@default(uuid(7))`), `packages/core/src/ids/`, `packages/core/src/cripto/`, `packages/db/src/consultas/usuarios.ts`.
-- [ ] **S5** Configurações e seed - BASE-19, BASE-20, BASE-22, BASE-23
+- [x] **S5** Configurações e seed - BASE-19, BASE-20, BASE-22, BASE-23
   Where: `packages/contracts/src/configuracoes.ts`, `packages/db/src/consultas/configuracoes.ts`, `packages/db/seed/`.
 - [ ] **S6** Better Auth - BASE-18, BASE-24..29
   Where: `apps/web/servidor/auth/`, `apps/web/app/api/auth/[...all]/route.ts`, `apps/web/teste/fabricas.ts`. BASE-26 simula o retorno do Google com `fetch` interceptado no teste, sem rede.
@@ -38,5 +38,6 @@ Antes da S1, fora de slice e com a autorização do dono: `git init -b main`, re
 **Settled mid-build:** 2026-12-21, pnpm desta máquina quebrado (lançador do nvm sem pnpm instalado): "Instalar pnpm global (Recomendado)" - instalado `pnpm@11.29.1` com `npm i -g`; o projeto fixa `packageManager: pnpm@11.29.1` porque o corepack 0.33 não roda o pnpm 12.
 **Settled mid-build:** 2026-12-21, S2: ESLint 10.17.0, como no design. O `eslint-config-next` 16.5.3 aceita `eslint >=9`, mas os plugins que ele traz (`eslint-plugin-react`, `-import`, `-jsx-a11y`) declaram peer só até o 9; rodam no 10 (as regras de React, Next e jsx-a11y disparam no lint) e o `pnpm peers check` avisa. O ESLint 9 foi descartado por estar fora de suporte. Versões publicadas há menos de 1 dia não entram: nada em `minimumReleaseAgeExclude`; `typescript-eslint` 8.76.0 e `globals` 17.15.0.
 **Settled mid-build:** 2026-12-21, S3: o web liga o Sentry em `apps/web/servidor/observabilidade.ts`, chamado pelo `register` do `instrumentation.ts` nos dois runtimes (o `@sentry/nextjs` escolhe o SDK de cada um), no lugar de `sentry.server.config.ts` e `sentry.edge.config.ts`, que seriam cópias. Sem `withSentryConfig` no `next.config.ts`: ele só serve para source maps e Sentry no navegador, fora da `000a`. `@sentry/nextjs` e `@sentry/node` 11.28.0, porque o 11.29.0 saiu há menos de 1 dia. `dataCollection` também desliga `genAI`. O pino não passa os vínculos de `logger.child` pelo formatador, então `criarLogger` envolve `child` para redigi-los.
+**Settled mid-build:** 2026-12-21, S5: o seed fica em `packages/db/src/seed/` (`dados.ts`, `semear.ts`, `executar.ts`) e não em `packages/db/seed/`, porque o client gerado do Prisma 7 só roda compilado (AD-003). `pnpm db:seed` gera o client, roda `tsc -b` e executa `dist/seed/executar.js`; sem `DATABASE_URL` ele recusa. O pnpm desta máquina às vezes falha com `CommandNotFound` quando vários `pnpm` rodam ao mesmo tempo; rodar de novo, ou chamar `node_modules/.bin`, resolve.
 **Dispatched:** none
 **Walked:** none

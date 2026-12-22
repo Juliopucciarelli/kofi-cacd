@@ -95,6 +95,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@kofi/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@kofi/core':
         specifier: workspace:*
         version: link:../core

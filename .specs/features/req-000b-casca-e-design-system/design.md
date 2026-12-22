@@ -131,6 +131,7 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 - **Interfaces**:
   - `CascaAplicacao({ variante: 'aluno' | 'admin', itens: ItemNavegacao[], recursosTopo: RecursoTopo[], usuario: { nome: string | null; email: string }, aoSair: () => Promise<void>, avisoTopo?: ReactNode, children })`.
   - `ItemNavegacao = { chave: string; rotulo: string; rota: string; icone: LucideIcon; gratis?: boolean }`.
+  - Logo: `next/image` com `/marca/kofi-concursos-horizontal.png` (em `apps/web/public`), `alt="Kofi Concursos"`, classe `h-8` (32px), dentro do link para `/inicio` (CASCA-06, AD-008).
   - Item ativo: `usePathname()` de `next/navigation`; `aria-current="page"` quando o caminho é a rota ou começa com `rota + '/'` (CASCA-10). A função `itemAtivo(caminho, itens)` é pura e exportada para teste.
   - Ordem de foco: link "Pular para o conteúdo" (`href="#conteudo"`, visível só com foco) → logo → itens → "Menu da conta" a partir de 768px; abaixo disso, "Pular para o conteúdo" → "Abrir menu" → logo → "Menu da conta" (CASCA-15). O conteúdo fica em `<main id="conteudo" tabIndex={-1}>`.
   - Abaixo de 768px, a barra lateral some (`max-md:hidden`) e o botão "Abrir menu" abre o `painel` (Dialog do Radix) com os mesmos itens; Esc, "Fechar menu" e clicar num item fecham (CASCA-13). Entre 768 e 1023px, a barra lateral mostra só ícones, com o rótulo em `aria-label` e na dica.

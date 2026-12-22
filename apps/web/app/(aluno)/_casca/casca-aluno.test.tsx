@@ -24,13 +24,17 @@ function renderizarTudoDisponivel() {
 }
 
 describe('casca do aluno', () => {
-  it('CASCA-06 a barra superior mostra o logo "Kofi CACD" para /inicio e o botão "Menu da conta", e nada mais', () => {
+  it('CASCA-06 a barra superior mostra o logo oficial para /inicio e o botão "Menu da conta", e nada mais', () => {
     render(<CascaAluno>conteúdo</CascaAluno>);
     const barra = barraSuperior();
     const links = barra.getAllByRole('link');
     expect(links).toHaveLength(1);
-    expect(links[0]?.textContent).toBe('Kofi CACD');
     expect(links[0]?.getAttribute('href')).toBe('/inicio');
+    const logo = within(links[0] as HTMLElement).getByRole('img', { name: 'Kofi Concursos' });
+    expect(logo.getAttribute('src')).toContain('kofi-concursos-horizontal.png');
+    expect(logo.getAttribute('height')).toBe('112');
+    expect(logo.getAttribute('class')).toContain('h-8');
+    expect(existsSync('apps/web/public/marca/kofi-concursos-horizontal.png')).toBe(true);
     const botoes = barra.getAllByRole('button');
     expect(botoes.map((botao) => botao.getAttribute('aria-label'))).toEqual(['Menu da conta']);
   });

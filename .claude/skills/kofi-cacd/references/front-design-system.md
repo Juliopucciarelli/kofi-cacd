@@ -11,7 +11,7 @@ solto.** Proibido hexadecimal em componente, valores arbitrários do Tailwind (`
 `max-w-[1280px]`, `text-[#2A9674]`) e a paleta padrão do Tailwind (`bg-blue-600`, `text-gray-500`,
 `shadow-xl`): o `@theme` desliga a paleta padrão com `--color-*: initial`.
 
-Origem: premissas de design do dono do produto, adotadas em 2026-12-22 no lugar da paleta
+Origem: Manual da Marca Kofi v1.0 (AD-008) e as premissas de design do dono do produto, adotadas em 2026-12-22 no lugar da paleta
 teal/navy/gold que a PRD v2.1 citava na Parte 3 §1 (monorepo, `ui/`). Tons que reprovavam no WCAG AA foram escurecidos (marcados com
 "ajustado" e o valor original).
 

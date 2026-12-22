@@ -59,3 +59,9 @@
 - **Reason**: Na req-000b, à pergunta "Menu do aluno", o dono escolheu "Os 10 do DESIGN.md"; à pergunta "Barra superior", escolheu "Só o que funciona". Apostilas e incidência ficam dentro do Raio-X.
 - **Trade-off**: Quem conhece o protótipo procura Apostilas no menu e encontra no Raio-X.
 - **Status**: active
+
+### AD-008
+- **Decision**: O Manual da Marca Kofi v1.0 (dezembro de 2026) é a fonte da identidade visual. Os tons que o design system escureceu para o WCAG AA continuam (`areia-700` `#7E7242`, `terracota` `#B26135`, `aviso` `#9A6613`, `grafico-3` `#9C9470`, botão primário em `esmeralda-700`); os tons do manual valem para preenchimento, ícone grande e barra de progresso. A barra superior da área logada usa o logo horizontal oficial "Kofi | Concursos" (`apps/web/public/marca/kofi-concursos-horizontal.png`) com 32px de altura.
+- **Reason**: Diante das divergências de contraste e do logo, o dono respondeu: "Mantém os tons ajustados, segue com a logo em anexo".
+- **Trade-off**: Peças fora do sistema que copiarem os tons do manual terão cor um pouco diferente das telas. O ícone do PWA segue o monograma provisório (Q5 da req-000b) até chegar o símbolo em alta resolução.
+- **Status**: active

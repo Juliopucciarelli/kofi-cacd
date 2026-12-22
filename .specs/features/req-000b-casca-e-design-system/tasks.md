@@ -45,6 +45,6 @@ Proof: visit `pnpm --filter web build && pnpm --filter web start`, Chrome em `ht
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** depois da S3, o dono mandou o Manual da Marca v1.0 e o logo: "Mantém os tons ajustados, segue com a logo em anexo". CASCA-06 passou a pedir o logo oficial (spec Q13, AD-008); entra num commit próprio antes da S4.
 **Dispatched:** none
 **Walked:** none

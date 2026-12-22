@@ -1,6 +1,6 @@
 # req-000b-casca-e-design-system Specification
 
-**Approved**: 2026-12-22 - user: "Usar list-sessions → 401 (Recomendado)", "Pular → Abrir menu → logo → conta (Recomendado)" (revisão do plano; aprovação original: "Sim")
+**Approved**: 2026-12-22 - user: "Mantém os tons ajustados, segue com a logo em anexo" (logo oficial, Manual da Marca v1.0), "Usar list-sessions → 401 (Recomendado)", "Pular → Abrir menu → logo → conta (Recomendado)" (revisão do plano; aprovação original: "Sim")
 
 ## Problem Statement
 
@@ -77,6 +77,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 - Q10 Must never: "Aprovo a lista (Recomendado)" - criteria CASCA-03, CASCA-08, CASCA-18, CASCA-20, CASCA-33, CASCA-34, CASCA-45 (Must never N1 a N6)
 - Q11 Revisão do plano, CASCA-11 (o Better Auth responde `200` com `null` em `get-session` sem sessão): "Usar list-sessions → 401 (Recomendado)" - criteria CASCA-11
 - Q12 Revisão do plano, ordem do Tab abaixo de 768px: "Pular → Abrir menu → logo → conta (Recomendado)" - criteria CASCA-15
+- Q13 Manual da Marca v1.0 (tons ajustados por contraste e logo da barra superior): "Mantém os tons ajustados, segue com a logo em anexo" - criteria CASCA-06
 
 ## User Stories
 
@@ -106,7 +107,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 **Acceptance Criteria**:
 
 1. **CASCA-05** WHEN an aluno with a valid session opens `/inicio` THEN the system SHALL render the student casca with the heading "Tela Inicial" in the content area.
-2. **CASCA-06** The student top bar SHALL show the "Kofi CACD" logo linking to `/inicio` and the account menu button labelled "Menu da conta", and nothing else while the search, the bell and Help are unavailable.
+2. **CASCA-06** The student top bar SHALL show the official horizontal logo (image `/marca/kofi-concursos-horizontal.png`, 32px high, alternative text "Kofi Concursos") linking to `/inicio` and the account menu button labelled "Menu da conta", and nothing else while the search, the bell and Help are unavailable.
 3. **CASCA-07** The student side menu SHALL hold these 10 items, in this order, with these labels and routes: Tela Inicial `/inicio`, Raio-X do Edital `/raio-x`, Cronograma `/cronograma`, Questões `/questoes`, Simulados `/simulados`, Flashcards `/flashcards`, Idiomas & Lit IA `/idiomas`, Discursivas IA `/discursivas`, Atualidades `/atualidades`, Meu Caderno `/caderno`.
 4. **CASCA-08** WHILE an item is marked unavailable in the single availability list THEN the side menu SHALL NOT render it; in this feature only Tela Inicial is available.
 5. **CASCA-09** WHERE Raio-X do Edital, Cronograma or Meu Caderno is visible, the side menu SHALL show the `Selo` "Grátis" next to it.

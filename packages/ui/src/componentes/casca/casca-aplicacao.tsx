@@ -1,6 +1,7 @@
 'use client';
 
 import { CircleUser, type LucideIcon } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -29,8 +30,9 @@ export function CascaAplicacao({ itens, recursosTopo, children }: PropsCasca) {
   return (
     <div className="min-h-screen bg-fundo">
       <header className="flex h-16 items-center gap-2 border-b border-borda px-6">
-        <Link href="/inicio" className="text-cartao font-semibold text-texto">
-          Kofi CACD
+        {/* Logo horizontal do Manual da Marca v1.0: 32px de altura na barra de 64px, arquivo em apps/web/public. */}
+        <Link href="/inicio" className="flex items-center">
+          <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={460} height={112} priority className="h-8 w-auto" />
         </Link>
         <div className="flex-1" />
         {recursosTopo.map(({ chave, rotulo, icone: Icone }) => (

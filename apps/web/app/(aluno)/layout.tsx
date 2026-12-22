@@ -8,5 +8,6 @@ import { CascaAluno } from './_casca/casca-aluno';
 export default async function LayoutAluno({ children }: { children: ReactNode }) {
   const acesso = await acessoDaArea(await headers());
   if (acesso.tipo === 'redirecionar') redirect(acesso.para);
-  return <CascaAluno>{children}</CascaAluno>;
+  const { name, email } = acesso.sessao.user;
+  return <CascaAluno usuario={{ nome: name, email }}>{children}</CascaAluno>;
 }

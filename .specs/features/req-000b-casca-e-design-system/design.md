@@ -113,10 +113,10 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 
 ### Primitivos (shadcn)
 
-- **Purpose**: base acessível de menu suspenso, painel lateral, dica e toast.
-- **Location**: `packages/ui/src/primitivos/{menu-suspenso,painel,dica,toast}.tsx`.
-- **Interfaces**: cópias do shadcn adaptadas aos tokens (sem cor da paleta padrão; variáveis CSS em `(--radix-…)` no lugar de `[--radix-…]`, para passar CASCA-03). Só os 4 que esta feature usa.
-- **Dependencies**: `radix-ui` (DropdownMenu, Dialog, Tooltip), `sonner`, `lucide-react`.
+- **Purpose**: base acessível de menu suspenso, painel lateral e dica. O toast usa o `sonner` direto em `feedback/`.
+- **Location**: `packages/ui/src/primitivos/{menu-suspenso,painel,dica}.tsx`.
+- **Interfaces**: cópias do shadcn adaptadas aos tokens (sem cor da paleta padrão; variáveis CSS em `(--radix-…)` no lugar de `[--radix-…]`, para passar CASCA-03). Só os 3 que esta feature usa.
+- **Dependencies**: `radix-ui` (DropdownMenu, Dialog, Tooltip), `lucide-react`.
 
 ### `Botao` e `Selo`
 
@@ -127,13 +127,13 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 ### `CascaAplicacao`
 
 - **Purpose**: moldura das páginas do aluno e do Admin (CASCA-05 a CASCA-17).
-- **Location**: `packages/ui/src/componentes/casca/{casca-aplicacao,menu-lateral,barra-superior,menu-conta,painel-menu}.tsx`.
+- **Location**: `packages/ui/src/componentes/casca/{casca-aplicacao,menu-lateral,menu-conta}.tsx` (a barra superior e o painel do celular ficam em `casca-aplicacao`).
 - **Interfaces**:
   - `CascaAplicacao({ variante: 'aluno' | 'admin', itens: ItemNavegacao[], recursosTopo: RecursoTopo[], usuario: { nome: string | null; email: string }, aoSair: () => Promise<void>, avisoTopo?: ReactNode, children })`.
   - `ItemNavegacao = { chave: string; rotulo: string; rota: string; icone: LucideIcon; gratis?: boolean }`.
   - Logo: `next/image` com `/marca/kofi-concursos-horizontal.png` (em `apps/web/public`), `alt="Kofi Concursos"`, classe `h-8` (32px), dentro do link para `/inicio` (CASCA-06, AD-008).
   - Item ativo: `usePathname()` de `next/navigation`; `aria-current="page"` quando o caminho é a rota ou começa com `rota + '/'` (CASCA-10). A função `itemAtivo(caminho, itens)` é pura e exportada para teste.
-  - Ordem de foco: link "Pular para o conteúdo" (`href="#conteudo"`, visível só com foco) → logo → itens → "Menu da conta" a partir de 768px; abaixo disso, "Pular para o conteúdo" → "Abrir menu" → logo → "Menu da conta" (CASCA-15). O conteúdo fica em `<main id="conteudo" tabIndex={-1}>`.
+  - Ordem de foco: link "Pular para o conteúdo" (`href="#conteudo"`, visível só com foco) → logo → itens → "Menu da conta" a partir de 768px; abaixo disso, "Pular para o conteúdo" → "Abrir menu" → logo → "Menu da conta" (CASCA-15). O conteúdo fica em `<main id="conteudo" tabIndex={-1}>`. Para essa ordem, o canto da barra com os recursos e o "Menu da conta" vem no DOM depois do menu lateral e é posicionado no topo (`absolute`); o cabeçalho e esse canto levam `data-barra-superior`. O jsdom não aplica media queries: os testes de CASCA-13 e CASCA-15 simulam a largura com `ferramentas/teste/largura-da-tela.ts`, e a visita C1 confere a tela de verdade.
   - Abaixo de 768px, a barra lateral some (`max-md:hidden`) e o botão "Abrir menu" abre o `painel` (Dialog do Radix) com os mesmos itens; Esc, "Fechar menu" e clicar num item fecham (CASCA-13). Entre 768 e 1023px, a barra lateral mostra só ícones, com o rótulo em `aria-label` e na dica.
   - Variante `admin`: título "Painel administrativo" e `avisoTopo` com o `Aviso` de tela pequena, escondido no desktop e mostrado abaixo de 1280px com `hidden max-xl:block` (`xl` = 1280px no Tailwind, sem valor arbitrário) (CASCA-16).
   - Menu da conta: botão com `aria-label="Menu da conta"` e o nome (ou o e-mail, CASCA-12); item "Sair" chama `aoSair` (CASCA-11).

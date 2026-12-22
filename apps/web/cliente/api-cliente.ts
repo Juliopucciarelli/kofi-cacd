@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+/** Erro de uma chamada à API. Leva só o código e o status; o texto sai do catálogo (mensagemDoErro). */
+export class ErroApi extends Error {
+  readonly codigo: string;
+  readonly status: number | undefined;
+
+  constructor(codigo: string, status?: number) {
+    super(codigo);
+    this.name = 'ErroApi';
+    this.codigo = codigo;
+    this.status = status;
+  }
+}
+
+// Só o código é lido: a mensagem do servidor nunca chega à interface (N4).
+const CorpoErro = z.object({ erro: z.object({ codigo: z.string() }) });
+
+type OpcoesApi<T> = {
+  metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  corpo?: unknown;
+  esquema: z.ZodType<T>;
+  navegar?: (url: string) => void;
+};
+
+function lerJson(texto: string): { ok: true; valor: unknown } | { ok: false } {
+  if (texto === '') return { ok: true, valor: undefined };
+  try {
+    return { ok: true, valor: JSON.parse(texto) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** Chama a API do próprio app com o cookie da sessão e valida a resposta com o esquema Zod do contrato. */
+export async function apiCliente<T>(caminho: string, opcoes: OpcoesApi<T>): Promise<T> {
+  if (!caminho.startsWith('/') || caminho.startsWith('//')) {
+    throw new TypeError(`apiCliente só chama o próprio app: "${caminho}" não é um caminho como /api/...`);
+  }
+  const { metodo = 'GET', corpo, esquema, navegar = (url) => window.location.assign(url) } = opcoes;
+  const comCorpo = metodo !== 'GET' && corpo !== undefined;
+
+  let resposta: Response;
+  try {
+    resposta = await fetch(caminho, {
+      method: metodo,
+      credentials: 'same-origin',
+      ...(comCorpo ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {}),
+    });
+  } catch {
+    throw new ErroApi('falha_rede');
+  }
+
+  const json = lerJson(await resposta.text());
+  if (!resposta.ok) {
+    if (resposta.status === 401) navegar('/?motivo=nao_autenticado');
+    const erro = json.ok ? CorpoErro.safeParse(json.valor) : undefined;
+    throw new ErroApi(erro?.success ? erro.data.erro.codigo : 'erro_inesperado', resposta.status);
+  }
+  const dados = json.ok ? esquema.safeParse(json.valor) : undefined;
+  if (!dados?.success) throw new ErroApi('erro_inesperado', resposta.status);
+  return dados.data;
+}

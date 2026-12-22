@@ -201,6 +201,20 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
   - `ProvedorDados`: `QueryClient` com `retry: (falhas, erro) => erro instanceof ErroApi && erro.codigo === 'falha_rede' && falhas < 1` (CASCA-41).
   - `sair()`: `apiCliente('/api/auth/sign-out', { metodo: 'POST', corpo: {}, esquema: z.object({ success: z.boolean() }) })` e `window.location.assign('/')`.
 
+### Tema claro e escuro
+
+- **Purpose**: CASCA-46 a CASCA-50 (AD-009).
+- **Location**: `packages/ui/src/estilos/tokens.css`; `packages/ui/src/tema/{tema.ts,script-tema.ts,use-tema.ts}`; `apps/web/app/layout.tsx`; menu da conta e logo em `componentes/casca/`.
+- **Interfaces**:
+  - `tokens.css` ganha `@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));`, `:root { color-scheme: light }` e um bloco `[data-tema="escuro"] { color-scheme: dark; --color-…: … }` com os valores da tabela "Tema escuro" de `front-design-system.md` §2. Os tokens de acento ganham `areia-suave`, `areia-base` e `areia-texto` nos dois temas.
+  - `tema.ts` (puro): `type PreferenciaTema = 'claro' | 'escuro' | 'sistema'`; `CHAVE_TEMA = 'kofi-tema'`; `lerPreferencia(valor: string | null): PreferenciaTema` (valor inválido vira `'sistema'`); `resolverTema(preferencia, sistemaEscuro: boolean): 'claro' | 'escuro'`; `aplicarTema(raiz: HTMLElement, tema)` grava `data-tema` e `style.colorScheme`.
+  - `script-tema.ts`: `SCRIPT_TEMA`, string de um IIFE com a mesma regra (lê `localStorage`, consulta `matchMedia('(prefers-color-scheme: dark)')`, aplica em `document.documentElement`; erro de `localStorage` bloqueado cai em `'sistema'`). O layout raiz põe `<script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />` no `<head>` e `suppressHydrationWarning` no `<html>`, porque o atributo muda antes da hidratação (CASCA-49). O teste roda a string em jsdom.
+  - `useTema(): { preferencia, escolher(p: PreferenciaTema) }` (cliente): `escolher` grava no `localStorage` e aplica sem recarregar; com `'sistema'`, assina o evento `change` do `matchMedia` e desassina ao trocar (CASCA-48).
+  - Menu da conta: grupo "Tema" com `DropdownMenu.RadioGroup` ("Claro", "Escuro", "Sistema"), ligado a `useTema`.
+  - Logo: duas imagens no mesmo link; a clara com `dark:hidden`, a escura (`/marca/kofi-concursos-horizontal_dark.png`) com `hidden dark:block` e `alt=""` para o leitor de tela não ler duas vezes (CASCA-50).
+  - Teste de contraste (CASCA-47): lê o `tokens.css`, resolve os `var()` de cada tema e confere a lista de pares da seção "Tema escuro" de `front-design-system.md` §2 nos dois temas.
+- **Dependencies**: nenhuma biblioteca nova (sem `next-themes`).
+
 ### PWA
 
 - **Location**: `apps/web/app/manifest.ts`; `apps/web/app/icones/[tamanho]/route.tsx`; ícone-fonte `apps/web/app/icones/monograma.tsx`.
@@ -231,6 +245,7 @@ Nenhuma mudança no banco. Tipos novos (`ItemNavegacao`, `Mensagem`, `ChaveErroC
 | N4 | `ErroApi` não carrega a mensagem do servidor; `mensagemDoErro` só devolve entradas do catálogo; `app/page.tsx` só mostra `motivo` que seja chave do catálogo, nunca o valor recebido (CASCA-33, CASCA-45) |
 | N5 | Teste que varre os textos de `MENSAGENS` e os rótulos de `ITENS_ALUNO`/`ITENS_ADMIN` procurando os termos proibidos, como palavras inteiras e sem diferenciar maiúsculas (CASCA-34) |
 | N6 | Regra local do ESLint `kofi/sem-cor-solta` em `apps/web/**/*.tsx` e `packages/ui/**/*.tsx` (hexadecimal, `rgb(`/`hsl(` e valor arbitrário `-[...]` fora de variante `…]:`), mais `--color-*: initial` no `tokens.css`, que tira as cores padrão do Tailwind (CASCA-02, CASCA-03) |
+| N7 | Teste de contraste sobre o `tokens.css` nos dois temas, com a lista de pares do design system; um token novo sem par que passe quebra o teste (CASCA-47) |
 
 ---
 

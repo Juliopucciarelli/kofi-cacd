@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { Provedores } from './provedores';
 
 export const metadata: Metadata = { title: 'Kofi CACD' };
 
@@ -13,7 +14,9 @@ const fonteSerifada = Source_Serif_4({ subsets: ['latin'], variable: '--fonte-so
 export default function LayoutRaiz({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className={`${fonteSans.variable} ${fonteSerifada.variable} bg-fundo font-sans text-texto`}>{children}</body>
+      <body className={`${fonteSans.variable} ${fonteSerifada.variable} bg-fundo font-sans text-texto`}>
+        <Provedores>{children}</Provedores>
+      </body>
     </html>
   );
 }

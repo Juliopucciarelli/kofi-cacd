@@ -1,6 +1,6 @@
 # req-000b-casca-e-design-system Tasks
 
-**Approved**: 2026-12-22 - user: "Aprovado"
+**Approved**: 2026-12-22 - user: "Sim" (tema claro e escuro, CASCA-46 a CASCA-50 e S10), "Aprovado"
 **Slice gate**: `pnpm exec vitest run --reporter=verbose <arquivos de teste da slice>`
 **Run unidade**: `pnpm exec vitest run --project unidade --reporter=verbose`
 **Run integracao**: `pnpm exec vitest run --project integracao --reporter=verbose`
@@ -21,7 +21,7 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
   Where: `apps/web/navegacao/`, `packages/ui/src/utilitarios/cn.ts`, `packages/ui/src/componentes/selo.tsx`, `componentes/casca/casca-aplicacao.tsx`, `app/(aluno)/_casca/casca-aluno.tsx`, Testing Library e jsdom
 - [x] **S4** Catálogo de mensagens, `Aviso` e o motivo em `/` - CASCA-29, CASCA-32..34, CASCA-45
   Where: `packages/ui/src/mensagens/`, `componentes/aviso.tsx`, `apps/web/app/{page.tsx,_publico/}`, `apps/web/navegacao/termos-proibidos.test.ts`, exemplos de catálogo em `ferramentas/exemplos/tipos/`
-- [ ] **S5** `apiCliente`, `ErroApi` e provedor de dados - CASCA-35..41
+- [x] **S5** `apiCliente`, `ErroApi` e provedor de dados - CASCA-35..41
   Where: `apps/web/cliente/{api-cliente.ts,provedor-dados.tsx}`, `app/provedores.tsx`
 - [ ] **S6** Toasts, `EstadoVazio` e `EstadoErro` - CASCA-23..28, CASCA-30, CASCA-31
   Where: `packages/ui/src/feedback/`, `primitivos/toast.tsx`, `componentes/{botao,estado-vazio,estado-erro}.tsx`, `app/provedores.tsx`
@@ -31,6 +31,10 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
   Where: `apps/web/app/admin/{layout.tsx,page.tsx,_casca/casca-admin.tsx}`, `ITENS_ADMIN`, `servidor/acesso/`
 - [ ] **S9** PWA: manifest, link e ícones - CASCA-42..44
   Where: `apps/web/app/manifest.ts`, `app/icones/`, `packages/ui/src/estilos/cores-pwa.ts`, `metadata` de `app/layout.tsx`, matcher do `proxy.ts`
+
+- [ ] **S10** Tema claro e escuro - CASCA-46..50
+  Where: `packages/ui/src/estilos/tokens.css`, `packages/ui/src/tema/`, menu da conta e logo em `componentes/casca/`, `apps/web/app/layout.tsx`
+  Gate also runs: `apps/web/app/layout.test.tsx` (BASE-52, CASCA-04)
 
 ## Checks
 
@@ -42,6 +46,9 @@ Proof: visit `pnpm --filter web dev`, `/admin` com sessão de admin, janela a 14
 
 **C3** - O Chrome oferece instalar o app em `localhost` e abre em `/inicio` em janela própria (CASCA-42, CASCA-43)
 Proof: visit `pnpm --filter web build && pnpm --filter web start`, Chrome em `http://localhost:3000/inicio`, ícone de instalar na barra de endereço
+
+**C4** - A casca do aluno no tema escuro a 1440px e a 360px, sem piscar o tema claro ao recarregar (CASCA-46, CASCA-49, CASCA-50)
+Proof: visit `pnpm --filter web dev`, `/inicio` com sessão de aluno, sistema operacional no escuro, janela a 1440x900 e a 360x780
 
 ## Handoff
 

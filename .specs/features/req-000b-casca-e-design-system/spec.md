@@ -1,6 +1,6 @@
 # req-000b-casca-e-design-system Specification
 
-**Approved**: 2026-12-22 - user: "Mantém os tons ajustados, segue com a logo em anexo" (logo oficial, Manual da Marca v1.0), "Usar list-sessions → 401 (Recomendado)", "Pular → Abrir menu → logo → conta (Recomendado)" (revisão do plano; aprovação original: "Sim")
+**Approved**: 2026-12-22 - user: "Sim" (tema claro e escuro, CASCA-46 a CASCA-50 e S10), "Mantém os tons ajustados, segue com a logo em anexo" (logo oficial, Manual da Marca v1.0), "Usar list-sessions → 401 (Recomendado)", "Pular → Abrir menu → logo → conta (Recomendado)" (revisão do plano; aprovação original: "Sim")
 
 ## Problem Statement
 
@@ -14,6 +14,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 - [ ] Uma feature nova cria a página dela dentro da casca do aluno ou do Admin, liga o item do menu com uma linha e já nasce com sessão e papel conferidos.
 - [ ] Toda mensagem ao usuário sai por `useFeedback`, `Aviso`, `EstadoVazio` ou `EstadoErro`, com texto do catálogo; nenhum componente usa cor fora dos tokens.
 - [ ] O app é instalável como PWA no Chrome, no Edge e no Safari iOS.
+- [ ] Aluno e admin usam a plataforma em tema claro ou escuro, seguindo o sistema ou a escolha feita no menu da conta.
 
 ## Out of Scope
 
@@ -27,7 +28,8 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 | Cabeçalho `Idempotency-Key` no `apiCliente` | Nenhum endpoint lê a chave ainda. Entra com o primeiro que precisar dela (`011b`) |
 | Dispensa de `Aviso` lembrada pelo servidor | Nenhum aviso persistente existe ainda; a primeira feature que tiver um decide onde guardar |
 | Sentry no navegador | Não faz parte da `000b` no roteiro (NFR-011 fica para quem ligar o front ao Sentry) |
-| Logo oficial | Q5: monograma "K" provisório; o arquivo oficial troca os ícones sem mudar código |
+| Símbolo oficial nos ícones do PWA | Q5: monograma "K" provisório até chegar o símbolo em alta resolução; a barra superior já usa o logo oficial (Q13) |
+| Tema guardado na conta do aluno, valendo em todos os aparelhos | Q16: a escolha fica no navegador |
 | Componentes do catálogo que esta feature não usa (`Botao` em todas as variantes, `Modal`, `TabelaDados`…) | Regra da `kofi-cacd`: cada componente nasce na primeira spec que precisa dele |
 
 ---
@@ -42,6 +44,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 | N4 | Código técnico, status HTTP ou texto cru do servidor aparecer ao usuário numa mensagem | CASCA-33, CASCA-45 |
 | N5 | "Alice", "Elora", "nós", "folhas", "Atlas" ou "Âncoras" aparecer na interface do aluno | CASCA-34 |
 | N6 | Componente usar cor hexadecimal ou valor arbitrário do Tailwind | CASCA-03 |
+| N7 | Um par de texto e fundo dos tokens ficar abaixo do contraste mínimo do WCAG AA, em qualquer um dos dois temas | CASCA-47 |
 
 ## External behavior
 
@@ -53,6 +56,8 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 | `next/font/google` baixa a fonte no build e a serve junto com o app; o navegador não chama o Google. A opção `variable` expõe a fonte numa variável CSS | doc | https://nextjs.org/docs/app/api-reference/components/font (2026-12-22) |
 | No Tailwind v4, `--color-*: initial` dentro de `@theme` remove a paleta padrão e suas classes (`bg-red-500`). `--font-*`, `--text-*`, `--radius-*`, `--shadow-*` e `--container-*` geram `font-*`, `text-*`, `rounded-*`, `shadow-*` e `max-w-*` | doc | https://tailwindcss.com/docs/theme (2026-12-22) |
 | `getSession` do Better Auth 1.7.31 lê a sessão do banco a cada chamada e devolve `papel` e `ativo` do usuário | test | `apps/web/servidor/rotas/rota.integration.test.ts` (BASE-31 a BASE-34, req-000a) |
+| `prefers-color-scheme` (`light`/`dark`) e o evento `change` de `MediaQueryList` estão em todos os navegadores atuais (Baseline desde 2020); `color-scheme` ajusta barras de rolagem e controles nativos (Baseline desde 2022) | doc | https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme ; https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/change_event ; https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme (lidos em 2026-12-22) |
+| No Tailwind 4.3.5, `@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *))` gera `dark:` para esse seletor, e redefinir `--color-*` em `[data-tema="escuro"]` troca o valor que as classes leem por `var()` | sandbox | 2026-12-22: `compile` de `@tailwindcss/node` 4.3.5 gerou `.dark\:bg-fundo:where([data-tema="escuro"], …)` e `.bg-fundo { background-color: var(--color-fundo) }` |
 | `POST /api/auth/sign-out` do Better Auth 1.7.31 apaga a sessão e limpa o cookie | sandbox | 2026-12-22: lido em `better-auth/dist/api/routes/sign-out.mjs` (1.7.31). O teste CASCA-11 chama o endpoint de verdade |
 
 ## Assumptions & Open Questions
@@ -78,6 +83,10 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 - Q11 Revisão do plano, CASCA-11 (o Better Auth responde `200` com `null` em `get-session` sem sessão): "Usar list-sessions → 401 (Recomendado)" - criteria CASCA-11
 - Q12 Revisão do plano, ordem do Tab abaixo de 768px: "Pular → Abrir menu → logo → conta (Recomendado)" - criteria CASCA-15
 - Q13 Manual da Marca v1.0 (tons ajustados por contraste e logo da barra superior): "Mantém os tons ajustados, segue com a logo em anexo" - criteria CASCA-06
+- Q14 Modo escuro, quando entra: "Já na req-000b (Recomendado)" - AD-009; criteria CASCA-46, CASCA-47, CASCA-48, CASCA-49, CASCA-50
+- Q15 Modo escuro, como o aluno escolhe: "Sistema + manual (Recomendado)" - AD-009; criterion CASCA-48
+- Q16 Modo escuro, onde a escolha fica: "No navegador (Recomendado)" - AD-009; criteria CASCA-48, CASCA-49; Out of Scope
+- Q17 Modo escuro, base de cor: "Petróleo (Recomendado)" - AD-009; criteria CASCA-46, CASCA-47, CASCA-50
 
 ## User Stories
 
@@ -217,12 +226,31 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 
 ---
 
+### P2: Tema claro e escuro
+
+**User Story**: Como aluno ou admin, quero usar a plataforma em tema claro ou escuro, seguindo o meu sistema ou a minha escolha, para estudar com conforto a qualquer hora.
+
+**Why P2**: pedido do dono (Q14); os tokens nascem nesta feature, então o tema escuro custa menos agora.
+
+**Acceptance Criteria**:
+
+1. **CASCA-46** The system SHALL define in `packages/ui/src/estilos/tokens.css`, under `[data-tema="escuro"]`, a Petróleo-based dark value for every semantic color token of `front-design-system.md` (surfaces, borders, text, primary action, accents, states, heat map, highlights and charts), and the Tailwind build SHALL generate the `dark:` variant for `[data-tema="escuro"]`.
+2. **CASCA-47** The system SHALL keep every text and background pair that `front-design-system.md` lists at or above its minimum contrast, in the light and in the dark theme, read from `tokens.css`: 4.5:1 for text, 3:1 for `borda-campo`, `progresso`, accent bases and chart colors.
+3. **CASCA-48** WHEN the user chooses "Claro", "Escuro" or "Sistema" under "Tema" in the account menu THEN the system SHALL apply it to the open page without reloading and SHALL save it in the browser; WHILE "Sistema" is chosen, the theme SHALL follow `prefers-color-scheme`, also when it changes with the page open.
+4. **CASCA-49** WHEN a page loads THEN a script in the `<head>` SHALL set `data-tema` and `color-scheme` on `<html>` before the first paint, from the saved choice, or from `prefers-color-scheme` when no valid choice is saved.
+5. **CASCA-50** WHILE the dark theme is on, the top bar SHALL show the dark version of the logo (`/marca/kofi-concursos-horizontal_dark.png`) in place of the light one.
+
+**Independent Test**: abrir `/inicio` com o sistema no escuro e ver a casca escura sem piscar; trocar o tema no menu da conta e recarregar.
+
+---
+
 ## Differences from the source
 
 | Source shows | Product shows | Confirmed |
 | --- | --- | --- |
 | PRD NFR-015: área do aluno mobile-first | Aluno e Admin desktop-first, funcionando a partir de 360px | y - AD-006 |
 | Protótipo: menu com 3 grupos e 12 itens, com "Apostilas" e "Mapa de Incidência" | Menu plano com os 10 itens de CASCA-07 | y - AD-007 |
+| Manual da Marca v1.0: área logada em branco (`#FFFFFF`) e Petróleo Tint (`#F4F7F6`); design system: "Só modo claro na Onda 1" | Tema claro e tema escuro em Petróleo, à escolha do usuário (CASCA-46 a CASCA-50) | y - AD-009 |
 | Protótipo: barra superior com breadcrumb, "Edital CACD 2026 · 389 tópicos e subtópicos", "Ver tutorial desta área", "Aluno autenticado" e "Sair" | Logo e menu da conta com "Sair" (CASCA-06) | y - AD-007 |
 
 ## Sources
@@ -230,6 +258,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 - `docs/engenharia/PRD_Kofi_CACD_v2.1.md` — NFR-009 (acessibilidade), NFR-010 (navegadores e PWA sem offline), NFR-013 (pt-BR), NFR-015 (responsividade, ver AD-006); REQ-003 (selo Grátis do Raio-X na barra lateral); Parte 1 §3 (offline fora do escopo); REQ-015 a REQ-031 (áreas do Admin).
 - `docs/engenharia/roteiro-onda-1.md` — entrega da `000b`, pastas de cada área (§4) e lista única para itens de menu sem tela (§4, "Arquivos que os dois usam").
 - `.agents/skills/kofi-cacd/references/front-design-system.md`, `front-componentes-e-layout.md` (§2 catálogo, §7 estados, §9 casca), `front-feedback.md`, `frontend.md` — design system e canais de feedback.
-- `.specs/STATE.md` — AD-005 (design system), AD-006 (desktop-first), AD-007 (casca segue as premissas do dono, não o protótipo).
+- `.specs/STATE.md` — AD-005 (design system), AD-006 (desktop-first), AD-007 (casca segue as premissas do dono, não o protótipo), AD-008 (Manual da Marca v1.0), AD-009 (tema claro e escuro).
+- Manual da Marca Kofi v1.0 (PDF do dono, fora do repositório) — logo, paleta e regras de uso de cor (AD-008).
 - `docs/engenharia/04_Prototipo_Interativo_Kofi_CACD_ABRA_AQUI.html` — superado para a casca pela AD-007; não há captura dele nesta feature.
 - `packages/core/src/erros.ts` (`CODIGOS_ERRO`) e `apps/web/servidor/rotas/rota.ts` (formato `{ erro: { codigo, mensagem } }`) — req-000a.

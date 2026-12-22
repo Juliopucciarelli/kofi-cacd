@@ -34,7 +34,7 @@ export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair,
   const [painelAberto, setPainelAberto] = useState(false);
   return (
     <ProvedorDica>
-      <div className="relative min-h-screen bg-fundo">
+      <div className="relative flex min-h-screen flex-col bg-fundo">
         {/* O foco vai ao conteúdo também onde o navegador não o move sozinho ao seguir a âncora. */}
         <a
           href="#conteudo"
@@ -54,7 +54,8 @@ export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair,
             <Image src="/marca/kofi-concursos-horizontal_dark.png" alt="" width={436} height={104} priority className="hidden h-8 w-auto dark:block" />
           </Link>
         </header>
-        <div className="flex">
+        {/* Ocupa o resto da altura da tela: o menu lateral e a borda dele vão até o fim (C1). */}
+        <div className="flex flex-1">
           <nav aria-label="Menu principal" className="w-60 shrink-0 border-r border-borda p-3 max-lg:w-16 max-md:hidden">
             <ListaItens itens={itens} ativo={ativo} lateral />
           </nav>

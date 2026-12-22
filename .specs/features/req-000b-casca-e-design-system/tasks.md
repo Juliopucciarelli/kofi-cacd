@@ -39,16 +39,16 @@ novas), nenhuma publicada há menos de 1 dia; `lucide-react` fica na versão ant
 ## Checks
 
 **C1** - A casca do aluno em `/inicio` a 1440px e a 360px segue `front-componentes-e-layout.md` §9 (barra lateral, barra de 64px, painel "Abrir menu" no celular, alvos de 44px) (CASCA-05, CASCA-13)
-Proof: visit `pnpm --filter web dev`, `/inicio` com sessão de aluno, janela a 1440x900 e a 360x780
+Proof: walk `pnpm --filter web dev`, `/inicio` com sessão de aluno, janela a 1440x900 e a 360x780
 
 **C2** - A casca do Admin a 1440px sem aviso e a 1024px com o aviso "Tela pequena para o Admin" (CASCA-16)
-Proof: visit `pnpm --filter web dev`, `/admin` com sessão de admin, janela a 1440x900 e a 1024x768
+Proof: walk `pnpm --filter web dev`, `/admin` com sessão de admin, janela a 1440x900 e a 1024x768
 
 **C3** - O Chrome oferece instalar o app em `localhost` e abre em `/inicio` em janela própria (CASCA-42, CASCA-43)
-Proof: visit `pnpm --filter web build && pnpm --filter web start`, Chrome em `http://localhost:3000/inicio`, ícone de instalar na barra de endereço
+Proof: walk `pnpm --filter web build && pnpm --filter web start`, Chrome em `http://localhost:3000/inicio`, ícone de instalar na barra de endereço
 
 **C4** - A casca do aluno no tema escuro a 1440px e a 360px, sem piscar o tema claro ao recarregar (CASCA-46, CASCA-49, CASCA-50)
-Proof: visit `pnpm --filter web dev`, `/inicio` com sessão de aluno, sistema operacional no escuro, janela a 1440x900 e a 360x780
+Proof: walk `pnpm --filter web dev`, `/inicio` com sessão de aluno, sistema operacional no escuro, janela a 1440x900 e a 360x780
 
 ## Handoff
 

@@ -1,4 +1,5 @@
 .claude/settings.local.json
+CLAUDE.local.md
 
 # Variáveis de ambiente: só o exemplo entra no Git (BASE-08)
 .env
@@ -18,3 +19,5 @@ Seed_Producao_Kofi_PostgreSQL/
 
 # Gerado pelo Next
 apps/web/next-env.d.ts
+# Recriado pelo `next dev` a cada execução (Next 16.5)
+apps/web/AGENTS.md

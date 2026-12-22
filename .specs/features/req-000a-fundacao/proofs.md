@@ -1,6 +1,6 @@
 # req-000a-fundacao proofs
 
-**HEAD**: 592bc23
+**HEAD**: fe3011c
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 60 pass, 0 fail
@@ -73,21 +73,21 @@
 `Run unidade` - exit 0
 
 ```
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 falha quando packages/core importa core-importa-db.ts, citando o arquivo 2470ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 falha quando packages/core importa core-importa-db.ts, citando o arquivo 1867ms
  ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 falha quando packages/core importa core-importa-react.ts, citando o arquivo 7ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 aceita packages/core importando só node: 13ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 deixa apps/web importar @kofi/db 19ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-04 falha com o tipo any em packages/core/src/exemplo.ts, citando a linha 8ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-04 falha com o tipo any em apps/web/servidor/exemplo.ts, citando a linha 5ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-04 falha com o tipo any em apps/worker/src/exemplo.ts, citando a linha 9ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 falha quando dados_fiscais_usuario é acessado fora de consultas/usuarios.ts 6ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 deixa consultas/usuarios.ts acessar dados_fiscais_usuario 10ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 aceita packages/core importando só node: 10ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-02 deixa apps/web importar @kofi/db 16ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-04 falha com o tipo any em packages/core/src/exemplo.ts, citando a linha 6ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-04 falha com o tipo any em apps/web/servidor/exemplo.ts, citando a linha 4ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-04 falha com o tipo any em apps/worker/src/exemplo.ts, citando a linha 8ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 falha quando dados_fiscais_usuario é acessado fora de consultas/usuarios.ts 7ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 deixa consultas/usuarios.ts acessar dados_fiscais_usuario 9ms
  ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 falha quando apps/web/app importa @kofi/core/cripto 9ms
 
  Test Files  18 passed (18)
       Tests  97 passed (97)
-   Start at  09:49:08
-   Duration  3.27s (tests 69%, import 27%, transform 2%, worker 1%)
+   Start at  09:53:22
+   Duration  2.61s (tests 67%, import 29%, transform 3%, worker 1%)
 ```
 
 `Run integracao` - exit 0
@@ -95,19 +95,19 @@
 ```
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-22T12:50:07.353Z WARN [Better Auth]: Invalid password
+2026-12-22T12:53:58.167Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-22T12:50:07.399Z WARN [Better Auth]: Invalid password
+2026-12-22T12:53:58.195Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-22T12:50:07.445Z WARN [Better Auth]: Invalid password
+2026-12-22T12:53:58.222Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-22T12:50:07.492Z WARN [Better Auth]: Invalid password
+2026-12-22T12:53:58.258Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-22T12:50:07.538Z WARN [Better Auth]: Invalid password
+2026-12-22T12:53:58.296Z WARN [Better Auth]: Invalid password
 ```
 
 `Run build` - exit 0
@@ -143,7 +143,7 @@ $ next build
 │ Total:     │ 78             │ 3123        │ 25699        │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
 └────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
 Found 0 clones.
-time: 55.620ms
+time: 24.521ms
 BASE-07 jscpd e knip sem itens na linha de base
 $ jscpd
 Using config from .jscpd.json

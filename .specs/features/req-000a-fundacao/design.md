@@ -170,7 +170,7 @@ código. O reuso é da base e das bibliotecas:
   - Mapeamento: `user.modelName 'usuarios'` (`name→nome`, `emailVerified→email_verificado`, `image→imagem_url`, `createdAt→created_at`, `updatedAt→updated_at`), `session 'sessoes'`, `account 'contas'` (`accountId→account_id`, `providerId→provider_id`, `password`, `refreshTokenExpiresAt→refresh_token_expires_at`, ...), `verification 'verificacoes'`.
   - `user.additionalFields`: `papel` (`input: false`, default `aluno`), `ativo` (`input: false`) (BASE-28).
   - `emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 12, password: { hash, verify } }` com Argon2id (BASE-18, BASE-25).
-  - `account.accountLinking.disableImplicitLinking: true` (BASE-26).
+  - `account.accountLinking: { enabled: false, disableImplicitLinking: true }` (BASE-26). `disableImplicitLinking` sozinho deixava o `/link-social` explícito ligado: achado do Verifier.
   - `socialProviders.google` só quando as duas variáveis existem (BASE-29).
   - `session.cookieCache` desligado, sem configurar (BASE-27).
   - `rateLimit: { enabled: true, window: 60, customStorage: { consume: (k, r) => consumirLimite('auth:' + k, r.window, r.max) }, customRules: { '/sign-in/*': async () => ({ window: 60, max: await lerConfiguracao('limite_login_por_minuto') }) } }` (BASE-30).
@@ -304,7 +304,7 @@ A faixa D não tem corte: é o restante (REQ-017).
 | N2 | `criarLogger` em `integracoes/observabilidade` é o único logger: `redact` mais o formatador recursivo com `CHAVES_SENSIVEIS`. O ESLint proíbe `console.*` fora de testes (`no-console`) |
 | N3 | `dataCollection` desligado em `opcoesSentry` e `beforeSend: limparEventoSentry` em web e worker. Os dois apps importam as mesmas opções |
 | N4 | `rotaAdmin` confere `papel === 'admin'` antes do rate-limit e do serviço; o papel vem do banco via `getSession`, nunca do cliente |
-| N5 | `accountLinking.disableImplicitLinking: true` e `usuarios.email UNIQUE` |
+| N5 | `accountLinking: { enabled: false, disableImplicitLinking: true }` (sem vínculo implícito nem por `/link-social`) e `usuarios.email UNIQUE` |
 | N6 | `additionalFields.papel.input: false`, mais o default `aluno` do banco |
 | N7 | Sessão lida do banco a cada requisição: `cookieCache` não é ligado |
 | N8 | `preparar-base.ts` aborta pelo nome em `DATABASE_URL_TEST`, e `limpar.ts` confere `current_database()` na própria conexão antes de cada `TRUNCATE` |

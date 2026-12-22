@@ -25,7 +25,7 @@
 - **Status**: active
 
 ### AD-002
-- **Decision**: Aluno e admin são contas separadas: o Better Auth roda com `disableImplicitLinking`, `rotaAluno` recusa admin e `rotaAdmin` recusa aluno.
+- **Decision**: Aluno e admin são contas separadas: o Better Auth roda com o vínculo de contas desligado (`accountLinking.enabled: false`, implícito e por `/link-social`), `rotaAluno` recusa admin e `rotaAdmin` recusa aluno.
 - **Reason**: O dono escolheu recusar login Google com e-mail de conta existente (req-000a, Q3), para um login Google nunca entrar numa conta admin.
 - **Trade-off**: Quem é admin e quer estudar precisa de outro e-mail.
 - **Status**: active

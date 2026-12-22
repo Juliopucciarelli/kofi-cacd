@@ -63,8 +63,9 @@ export function criarAuth(ambiente: AmbienteWeb) {
         createdAt: 'created_at',
         updatedAt: 'updated_at',
       },
-      // Login Google com e-mail de conta existente é recusado (Q3, BASE-26, N5).
-      accountLinking: { disableImplicitLinking: true },
+      // Nenhum vínculo entre contas: nem o implícito, pelo e-mail no login Google, nem o pedido em
+      // /link-social por quem já está logado. Login Google com e-mail existente é recusado (Q3, BASE-26, N5).
+      accountLinking: { enabled: false, disableImplicitLinking: true },
     },
     verification: {
       modelName: 'verificacoes',

@@ -20,8 +20,11 @@ function jwtSemAssinatura(dados: Record<string, unknown>): string {
   return `${parte({ alg: 'none', typ: 'JWT' })}.${parte(dados)}.`;
 }
 
-/** Faz o login Google inteiro, com a troca do código respondida aqui no lugar do Google, sem rede. */
-async function loginGoogle(auth: ReturnType<typeof authDeTeste>, email: string): Promise<Response> {
+/**
+ * Faz o fluxo Google inteiro, com a troca do código respondida aqui no lugar do Google, sem rede.
+ * Começa em /sign-in/social, ou em /link-social quando recebe o cookie de uma sessão.
+ */
+async function loginGoogle(auth: ReturnType<typeof authDeTeste>, email: string, sessao?: string): Promise<Response> {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (entrada) => {
     const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
     if (!url.startsWith('https://oauth2.googleapis.com/token')) throw new Error(`rede bloqueada no teste: ${url}`);
@@ -42,10 +45,13 @@ async function loginGoogle(auth: ReturnType<typeof authDeTeste>, email: string):
       }),
     });
   });
-  const inicio = await auth.handler(pedido('/sign-in/social', { corpo: { provider: 'google', callbackURL: '/' } }));
+  const caminho = sessao ? '/link-social' : '/sign-in/social';
+  const inicio = await auth.handler(pedido(caminho, { corpo: { provider: 'google', callbackURL: '/' }, cookie: sessao }));
+  if (!inicio.ok) return inicio;
   const { url } = (await inicio.json()) as { url: string };
   const estado = new URL(url).searchParams.get('state') ?? '';
-  return auth.handler(pedido(`/callback/google?code=codigo-falso&state=${estado}`, { cookie: cookiesDe(inicio) }));
+  const cookie = [sessao, cookiesDe(inicio)].filter(Boolean).join('; ');
+  return auth.handler(pedido(`/callback/google?code=codigo-falso&state=${estado}`, { cookie }));
 }
 
 describe('Better Auth', () => {
@@ -107,6 +113,25 @@ describe('Better Auth', () => {
       { provider_id: 'credential' },
     ]);
     expect(await obterPrisma().usuarios.count()).toBe(usuariosAntes);
+  });
+
+  it('BASE-26 recusa o vínculo Google pedido pelo admin logado, e o login Google seguinte não entra na conta admin', async () => {
+    const { usuarioId } = await criarAdminTeste({ email: 'admin26v@kofi.test', senha: SENHA });
+    const auth = authDeTeste(GOOGLE);
+    const login = await auth.handler(pedido('/sign-in/email', { corpo: { email: 'admin26v@kofi.test', password: SENHA } }));
+    expect(login.status).toBe(200);
+
+    const vinculo = await loginGoogle(auth, 'admin26v@kofi.test', cookiesDe(login));
+    expect(vinculo.status).toBe(302);
+    expect(vinculo.headers.get('location')).toContain('unable_to_link_account');
+    expect(await obterPrisma().contas.findMany({ where: { usuario_id: usuarioId }, select: { provider_id: true } })).toEqual([
+      { provider_id: 'credential' },
+    ]);
+
+    const sessoesAntes = await obterPrisma().sessoes.count({ where: { usuario_id: usuarioId } });
+    const depois = await loginGoogle(auth, 'admin26v@kofi.test');
+    expect(depois.headers.get('location')).toContain('account_not_linked');
+    expect(await obterPrisma().sessoes.count({ where: { usuario_id: usuarioId } })).toBe(sessoesAntes);
   });
 
   it('BASE-27 depois de apagar a linha da sessão, o mesmo cookie recebe 401', async () => {

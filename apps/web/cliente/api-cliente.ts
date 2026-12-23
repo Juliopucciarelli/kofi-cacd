@@ -53,9 +53,11 @@ export async function apiCliente<T>(caminho: string, opcoes: OpcoesApi<T>): Prom
 
   const json = lerJson(await resposta.text());
   if (!resposta.ok) {
-    if (resposta.status === 401) navegar('/?motivo=nao_autenticado');
     const erro = json.ok ? CorpoErro.safeParse(json.valor) : undefined;
-    throw new ErroApi(erro?.success ? erro.data.erro.codigo : 'erro_inesperado', resposta.status);
+    const codigo = erro?.success ? erro.data.erro.codigo : 'erro_inesperado';
+    // Só a sessão perdida tira o usuário da página; um login errado (credenciais_invalidas) fica na tela (ADMAUTH-03).
+    if (resposta.status === 401 && codigo === 'nao_autenticado') navegar('/?motivo=nao_autenticado');
+    throw new ErroApi(codigo, resposta.status);
   }
   const dados = json.ok ? esquema.safeParse(json.valor) : undefined;
   if (!dados?.success) throw new ErroApi('erro_inesperado', resposta.status);

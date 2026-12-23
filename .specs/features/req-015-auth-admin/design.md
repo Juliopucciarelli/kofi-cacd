@@ -193,7 +193,7 @@ flowchart LR
 
 ### Consultas novas — `packages/db/src/consultas/`
 
-- `usuarios.ts`:
+- `login-admin.ts` (`usuarios.ts` já é dos dados fiscais):
   - `buscarUsuarioParaLogin(email)`;
   - `registrarFalhaLogin(usuarioId, agora): Promise<{ bloqueado: boolean }>`: um único comando, atômico sob concorrência, que recomeça a série depois do bloqueio (ADMAUTH-07):
     ```sql
@@ -326,7 +326,8 @@ Sem mais tabelas: `convites_admin`, `auditoria`, `verificacoes`, `tentativas_fal
 - `INVALID_TOKEN` em `/reset-password` vira `link_invalido`;
 - `PASSWORD_TOO_SHORT` e `PASSWORD_TOO_LONG` viram `entrada_invalida` com o campo `senha`;
 - 429 continua como hoje;
-- o resto vira `entrada_invalida` (4xx) ou `erro_interno` (5xx, para o Sentry).
+- o resto segue pelo status: 401 vira `nao_autenticado` (sessão ausente, e o `apiCliente` leva ao login), 403 vira `sem_permissao`, outro 4xx vira `entrada_invalida` e 5xx vira `erro_interno`.
+- Os `Set-Cookie` da resposta original vão junto na traduzida.
 
 Redirecionamentos (OAuth do Google, callback de redefinição) passam intactos.
 

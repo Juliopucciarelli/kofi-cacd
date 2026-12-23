@@ -78,6 +78,14 @@ describe('apiCliente', () => {
     expect([erro.codigo, erro.status]).toEqual(['nao_autenticado', 401]);
   });
 
+  it('ADMAUTH-03 401 de login errado (credenciais_invalidas) não navega: o usuário fica na tela', async () => {
+    responder(JSON.stringify({ erro: { codigo: 'credenciais_invalidas', mensagem: 'E-mail ou senha incorretos.' } }), 401);
+    const navegar = vi.fn();
+    const erro = await erroDe(apiCliente('/api/auth/sign-in/email', { metodo: 'POST', corpo: {}, esquema: Nota, navegar }));
+    expect(navegar).not.toHaveBeenCalled();
+    expect([erro.codigo, erro.status]).toEqual(['credenciais_invalidas', 401]);
+  });
+
   it('CASCA-39 outros erros não navegam', async () => {
     responder(JSON.stringify({ erro: { codigo: 'sem_permissao' } }), 403);
     const navegar = vi.fn();

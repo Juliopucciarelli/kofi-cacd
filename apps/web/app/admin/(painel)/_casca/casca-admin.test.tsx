@@ -2,7 +2,7 @@
 import { CascaAplicacao } from '@kofi/ui';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ITENS_ADMIN, ITENS_ALUNO, RECURSOS_TOPO } from '../../../navegacao/itens';
+import { ITENS_ADMIN, ITENS_ALUNO, RECURSOS_TOPO } from '../../../../navegacao/itens';
 import { CascaAdmin } from './casca-admin';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/admin' }));

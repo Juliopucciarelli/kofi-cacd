@@ -7,6 +7,8 @@ export const CODIGOS_ERRO = {
   entrada_invalida: { status: 400, mensagem: 'Confira os dados enviados e tente novamente.' },
   limite_excedido: { status: 429, mensagem: 'Muitas tentativas. Aguarde um instante e tente novamente.' },
   erro_interno: { status: 500, mensagem: 'Algo deu errado do nosso lado. Tente novamente em instantes.' },
+  // Login do Admin: não diz se o e-mail existe nem se a senha errou (ADMAUTH-03).
+  credenciais_invalidas: { status: 401, mensagem: 'E-mail ou senha incorretos.' },
 } as const;
 
 export type CodigoErro = keyof typeof CODIGOS_ERRO;

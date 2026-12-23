@@ -1,7 +1,10 @@
 import type { ChaveNavegacao } from './itens';
 
 /** Páginas abertas a quem não entrou. O resto é área logada (negação por padrão). */
-export const ROTAS_PUBLICAS: readonly string[] = ['/'];
+export const ROTAS_PUBLICAS: readonly string[] = ['/', '/admin/entrar', '/admin/redefinir-senha'];
+
+/** Páginas públicas com parte variável no fim: o link do convite leva o token (ADMAUTH-01). */
+export const PREFIXOS_PUBLICOS: readonly string[] = ['/admin/convite/'];
 
 /** Lista única do que já tem tela. Cada feature acrescenta a sua chave aqui (CASCA-08, CASCA-14). */
 export const DISPONIVEIS: ReadonlySet<ChaveNavegacao> = new Set(['inicio']);

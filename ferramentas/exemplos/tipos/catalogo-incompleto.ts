@@ -8,4 +8,5 @@ export const catalogo = {
   falha_rede: { tipo: 'erro', texto: 'a' },
   erro_inesperado: { tipo: 'erro', texto: 'a' },
   sem_acesso: { tipo: 'erro', texto: 'a' },
+  credenciais_invalidas: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

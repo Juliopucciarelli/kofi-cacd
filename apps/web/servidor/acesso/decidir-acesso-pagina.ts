@@ -1,14 +1,17 @@
-import { ROTAS_PUBLICAS } from '../../navegacao/disponibilidade';
-import { obterAuth } from '../auth/auth';
-
-type SessaoKofi = NonNullable<Awaited<ReturnType<ReturnType<typeof obterAuth>['api']['getSession']>>>;
+import { PREFIXOS_PUBLICOS, ROTAS_PUBLICAS } from '../../navegacao/disponibilidade';
+import { obterSessaoValida, type SessaoKofi } from '../auth/sessao-valida';
 
 type Area = 'aluno' | 'admin';
-type Redirecionar = { tipo: 'redirecionar'; para: '/' | '/inicio' | '/admin' };
+type Redirecionar = { tipo: 'redirecionar'; para: '/' | '/inicio' | '/admin' | '/admin/entrar' };
 
 /** Área de uma página logada: `/admin` e o que está abaixo dele é do Admin; o resto, do aluno. */
 function areaDoCaminho(caminho: string): Area {
   return caminho === '/admin' || caminho.startsWith('/admin/') ? 'admin' : 'aluno';
+}
+
+/** Página aberta a quem não entrou: as da lista e as que começam por um prefixo público (ADMAUTH-01). */
+function ehPublica(caminho: string): boolean {
+  return ROTAS_PUBLICAS.includes(caminho) || PREFIXOS_PUBLICOS.some((prefixo) => caminho.startsWith(prefixo));
 }
 
 /**
@@ -16,9 +19,9 @@ function areaDoCaminho(caminho: string): Area {
  * O papel vem só da sessão lida no banco; nada da URL, de cabeçalho ou de outro cookie conta (CASCA-22).
  */
 export async function acessoDaArea(area: Area, headers: Headers): Promise<{ tipo: 'seguir'; sessao: SessaoKofi } | Redirecionar> {
-  const sessao = await obterAuth().api.getSession({ headers });
-  // Sessão ausente, apagada ou de usuário inativo volta para a página inicial (CASCA-18, CASCA-19).
-  if (!sessao || sessao.user.ativo === false) return { tipo: 'redirecionar', para: '/' };
+  const sessao = await obterSessaoValida(headers);
+  // Sem sessão válida: o Admin vai para o login dele (ADMAUTH-01); o aluno, para a página inicial (CASCA-18).
+  if (!sessao) return { tipo: 'redirecionar', para: area === 'admin' ? '/admin/entrar' : '/' };
   const papel = sessao.user.papel === 'admin' ? 'admin' : 'aluno';
   // Cada papel só abre a própria área e vai para a sua página inicial (CASCA-20, CASCA-21).
   if (papel !== area) return { tipo: 'redirecionar', para: papel === 'admin' ? '/admin' : '/inicio' };
@@ -27,7 +30,7 @@ export async function acessoDaArea(area: Area, headers: Headers): Promise<{ tipo
 
 /** Decide se uma página segue ou redireciona. Rota pública não consulta o banco. */
 export async function decidirAcessoPagina(caminho: string, headers: Headers): Promise<{ tipo: 'seguir' } | Redirecionar> {
-  if (ROTAS_PUBLICAS.includes(caminho)) return { tipo: 'seguir' };
+  if (ehPublica(caminho)) return { tipo: 'seguir' };
   const acesso = await acessoDaArea(areaDoCaminho(caminho), headers);
   return acesso.tipo === 'seguir' ? { tipo: 'seguir' } : acesso;
 }

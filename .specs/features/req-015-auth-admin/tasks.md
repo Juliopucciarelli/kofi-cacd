@@ -10,7 +10,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
 ## Slices
 
-- [ ] **S1** Login do admin de ponta a ponta: entrar, sair, redirecionar - ADMAUTH-01..03, ADMAUTH-06, ADMAUTH-11..16
+- [x] **S1** Login do admin de ponta a ponta: entrar, sair, redirecionar - ADMAUTH-01..03, ADMAUTH-06, ADMAUTH-11..16
   Where:
   - migration `3_ultimo_login_admin` e `packages/db/prisma/schema.prisma`;
   - `packages/core/src/{erros.ts,constantes.ts}` e `packages/contracts/src/admins.ts` (`Email`, `EntrarAdminReq`);

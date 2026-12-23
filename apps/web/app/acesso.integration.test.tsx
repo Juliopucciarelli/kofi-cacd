@@ -4,8 +4,8 @@ import { cabecalhosCom, pedirPagina, renderizarLayout } from '../teste/paginas';
 import { entrarComo, usarAmbienteWebDeTeste } from '../teste/sessao';
 import PaginaTelaInicial from './(aluno)/inicio/page';
 import LayoutAluno from './(aluno)/layout';
-import PaginaAdmin from './admin/page';
-import LayoutAdmin from './admin/layout';
+import PaginaAdmin from './admin/(painel)/page';
+import LayoutAdmin from './admin/(painel)/layout';
 
 // O layout lê os cabeçalhos da requisição; aqui eles vêm do caso de teste.
 const requisicaoAtual = vi.hoisted(() => ({ cabecalhos: new Headers(), caminho: '/inicio' }));
@@ -114,7 +114,8 @@ describe('acesso à área do Admin', () => {
     expect(html).not.toContain('href="/inicio"');
   });
 
-  describe('CASCA-19 sem sessão válida, /admin redireciona para /', () => {
+  // O destino era "/" na 000b; a ADMAUTH-01 (req-015, aprovada) o trocou pelo login do Admin.
+  describe('CASCA-19 ADMAUTH-01 sem sessão válida, /admin redireciona para /admin/entrar', () => {
     const casos: [string, () => Promise<string | undefined>][] = [
       ['sem cookie', async () => undefined],
       ['cookie forjado', async () => 'better-auth.session_token=forjado.assinatura'],
@@ -130,9 +131,9 @@ describe('acesso à área do Admin', () => {
 
     it.each(casos)('CASCA-19 %s', async (_nome, prepararCookie) => {
       const cookie = await prepararCookie();
-      await esperarRedirect('/admin', cabecalhosCom(cookie), '/');
-      await esperarRedirect('/admin/questoes', cabecalhosCom(cookie), '/');
-      expect(await renderizarAdmin(cabecalhosCom(cookie))).toEqual({ redirect: '/' });
+      await esperarRedirect('/admin', cabecalhosCom(cookie), '/admin/entrar');
+      await esperarRedirect('/admin/questoes', cabecalhosCom(cookie), '/admin/entrar');
+      expect(await renderizarAdmin(cabecalhosCom(cookie))).toEqual({ redirect: '/admin/entrar' });
     });
   });
 

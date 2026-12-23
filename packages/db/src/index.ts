@@ -2,6 +2,7 @@ export { obterPrisma, encerrarPrisma } from './cliente.js';
 export { verificarBanco } from './consultas/saude.js';
 export { type ChavesDadosFiscais, type DadosFiscais, gravarDadosFiscais, lerDadosFiscais } from './consultas/usuarios.js';
 export { lerConfiguracao } from './consultas/configuracoes.js';
+export { buscarUsuarioParaLogin, registrarLoginOk } from './consultas/login-admin.js';
 export { semear } from './seed/semear.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';
 export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './consultas/limites.js';

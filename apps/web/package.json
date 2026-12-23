@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hookform/resolvers": "7.0.24",
     "@kofi/contracts": "workspace:*",
     "@kofi/core": "workspace:*",
     "@kofi/db": "workspace:*",
@@ -23,6 +24,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
     "tailwindcss": "4.3.5",
     "zod": "4.6.7"
   },

@@ -1103,7 +1103,8 @@ model usuarios {
   papel                                                    papel_usuario                 @default(aluno)
   tentativas_falhas                                        Int                           @default(0) @db.SmallInt
   bloqueado_ate                                            DateTime?                     @db.Timestamptz(6)
-  termos_versao_aceita                                     String?                       @db.VarChar(32)
+  ultimo_login_em                                          DateTime?                     @db.Timestamptz(6)
+  termos_versao_aceita                                    String?                       @db.VarChar(32)
   termos_aceito_em                                         DateTime?                     @db.Timestamptz(6)
   boas_vindas_vista_em                                     DateTime?                     @db.Timestamptz(6)
   ativo                                                    Boolean                       @default(true)

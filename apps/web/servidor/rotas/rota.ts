@@ -3,7 +3,7 @@ import { RespostaErro } from '@kofi/contracts';
 import { consumirLimite, lerConfiguracao } from '@kofi/db';
 import { capturarErro } from '@kofi/integracoes';
 import type { ZodType } from 'zod';
-import { obterAuth } from '../auth/auth';
+import { obterSessaoValida } from '../auth/sessao-valida';
 import { logger } from '../log';
 
 type Papel = 'aluno' | 'admin';
@@ -82,9 +82,9 @@ function criarRota(papel: Papel) {
 
       const responder = async (): Promise<Response> => {
         try {
-          const sessao = await obterAuth().api.getSession({ headers: requisicao.headers });
+          const sessao = await obterSessaoValida(requisicao.headers);
           // Sessão ausente, apagada ou de usuário inativo: 401 (BASE-31, BASE-34).
-          if (!sessao || sessao.user.ativo === false) return respostaDeErro('nao_autenticado');
+          if (!sessao) return respostaDeErro('nao_autenticado');
           usuarioId = sessao.user.id;
           // O papel vem do banco; aluno e admin têm rotas separadas (BASE-32, BASE-33, N4).
           if (sessao.user.papel !== papel) return respostaDeErro('sem_permissao');

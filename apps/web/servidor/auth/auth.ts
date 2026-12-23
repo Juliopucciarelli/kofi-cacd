@@ -2,6 +2,8 @@ import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from
 import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { createAuthMiddleware } from 'better-auth/api';
+import { antesDoLogin, depoisDoLogin } from './regras-login';
 import { hashSenha, verificarSenha } from './senha';
 
 async function consumirLimitePorRegra(chave: string, regra: { window: number; max: number }) {
@@ -92,6 +94,8 @@ export function criarAuth(ambiente: AmbienteWeb) {
         '/sign-in/*': async () => ({ window: 60, max: await lerConfiguracao('limite_login_por_minuto') }),
       },
     },
+    // Regras do login do Admin (req-015, design.md "Hooks de login").
+    hooks: { before: createAuthMiddleware(antesDoLogin), after: createAuthMiddleware(depoisDoLogin) },
     ...(google ? { socialProviders: google } : {}),
   });
 }

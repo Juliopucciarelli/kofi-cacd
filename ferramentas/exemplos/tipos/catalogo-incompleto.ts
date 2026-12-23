@@ -7,4 +7,5 @@ export const catalogo = {
   limite_excedido: { tipo: 'erro', texto: 'a' },
   falha_rede: { tipo: 'erro', texto: 'a' },
   erro_inesperado: { tipo: 'erro', texto: 'a' },
+  sem_acesso: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

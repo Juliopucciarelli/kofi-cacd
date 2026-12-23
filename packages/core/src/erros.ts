@@ -18,6 +18,9 @@ export const CODIGOS_ERRO = {
   falha_envio_email: { status: 502, mensagem: 'Não foi possível enviar o convite. Tente de novo em instantes.' },
   convite_invalido: { status: 410, mensagem: 'Este convite não vale mais. Peça um novo convite a um administrador.' },
   link_invalido: { status: 410, mensagem: 'Este link não vale mais. Peça um novo na tela de login.' },
+  // Gestão de admins (ADMAUTH-33, ADMAUTH-34).
+  ultimo_admin_ativo: { status: 409, mensagem: 'Não é possível desativar o último administrador ativo.' },
+  nao_encontrado: { status: 404, mensagem: 'Não encontramos o que você procurou.' },
 } as const;
 
 export type CodigoErro = keyof typeof CODIGOS_ERRO;

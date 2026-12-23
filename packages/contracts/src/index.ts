@@ -1,5 +1,6 @@
 export {
   AceitarConviteReq,
+  AdminAlteradoRes,
   ConvidarAdminReq,
   ConviteAceitoRes,
   ConviteCriadoRes,

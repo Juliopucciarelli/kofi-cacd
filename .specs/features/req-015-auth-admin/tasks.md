@@ -39,7 +39,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   Where: `rotaPublica` e AD-012 em `rota.ts`, `app/api/v1/admin/convites/aceitar/route.ts`, `apps/web/servidor/admins/aceitar-convite.ts`, `app/admin/(acesso)/convite/[token]/`.
 - [x] **S6** Redefinição de senha - ADMAUTH-24..29, ADMAUTH-54
   Where: `apps/web/servidor/auth/redefinicao.ts`, opções de redefinição e `verification.storeIdentifier` em `auth.ts`, `apps/web/servidor/emails/redefinicao.ts`, `app/admin/(acesso)/redefinir-senha/`.
-- [ ] **S7** Gestão de administradores - ADMAUTH-30..34, ADMAUTH-51..53
+- [x] **S7** Gestão de administradores - ADMAUTH-30..34, ADMAUTH-51..53
   Where:
   - `apps/web/servidor/admins/{listar-admins,desativar-admin,reativar-admin}.ts` e `app/api/v1/admin/admins/[id]/{desativar,reativar}/route.ts`;
   - `app/admin/(painel)/admins/` (com `loading.tsx` e `error.tsx`);

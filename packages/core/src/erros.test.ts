@@ -22,8 +22,10 @@ describe('ErroDominio', () => {
       'limite_excedido',
       'link_invalido',
       'nao_autenticado',
+      'nao_encontrado',
       'sem_acesso',
       'sem_permissao',
+      'ultimo_admin_ativo',
     ]);
   });
 });

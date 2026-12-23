@@ -60,6 +60,11 @@ export const ConviteAceitoRes = z.object({ email: z.string() });
 
 export type ConviteAceitoRes = z.infer<typeof ConviteAceitoRes>;
 
+/** Resposta de desativar e reativar: a situação gravada (ADMAUTH-31, ADMAUTH-32). */
+export const AdminAlteradoRes = z.object({ id: z.string(), ativo: z.boolean() });
+
+export type AdminAlteradoRes = z.infer<typeof AdminAlteradoRes>;
+
 /** Pedido do link de redefinição em /admin/redefinir-senha (ADMAUTH-24). */
 export const PedirRedefinicaoReq = z.object({ email: Email });
 

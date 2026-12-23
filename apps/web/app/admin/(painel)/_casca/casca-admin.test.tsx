@@ -49,9 +49,9 @@ describe('casca do Admin', () => {
     }
   });
 
-  it('CASCA-17 nesta feature nenhum item do Admin está disponível, e nenhum item do aluno aparece', () => {
+  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores), e nenhum item do aluno aparece', () => {
     render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
-    expect(menuPrincipal().queryAllByRole('link')).toEqual([]);
+    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores']);
     for (const { rota } of ITENS_ALUNO) {
       expect(document.querySelector(`a[href="${rota}"]`), rota).toBeNull();
     }

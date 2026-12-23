@@ -27,6 +27,8 @@ export const MENSAGENS = {
   falha_envio_email: daApi('falha_envio_email'),
   convite_invalido: daApi('convite_invalido'),
   link_invalido: daApi('link_invalido'),
+  ultimo_admin_ativo: daApi('ultimo_admin_ativo'),
+  nao_encontrado: daApi('nao_encontrado'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;
@@ -40,6 +42,9 @@ export const SUCESSOS = {
   // A mesma resposta exista ou não o e-mail (ADMAUTH-24).
   pedido_redefinicao_enviado: { tipo: 'sucesso', texto: 'Se este e-mail for de um administrador, enviamos um link para redefinir a senha.' },
   senha_redefinida: { tipo: 'sucesso', texto: 'Senha redefinida. Entre com a nova senha.' },
+  // `{nome}` é o nome do admin alterado (ADMAUTH-31, ADMAUTH-32).
+  admin_desativado: { tipo: 'sucesso', texto: 'Conta de {nome} desativada.' },
+  admin_reativado: { tipo: 'sucesso', texto: 'Conta de {nome} reativada.' },
 } as const satisfies Record<string, Mensagem>;
 
 export type ChaveSucesso = keyof typeof SUCESSOS;

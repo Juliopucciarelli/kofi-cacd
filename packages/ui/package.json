@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@kofi/core": "workspace:*",
+    "@tanstack/react-table": "9.3.6",
     "class-variance-authority": "0.7.1",
     "lucide-react": "1.94.0",
     "radix-ui": "1.9.1",

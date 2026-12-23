@@ -2,7 +2,7 @@ import type { Prisma } from '../gerado/prisma/client.js';
 import { obterPrisma } from '../cliente.js';
 import { registrarAuditoria } from './auditoria.js';
 
-type TransacaoAdmins = Prisma.TransactionClient;
+export type TransacaoAdmins = Prisma.TransactionClient;
 
 // Chave única do lock da gestão de admins: primeiro admin, desativação e reativação ficam em série.
 const LOCK_ADMINS = 'kofi:admins';
@@ -22,6 +22,62 @@ export async function existeAdmin(tx: TransacaoAdmins): Promise<boolean> {
 /** O e-mail já é de algum usuário, aluno ou admin (ADMAUTH-22). Recebe o e-mail já normalizado. */
 export async function existeUsuarioComEmail(email: string, tx: TransacaoAdmins = obterPrisma()): Promise<boolean> {
   return (await tx.usuarios.count({ where: { email } })) > 0;
+}
+
+export interface AdminDaLista {
+  id: string;
+  nome: string;
+  email: string;
+  ativo: boolean;
+  ultimoLoginEm: Date | null;
+}
+
+export interface ConvitePendente {
+  id: string;
+  email: string;
+  expiraEm: Date;
+}
+
+/** Admins ativos primeiro, depois desativados, por nome; e os convites ainda valendo (ADMAUTH-30). */
+export async function listarAdminsEConvitesPendentes(agora: Date): Promise<{ admins: AdminDaLista[]; convites: ConvitePendente[] }> {
+  const prisma = obterPrisma();
+  const [admins, convites] = await Promise.all([
+    prisma.usuarios.findMany({
+      where: { papel: 'admin' },
+      orderBy: [{ ativo: 'desc' }, { nome: 'asc' }, { id: 'asc' }],
+      select: { id: true, nome: true, email: true, ativo: true, ultimo_login_em: true },
+    }),
+    prisma.convites_admin.findMany({
+      where: { aceito_em: null, expira_em: { gt: agora } },
+      orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+      select: { id: true, email: true, expira_em: true },
+    }),
+  ]);
+  return {
+    admins: admins.map((a) => ({ id: a.id, nome: a.nome, email: a.email, ativo: a.ativo, ultimoLoginEm: a.ultimo_login_em })),
+    convites: convites.map((c) => ({ id: c.id, email: c.email, expiraEm: c.expira_em })),
+  };
+}
+
+/** O admin com este id, ou null se o id não é de um admin. */
+export function buscarAdmin(tx: TransacaoAdmins, id: string): Promise<{ email: string; ativo: boolean } | null> {
+  return tx.usuarios.findFirst({ where: { id, papel: 'admin' }, select: { email: true, ativo: true } });
+}
+
+/** Quantos admins ativos sobram além de `id` (ADMAUTH-33). */
+export function contarAdminsAtivosExceto(tx: TransacaoAdmins, id: string): Promise<number> {
+  return tx.usuarios.count({ where: { papel: 'admin', ativo: true, id: { not: id } } });
+}
+
+/** Desativa o admin e apaga todas as sessões dele (ADMAUTH-31, ADMAUTH-51). */
+export async function desativarAdminNaTx(tx: TransacaoAdmins, id: string): Promise<void> {
+  await tx.usuarios.update({ where: { id }, data: { ativo: false } });
+  await tx.sessoes.deleteMany({ where: { usuario_id: id } });
+}
+
+/** Reativa o admin com a série de falhas e o bloqueio zerados (ADMAUTH-32). */
+export async function reativarAdminNaTx(tx: TransacaoAdmins, id: string): Promise<void> {
+  await tx.usuarios.update({ where: { id }, data: { ativo: true, tentativas_falhas: 0, bloqueado_ate: null } });
 }
 
 /** Cria o admin com a conta de senha (provider 'credential', hash Argon2id já calculado). Devolve o id. */

@@ -13,15 +13,23 @@ export {
 } from './consultas/login-admin.js';
 export {
   aceitarConviteSePendente,
+  type AdminDaLista,
   apagarConvite,
+  buscarAdmin,
   buscarConvitePendente,
   comLockDosAdmins,
   confirmarConviteEnviado,
+  contarAdminsAtivosExceto,
   type ConviteInserido,
+  type ConvitePendente,
   criarAdmin,
+  desativarAdminNaTx,
   existeAdmin,
   existeUsuarioComEmail,
   inserirConvite,
+  listarAdminsEConvitesPendentes,
+  reativarAdminNaTx,
+  type TransacaoAdmins,
 } from './consultas/admins.js';
 export { registrarAuditoria } from './consultas/auditoria.js';
 export { semear } from './seed/semear.js';

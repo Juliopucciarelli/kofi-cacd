@@ -1,4 +1,4 @@
-export { ConvidarAdminReq, ConviteCriadoRes, EntrarAdminReq, PrimeiroAdmin } from './admins.js';
+export { AceitarConviteReq, ConvidarAdminReq, ConviteAceitoRes, ConviteCriadoRes, EntrarAdminReq, PrimeiroAdmin } from './admins.js';
 export { AmbienteWeb, AmbienteWorker, lerAmbiente } from './ambiente.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';

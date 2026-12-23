@@ -22,11 +22,14 @@ interface BreadcrumbSentry {
   data?: Record<string, unknown>;
 }
 
-const CABECALHOS_PROIBIDOS = new Set(['authorization', 'cookie', 'set-cookie', 'x-forwarded-for', 'x-real-ip']);
+// O referer da página do convite leva o token no caminho (ADMAUTH-46).
+const CABECALHOS_PROIBIDOS = new Set(['authorization', 'cookie', 'set-cookie', 'x-forwarded-for', 'x-real-ip', 'referer']);
 
-function semQueryString(url: string): string {
+/** Tira a query string e o token do link de convite, que vem no caminho (ADMAUTH-46). */
+function limparUrl(url: string): string {
   const indice = url.search(/[?#]/);
-  return indice === -1 ? url : url.slice(0, indice);
+  const semQuery = indice === -1 ? url : url.slice(0, indice);
+  return semQuery.replace(/\/admin\/convite\/[^/]+/, '/admin/convite/[token]');
 }
 
 /** Tira do evento corpo, cookies, query string, cabeçalhos de credencial e IP (BASE-42). */
@@ -38,7 +41,7 @@ export function limparEventoSentry<E extends EventoSentry>(evento: E): E {
       : undefined;
     evento.request = {
       ...resto,
-      ...(url ? { url: semQueryString(url) } : {}),
+      ...(url ? { url: limparUrl(url) } : {}),
       ...(cabecalhos ? { headers: cabecalhos } : {}),
     };
   }
@@ -60,7 +63,10 @@ export function limparBreadcrumb<B extends BreadcrumbSentry>(breadcrumb: B): B {
     return resto as B;
   }
   const dados = redigir(breadcrumb.data) as Record<string, unknown>;
-  if (typeof dados.url === 'string') dados.url = semQueryString(dados.url);
+  for (const chave of ['url', 'from', 'to']) {
+    const valor = dados[chave];
+    if (typeof valor === 'string') dados[chave] = limparUrl(valor);
+  }
   return { ...breadcrumb, data: dados };
 }
 

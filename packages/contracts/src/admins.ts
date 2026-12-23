@@ -34,6 +34,26 @@ export type ConviteCriadoRes = z.infer<typeof ConviteCriadoRes>;
 /** Senha do Admin: de 12 a 128 caracteres (REQ-015). */
 const Senha = z.string().min(12, 'A senha precisa ter de 12 a 128 caracteres.').max(128, 'A senha precisa ter de 12 a 128 caracteres.');
 
+/**
+ * Aceite do convite. O token vai no corpo, nunca no caminho que a rota loga (ADMAUTH-46). Nome vazio,
+ * senha fora de 12 a 128 ou confirmação diferente marcam o campo (ADMAUTH-23).
+ */
+export const AceitarConviteReq = z
+  .object({
+    token: z.string().min(1).max(64),
+    nome: z.string().trim().min(1, PREENCHA).max(180),
+    senha: Senha,
+    confirmacao: z.string(),
+  })
+  .refine((dados) => dados.senha === dados.confirmacao, { message: 'As senhas não conferem.', path: ['confirmacao'] });
+
+export type AceitarConviteReq = z.infer<typeof AceitarConviteReq>;
+
+/** Resposta do aceite: o e-mail do novo admin, que a tela usa para entrar (ADMAUTH-20). */
+export const ConviteAceitoRes = z.object({ email: z.string() });
+
+export type ConviteAceitoRes = z.infer<typeof ConviteAceitoRes>;
+
 /** O primeiro admin, lido de ADMIN_EMAIL, ADMIN_SENHA e ADMIN_NOME (ADMAUTH-35, ADMAUTH-37). */
 export const PrimeiroAdmin = z.object({
   email: Email,

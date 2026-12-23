@@ -27,6 +27,25 @@ describe('limparEventoSentry', () => {
   });
 });
 
+describe('token do convite no Sentry', () => {
+  it('ADMAUTH-46 tira o token do caminho /admin/convite/<token> e o referer do evento', () => {
+    const evento = limparEventoSentry({
+      request: {
+        url: 'https://kofi.test/admin/convite/TOKEN-SECRETO-123',
+        headers: { referer: 'https://kofi.test/admin/convite/TOKEN-SECRETO-123', 'user-agent': 'teste' },
+      },
+    });
+    expect(evento.request).toEqual({ url: 'https://kofi.test/admin/convite/[token]', headers: { 'user-agent': 'teste' } });
+  });
+
+  it('ADMAUTH-46 tira o token das URLs de breadcrumbs de requisição e de navegação', () => {
+    const requisicao = limparBreadcrumb({ category: 'fetch', data: { url: 'https://kofi.test/admin/convite/TOKEN-SECRETO-123?x=1' } });
+    const navegacao = limparBreadcrumb({ category: 'navigation', data: { from: '/admin/convite/TOKEN-SECRETO-123', to: '/admin' } });
+    expect(requisicao.data).toEqual({ url: 'https://kofi.test/admin/convite/[token]' });
+    expect(navegacao.data).toEqual({ from: '/admin/convite/[token]', to: '/admin' });
+  });
+});
+
 describe('limparBreadcrumb', () => {
   it('BASE-42 tira a query string da URL de um breadcrumb', () => {
     const migalha = limparBreadcrumb({ category: 'fetch', data: { url: 'https://api.test/x?token=abc', status_code: 200 } });

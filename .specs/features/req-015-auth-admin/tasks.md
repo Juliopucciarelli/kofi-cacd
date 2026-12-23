@@ -35,7 +35,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `apps/web/servidor/emails/convite.ts` e `apps/web/servidor/admins/convidar-admin.ts`;
   - `app/api/v1/admin/convites/route.ts`;
   - `packages/core/src/cripto/token-convite.ts` e `packages/core/src/formatacao/data-hora.ts` (`date-fns`, `@date-fns/tz`).
-- [ ] **S5** Aceitar convite pela rota pública - ADMAUTH-18..20, ADMAUTH-23, ADMAUTH-48
+- [x] **S5** Aceitar convite pela rota pública - ADMAUTH-18..20, ADMAUTH-23, ADMAUTH-48
   Where: `rotaPublica` e AD-012 em `rota.ts`, `app/api/v1/admin/convites/aceitar/route.ts`, `apps/web/servidor/admins/aceitar-convite.ts`, `app/admin/(acesso)/convite/[token]/`.
 - [ ] **S6** Redefinição de senha - ADMAUTH-24..29, ADMAUTH-54
   Where: `apps/web/servidor/auth/redefinicao.ts`, opções de redefinição e `verification.storeIdentifier` em `auth.ts`, `apps/web/servidor/emails/redefinicao.ts`, `app/admin/(acesso)/redefinir-senha/`.

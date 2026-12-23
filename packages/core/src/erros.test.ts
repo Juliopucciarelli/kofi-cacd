@@ -12,6 +12,7 @@ describe('ErroDominio', () => {
     expect(Object.keys(CODIGOS_ERRO).sort()).toEqual([
       'acesso_bloqueado',
       'conta_desativada',
+      'convite_invalido',
       'credenciais_invalidas',
       'email_ja_cadastrado',
       'email_nao_configurado',

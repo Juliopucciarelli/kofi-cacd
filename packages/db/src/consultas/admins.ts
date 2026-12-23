@@ -55,6 +55,26 @@ export async function inserirConvite(dados: {
   return { id: convite.id, email: convite.email, criadoEm: convite.created_at, expiraEm: convite.expira_em };
 }
 
+/** O e-mail de um convite ainda valendo: nem aceito, nem expirado ou substituído (ADMAUTH-18, ADMAUTH-19). */
+export async function buscarConvitePendente(tokenHash: string, agora: Date): Promise<{ email: string } | null> {
+  return obterPrisma().convites_admin.findFirst({
+    where: { token_hash: tokenHash, aceito_em: null, expira_em: { gt: agora } },
+    select: { email: true },
+  });
+}
+
+/**
+ * Marca o convite como aceito só se ele ainda vale. Sob concorrência, só uma transação vence o UPDATE;
+ * a outra recebe null (ADMAUTH-48).
+ */
+export async function aceitarConviteSePendente(tx: TransacaoAdmins, tokenHash: string, agora: Date): Promise<string | null> {
+  const linhas = await tx.$queryRaw<Array<{ email: string }>>`
+    UPDATE convites_admin SET aceito_em = ${agora}
+    WHERE token_hash = ${tokenHash} AND aceito_em IS NULL AND expira_em > ${agora}
+    RETURNING email`;
+  return linhas[0]?.email ?? null;
+}
+
 /** Desfaz o convite cujo e-mail não saiu (ADMAUTH-49). */
 export async function apagarConvite(id: string): Promise<void> {
   await obterPrisma().convites_admin.deleteMany({ where: { id } });

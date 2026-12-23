@@ -16,6 +16,7 @@ export const CODIGOS_ERRO = {
   email_ja_cadastrado: { status: 409, mensagem: 'Este e-mail já tem uma conta no Kofi.' },
   email_nao_configurado: { status: 503, mensagem: 'O envio de e-mails não está configurado.' },
   falha_envio_email: { status: 502, mensagem: 'Não foi possível enviar o convite. Tente de novo em instantes.' },
+  convite_invalido: { status: 410, mensagem: 'Este convite não vale mais. Peça um novo convite a um administrador.' },
 } as const;
 
 export type CodigoErro = keyof typeof CODIGOS_ERRO;

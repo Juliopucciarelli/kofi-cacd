@@ -25,6 +25,7 @@ export const MENSAGENS = {
   email_ja_cadastrado: daApi('email_ja_cadastrado'),
   email_nao_configurado: daApi('email_nao_configurado'),
   falha_envio_email: daApi('falha_envio_email'),
+  convite_invalido: daApi('convite_invalido'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;

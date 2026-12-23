@@ -11,7 +11,9 @@ export {
   type UsuarioParaLogin,
 } from './consultas/login-admin.js';
 export {
+  aceitarConviteSePendente,
   apagarConvite,
+  buscarConvitePendente,
   comLockDosAdmins,
   confirmarConviteEnviado,
   type ConviteInserido,

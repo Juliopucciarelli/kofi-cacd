@@ -10,24 +10,55 @@ type Papel = 'aluno' | 'admin';
 
 const LIMITE_CORPO_BYTES = 1024 * 1024;
 
-interface ContextoRota<E> {
-  sessao: { usuarioId: string; papel: Papel };
+interface ContextoBase<E> {
   params: Record<string, string | string[]>;
   entrada: E;
   requestId: string;
-  /** Primeiro valor de x-forwarded-for, para a auditoria (ADMAUTH-47). */
+  /** Primeiro valor de x-forwarded-for, para a auditoria (ADMAUTH-47) e o limite da rota pública. */
   ip: string | null;
 }
+
+type ContextoComSessao = { sessao: { usuarioId: string; papel: Papel } };
 
 function ipDe(requisicao: Request): string | null {
   return requisicao.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
 }
 
-interface DefinicaoRota<E, S> {
+interface DefinicaoRota<E, S, X> {
   entrada?: ZodType<E>;
   saida: ZodType<S>;
-  executar: (contexto: ContextoRota<E>) => Promise<S>;
+  executar: (contexto: ContextoBase<E> & X) => Promise<S>;
 }
+
+/** Resultado do passo "quem chama": recusa já pronta, ou o contexto extra e a chave do limite por minuto. */
+type Identificacao<X> =
+  | { recusa: Response; usuarioId?: string }
+  | { recusa?: undefined; usuarioId?: string; extra: X; chaveLimite: string; maximo: () => Promise<number> };
+
+type Identificar<X> = (requisicao: Request, ip: string | null) => Promise<Identificacao<X>>;
+
+/** Sessão válida com o papel da rota; o papel vem do banco (BASE-31 a BASE-34, N4). 120 por minuto por usuário (BASE-39). */
+function porPapel(papel: Papel): Identificar<ContextoComSessao> {
+  return async (requisicao) => {
+    const sessao = await obterSessaoValida(requisicao.headers);
+    if (!sessao) return { recusa: respostaDeErro('nao_autenticado') };
+    const usuarioId = sessao.user.id;
+    if (sessao.user.papel !== papel) return { recusa: respostaDeErro('sem_permissao'), usuarioId };
+    return {
+      usuarioId,
+      extra: { sessao: { usuarioId, papel } },
+      chaveLimite: `api:${usuarioId}`,
+      maximo: () => lerConfiguracao('limite_requisicoes_por_minuto'),
+    };
+  };
+}
+
+/** Sem sessão: o limite é por IP, o mesmo do login (AD-012). */
+const publica: Identificar<object> = async (_requisicao, ip) => ({
+  extra: {},
+  chaveLimite: `publica:${ip ?? 'sem-ip'}`,
+  maximo: () => lerConfiguracao('limite_login_por_minuto'),
+});
 
 type Campos = NonNullable<RespostaErro['erro']['campos']>;
 
@@ -78,24 +109,22 @@ async function lerEntrada<E>(requisicao: Request, schema: ZodType<E> | undefined
   return resultado.data;
 }
 
-/** Ordem: sessão → papel → limite → entrada → serviço → saída. Toda resposta leva x-request-id e uma linha de log (BASE-43). */
-function criarRota(papel: Papel) {
-  return function rota<E = undefined, S = unknown>(definicao: DefinicaoRota<E, S>) {
+/** Ordem: quem chama (sessão e papel, ou IP) → limite → entrada → serviço → saída. Toda resposta leva x-request-id e uma linha de log (BASE-43). */
+function criarRota<X>(identificar: Identificar<X>) {
+  return function rota<E = undefined, S = unknown>(definicao: DefinicaoRota<E, S, X>) {
     return async (requisicao: Request, contexto: { params: Promise<Record<string, string | string[]>> }): Promise<Response> => {
       const inicio = performance.now();
       const requestId = crypto.randomUUID();
+      const ip = ipDe(requisicao);
       let usuarioId: string | undefined;
 
       const responder = async (): Promise<Response> => {
         try {
-          const sessao = await obterSessaoValida(requisicao.headers);
-          // Sessão ausente, apagada ou de usuário inativo: 401 (BASE-31, BASE-34).
-          if (!sessao) return respostaDeErro('nao_autenticado');
-          usuarioId = sessao.user.id;
-          // O papel vem do banco; aluno e admin têm rotas separadas (BASE-32, BASE-33, N4).
-          if (sessao.user.papel !== papel) return respostaDeErro('sem_permissao');
-          // 120 requisições por minuto por usuário, contadas no Postgres (BASE-39).
-          const limite = await consumirLimite(`api:${sessao.user.id}`, 60, await lerConfiguracao('limite_requisicoes_por_minuto'));
+          const quem = await identificar(requisicao, ip);
+          usuarioId = quem.usuarioId;
+          if (quem.recusa) return quem.recusa;
+          // Limite por minuto, contado no Postgres (BASE-39, AD-012).
+          const limite = await consumirLimite(quem.chaveLimite, 60, await quem.maximo());
           if (!limite.permitido) {
             const resposta = respostaDeErro('limite_excedido');
             resposta.headers.set('Retry-After', String(limite.retryAfterSeg));
@@ -103,13 +132,7 @@ function criarRota(papel: Papel) {
           }
 
           const entrada = await lerEntrada(requisicao, definicao.entrada);
-          const resultado = await definicao.executar({
-            sessao: { usuarioId: sessao.user.id, papel },
-            params: await contexto.params,
-            entrada,
-            requestId,
-            ip: ipDe(requisicao),
-          });
+          const resultado = await definicao.executar({ ...quem.extra, params: await contexto.params, entrada, requestId, ip });
           // O schema de saída tira o que ele não declara (BASE-36, N11).
           return Response.json(definicao.saida.parse(resultado));
         } catch (erro) {
@@ -138,5 +161,7 @@ function criarRota(papel: Papel) {
   };
 }
 
-export const rotaAluno = criarRota('aluno');
-export const rotaAdmin = criarRota('admin');
+export const rotaAluno = criarRota(porPapel('aluno'));
+export const rotaAdmin = criarRota(porPapel('admin'));
+/** Rota sem sessão, com o mesmo pipeline e limite por IP (AD-012). Hoje só o aceite do convite usa. */
+export const rotaPublica = criarRota(publica);

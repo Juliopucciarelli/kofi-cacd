@@ -1,5 +1,19 @@
+import { chaveDoAvisoDeEntrada } from '@kofi/core';
 import { obterPrisma, semear } from '@kofi/db';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// AUTH-08: o caso da falha na leitura do ativo liga `falhar`; os outros usam a consulta de verdade.
+const leituraDoAtivo = vi.hoisted(() => ({ falhar: false }));
+vi.mock('@kofi/db', async (original) => {
+  const real = await original<typeof import('@kofi/db')>();
+  return {
+    ...real,
+    buscarAtivoDoUsuario: async (usuarioId: string) => {
+      if (leituraDoAtivo.falhar) throw new Error('banco fora no teste');
+      return real.buscarAtivoDoUsuario(usuarioId);
+    },
+  };
+});
 import { POST as convidarAdmin } from '../../app/api/v1/admin/convites/route';
 import { authDeTeste, cookiesDe, pedido } from '../../teste/auth';
 import { GOOGLE, loginGoogle } from '../../teste/google';
@@ -145,6 +159,118 @@ describe('login seguinte, nome, evento e tokens', () => {
       expect(texto).not.toContain('token-de-acesso-falso');
       expect(texto).not.toContain('token-de-renovacao-falso');
     }
+  });
+});
+
+describe('recusas na volta para /', () => {
+  const VOLTA = { callbackURL: '/inicio', errorCallbackURL: '/' };
+  const voltouCom = (resposta: Response) => {
+    const destino = new URL(resposta.headers.get('location') ?? '', 'http://localhost:3000');
+    return { caminho: destino.pathname, erro: destino.searchParams.get('error') };
+  };
+  const sessoesDe = (email: string) => obterPrisma().sessoes.count({ where: { usuarios: { email } } });
+
+  /** Voltou para `/` com um código que mostra o aviso geral (o de AUTH-07), sem cookie de sessão. */
+  function esperarAvisoGeralSemSessao(resposta: Response): void {
+    const { caminho, erro } = voltouCom(resposta);
+    expect(caminho).toBe('/');
+    expect(chaveDoAvisoDeEntrada({ error: erro })).toBe('login_falhou');
+    expect(temCookieDeSessao(resposta)).toBe(false);
+  }
+
+  /** Um aluno que já entrou uma vez pelo Google, com as sessões apagadas: o próximo login é o "seguinte". */
+  async function alunoSemSessao(email: string, sub: string): Promise<ReturnType<typeof authDeTeste>> {
+    const auth = authDeTeste(GOOGLE);
+    await loginGoogle(auth, { email, sub }, VOLTA);
+    await obterPrisma().sessoes.deleteMany({ where: { usuarios: { email } } });
+    return auth;
+  }
+
+  /** O visitante volta do Google com `?error=` no lugar do código, como no "Cancelar". */
+  async function voltarDoGoogleCom(auth: ReturnType<typeof authDeTeste>, erro: string): Promise<Response> {
+    const inicio = await auth.handler(pedido('/sign-in/social', { corpo: { provider: 'google', ...VOLTA } }));
+    const estado = new URL(((await inicio.json()) as { url: string }).url).searchParams.get('state') ?? '';
+    return auth.handler(pedido(`/callback/google?error=${erro}&state=${estado}`, { cookie: cookiesDe(inicio) }));
+  }
+
+  it('AUTH-06 e-mail não verificado no Google não cria usuário, conta nem sessão e volta para / com o código do e-mail', async () => {
+    const resposta = await loginGoogle(authDeTeste(GOOGLE), { email: 'naoverificado06@kofi.test', sub: 'sub-06', email_verified: false }, VOLTA);
+
+    expect(voltouCom(resposta)).toEqual({ caminho: '/', erro: 'email_nao_verificado' });
+    expect(temCookieDeSessao(resposta)).toBe(false);
+    expect(await obterPrisma().usuarios.count({ where: { email: 'naoverificado06@kofi.test' } })).toBe(0);
+    expect(await obterPrisma().contas.count({ where: { account_id: 'sub-06' } })).toBe(0);
+  });
+
+  it('AUTH-06 aluno que já existe e volta com o e-mail não verificado não ganha sessão', async () => {
+    const auth = await alunoSemSessao('voltou06@kofi.test', 'sub-06b');
+
+    const resposta = await loginGoogle(auth, { email: 'voltou06@kofi.test', sub: 'sub-06b', email_verified: false }, VOLTA);
+
+    expect(voltouCom(resposta)).toEqual({ caminho: '/', erro: 'email_nao_verificado' });
+    expect(temCookieDeSessao(resposta)).toBe(false);
+    expect(await sessoesDe('voltou06@kofi.test')).toBe(0);
+  });
+
+  it('AUTH-07 e-mail do Google que já é de um admin não cria sessão nem vínculo e volta para / com o aviso geral', async () => {
+    const admin = await obterPrisma().usuarios.create({ data: { email: 'admin07@kofi.test', nome: 'Admin 07', papel: 'admin' } });
+
+    const resposta = await loginGoogle(authDeTeste(GOOGLE), { email: 'admin07@kofi.test', sub: 'sub-07' }, VOLTA);
+
+    esperarAvisoGeralSemSessao(resposta);
+    expect(await obterPrisma().contas.count({ where: { usuario_id: admin.id } })).toBe(0);
+    expect(await sessoesDe('admin07@kofi.test')).toBe(0);
+  });
+
+  it('AUTH-07 aluno cujo e-mail no Google mudou para o de outro usuário não entra nem troca de e-mail', async () => {
+    await obterPrisma().usuarios.create({ data: { email: 'outro07@kofi.test', nome: 'Outro 07', papel: 'admin' } });
+    const auth = await alunoSemSessao('aluno07@kofi.test', 'sub-07b');
+
+    const resposta = await loginGoogle(auth, { email: 'outro07@kofi.test', sub: 'sub-07b' }, VOLTA);
+
+    expect(voltouCom(resposta)).toEqual({ caminho: '/', erro: 'login_falhou' });
+    expect(temCookieDeSessao(resposta)).toBe(false);
+    expect(await obterPrisma().usuarios.count({ where: { email: 'aluno07@kofi.test' } })).toBe(1);
+    expect(await sessoesDe('aluno07@kofi.test')).toBe(0);
+    expect(await sessoesDe('outro07@kofi.test')).toBe(0);
+  });
+
+  it('AUTH-08 aluno desativado não ganha sessão e volta para / com o código da conta desativada', async () => {
+    const auth = await alunoSemSessao('desativado08@kofi.test', 'sub-08');
+    await obterPrisma().usuarios.update({ where: { email: 'desativado08@kofi.test' }, data: { ativo: false } });
+
+    const resposta = await loginGoogle(auth, { email: 'desativado08@kofi.test', sub: 'sub-08' }, VOLTA);
+
+    expect(voltouCom(resposta)).toEqual({ caminho: '/', erro: 'conta_desativada' });
+    expect(temCookieDeSessao(resposta)).toBe(false);
+    expect(await sessoesDe('desativado08@kofi.test')).toBe(0);
+  });
+
+  it('AUTH-08 se a leitura do ativo falha, o login volta para / com o aviso geral, sem 500 e sem sessão', async () => {
+    const auth = await alunoSemSessao('falhaativo08@kofi.test', 'sub-08b');
+    leituraDoAtivo.falhar = true;
+
+    const resposta = await loginGoogle(auth, { email: 'falhaativo08@kofi.test', sub: 'sub-08b' }, VOLTA).finally(() => {
+      leituraDoAtivo.falhar = false;
+    });
+
+    expect(resposta.status).toBe(302);
+    expect(voltouCom(resposta)).toEqual({ caminho: '/', erro: 'login_falhou' });
+    expect(await sessoesDe('falhaativo08@kofi.test')).toBe(0);
+  });
+
+  it('AUTH-09 cancelar no Google volta para / com um código que mostra o aviso geral, sem criar usuário nem sessão', async () => {
+    const antes = await obterPrisma().usuarios.count();
+    const resposta = await voltarDoGoogleCom(authDeTeste(GOOGLE), 'access_denied');
+
+    esperarAvisoGeralSemSessao(resposta);
+    expect(await obterPrisma().usuarios.count()).toBe(antes);
+  });
+
+  it('AUTH-09 volta do Google sem state válido também cai em /, e não na página de erro do Better Auth', async () => {
+    const resposta = await authDeTeste(GOOGLE).handler(pedido('/callback/google?code=codigo-falso&state=inexistente'));
+
+    esperarAvisoGeralSemSessao(resposta);
   });
 });
 

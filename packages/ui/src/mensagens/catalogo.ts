@@ -49,6 +49,13 @@ export const SUCESSOS = {
 
 export type ChaveSucesso = keyof typeof SUCESSOS;
 
+/** Por que o login Google voltou para `/` com `?error=` (req-001, AUTH-06 a AUTH-09); a chave vem de `chaveDoAvisoDeEntrada`. */
+export const AVISOS_DE_ENTRADA = {
+  login_email_nao_verificado: { tipo: 'aviso', texto: 'Seu e-mail ainda não foi verificado no Google. Verifique-o e tente de novo.' },
+  login_conta_desativada: { tipo: 'aviso', texto: 'Sua conta está desativada. Fale com koficacd@gmail.com.' },
+  login_falhou: { tipo: 'aviso', texto: 'Não foi possível entrar com esta conta Google. Tente novamente ou use outra conta.' },
+} as const satisfies Record<string, Mensagem>;
+
 export function ehChaveMensagem(valor: string): valor is ChaveMensagem {
   return Object.hasOwn(MENSAGENS, valor);
 }

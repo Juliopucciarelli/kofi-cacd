@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { AvisoDeEntrada } from './_publico/aviso-de-entrada';
 import { AvisoDoMotivo } from './_publico/aviso-do-motivo';
 import { BotaoGoogle } from './_publico/botao-google';
 import { RodapeJuridico } from './_publico/rodape-juridico';
@@ -19,6 +20,7 @@ export default function PaginaInicial() {
       <div className="flex w-full max-w-md flex-col gap-4 rounded-cartao border border-borda bg-fundo p-8 max-md:p-6">
         <Suspense>
           <AvisoDoMotivo />
+          <AvisoDeEntrada />
         </Suspense>
         <h1 className="text-secao font-semibold text-texto">Entre na sua conta</h1>
         <p className="text-corpo text-texto-secundario">

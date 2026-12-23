@@ -16,7 +16,7 @@ export { COR_FUNDO, COR_TEMA } from './estilos/cores-pwa.js';
 export { EstadoVazio } from './componentes/estado-vazio.js';
 export { ProvedorFeedback } from './feedback/provedor-feedback.js';
 export { useFeedback } from './feedback/use-feedback.js';
-export { type ChaveErroCliente, ehChaveMensagem, type Mensagem, MENSAGENS, SUCESSOS } from './mensagens/catalogo.js';
+export { AVISOS_DE_ENTRADA, type ChaveErroCliente, ehChaveMensagem, type Mensagem, MENSAGENS, SUCESSOS } from './mensagens/catalogo.js';
 export { chaveDoErro, mensagemDoErro } from './mensagens/mensagem-do-erro.js';
 export { SCRIPT_TEMA } from './tema/script-tema.js';
 export { SincronizadorTema } from './tema/use-tema.js';

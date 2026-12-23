@@ -115,15 +115,15 @@ Procurado em `packages/core`, `packages/db/src/consultas`, `packages/ui`, `apps/
 - **Purpose**: As regras do Kofi dentro do fluxo OAuth.
 - **Location**: `apps/web/servidor/auth/regras-aluno.ts`
 - **Interfaces**:
-  - `validarDadosDoGoogle(dados)` (passada a `user.validateUserInfo`): `dados.user.emailVerified !== true` → `{ error: 'email_nao_verificado' }` (AUTH-06). O Better Auth chama essa função no cadastro (`create-user`) e em todo login de conta existente (`sign-in`), com o valor que o Google devolveu (`link-account.mjs:227-238`, `internal-adapter.mjs:195`). O erro vira `APIError` 403 com esse código (`utils/validate-user-info.mjs`), e o callback redireciona para `/?error=email_nao_verificado`.
+  - `validarDadosDoGoogle(dados)` (passada a `user.validateUserInfo`): `dados.user.emailVerified !== true` → `{ error: 'email_nao_verificado' }` (AUTH-06); no login seguinte (`source.action === 'sign-in'`), e-mail que já é de outro usuário (`emailDeOutroUsuario(email, dados.user.id)`) → `{ error: 'login_falhou' }` (AUTH-07). O Better Auth chama essa função no cadastro (`create-user`) e em todo login de conta existente (`sign-in`), com o valor que o Google devolveu (`link-account.mjs:227-238`, `internal-adapter.mjs:195`). O erro vira `APIError` 403 com esse código (`utils/validate-user-info.mjs`), e o callback redireciona para `/?error=email_nao_verificado`.
   - E os `databaseHooks` abaixo. O Better Auth só aproveita o retorno de um hook `before` no formato `{ data }` e faz `{ ...dados, ...result.data }` (`db/with-hooks.mjs:17-22` e `:54-59`). Por isso cada hook devolve só as chaves que muda, sempre dentro de `data`:
   - `user.create.before()` → `{ data: { termosVersaoAceita: TERMOS_VERSAO_ATUAL, termosAceitoEm: new Date() } }` (AUTH-03). O papel não é tocado (o banco põe `aluno`).
   - `user.create.after(usuario)`: `registrarEvento('conta_criada', { usuarioId, metadados: { origem: 'google' } })` (AUTH-04). Roda depois do commit; `registrarEvento` já engole e registra a própria falha.
-  - `user.update.before(dados)`: se `dados.email` vem e já pertence a outro usuário (`emailDeOutroUsuario`) → `APIError` com `code: 'login_falhou'`. Sem isso, o `UNIQUE` do e-mail viraria 500 no callback.
+  - E-mail do Google trocado para o de outro usuário: a checagem fica em `validarDadosDoGoogle`, e não em `user.update.before`. Sem ela, o `UNIQUE` do e-mail viraria 500 no callback. Mudou na S3: o `user.update.before` recebe só os dados, sem o id do usuário (`db/with-hooks.mjs`, `updateWithHooks` chama `toRun(data, context)`), e não distingue o e-mail do próprio aluno do de outro; o `validateUserInfo` do login seguinte recebe o `id` e o e-mail novo antes do update (`link-account.mjs:228`, update em `:282`).
   - `session.create.before(sessao)`: usuário com `ativo = false` → `APIError` com `code: 'conta_desativada'` (AUTH-08).
   - `session.create.after(sessao)`: `aplicarLimiteSessoesAluno(sessao.userId, new Date(), MAX_SESSOES_ALUNO)` (AUTH-14, AUTH-15, AUTH-16). Se a consulta falhar: `apagarSessao(sessao.id)` e `APIError` com `code: 'login_falhou'`, para nunca sobrar uma 3ª sessão válida.
   - `account.create.before()` e `account.update.before()` → `{ data: { accessToken: null, refreshToken: null, idToken: null } }` ("Não guardar (Recommended)"; AUTH-21).
-  - Todo hook converte erro inesperado (o que não é `APIError`) em `APIError` com `code: 'login_falhou'`, por um único envoltório `comoErroDeLogin`. Assim o callback sempre redireciona para `/?error=` em vez de responder 500 (`api/routes/callback.mjs:163-166`).
+  - Os hooks que consultam o banco (`session.create.before`, e na S5 `session.create.after`) convertem erro inesperado (o que não é `APIError`) em `APIError` com `code: 'login_falhou'`, por um único envoltório `comoErroDeLogin`; o `validateUserInfo` já recusa sozinho quando lança (`validation_failed`). Assim o callback sempre redireciona para `/?error=` em vez de responder 500 (`api/routes/callback.mjs:163-166`).
 - **Dependencies**: `@kofi/core`, `@kofi/db`, `registrarEvento`
 - **Reuses**: o padrão de `regras-login.ts` (`APIError` com código do Kofi)
 
@@ -183,7 +183,7 @@ O cadastro por e-mail e senha está desligado (`disableSignUp: true`) e os admin
 
 ### Catálogo e redação de logs
 
-- `MENSAGENS` ganha: `login_email_nao_verificado` (aviso), `login_conta_desativada` (aviso), `login_falhou` (aviso), com os textos aprovados (spec `## Answers`, "Textos"), e `sessao_outro_dispositivo` vindo de `CODIGOS_ERRO` (`daApi`), com o texto literal da PRD.
+- `AVISOS_DE_ENTRADA`, catálogo próprio no mesmo `catalogo.ts` (como `SUCESSOS`), traz `login_email_nao_verificado`, `login_conta_desativada` e `login_falhou` (aviso), com os textos aprovados (spec `## Answers`, "Textos"). Mudou na S3: em `MENSAGENS` eles quebrariam CASCA-32, que exige ali só os códigos de `CODIGOS_ERRO`. `MENSAGENS` ganha `sessao_outro_dispositivo` vindo de `CODIGOS_ERRO` (`daApi`), com o texto literal da PRD.
 - `CHAVES_SENSIVEIS` ganha `access_token`, `refresh_token`, `id_token`, `accesstoken`, `refreshtoken` e `idtoken` (a comparação já é em minúsculas).
 
 ---

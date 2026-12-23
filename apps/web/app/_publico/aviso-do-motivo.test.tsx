@@ -37,3 +37,31 @@ describe('motivo em /', () => {
     expect(container.querySelector('[data-tipo]')).toBeNull();
   });
 });
+
+const AVISO_GERAL = 'Não foi possível entrar com esta conta Google. Tente novamente ou use outra conta.';
+
+describe('aviso da volta do login Google em /', () => {
+  it('AUTH-06 ?error=email_nao_verificado mostra o aviso do e-mail não verificado', () => {
+    const { container } = abrir('?error=email_nao_verificado');
+    expect(screen.getByText('Seu e-mail ainda não foi verificado no Google. Verifique-o e tente de novo.')).toBeTruthy();
+    expect(container.querySelector('[data-tipo="aviso"]')).not.toBeNull();
+  });
+
+  it('AUTH-07 ?error=account_not_linked mostra o aviso geral', () => {
+    abrir('?error=account_not_linked');
+    expect(screen.getByText(AVISO_GERAL)).toBeTruthy();
+  });
+
+  it('AUTH-08 ?error=conta_desativada mostra o aviso da conta desativada', () => {
+    abrir('?error=conta_desativada');
+    expect(screen.getByText('Sua conta está desativada. Fale com koficacd@gmail.com.')).toBeTruthy();
+  });
+
+  it.each(['access_denied', 'state_not_found', '<b>invasor</b>'])('AUTH-09 ?error=%s mostra o aviso geral, nunca o valor recebido', (erro) => {
+    const { container } = abrir(`?error=${encodeURIComponent(erro)}&error_description=${encodeURIComponent('detalhe interno')}`);
+    expect(screen.getByText(AVISO_GERAL)).toBeTruthy();
+    expect(container.textContent).not.toContain(erro);
+    expect(container.textContent).not.toContain('detalhe interno');
+    expect(container.innerHTML).not.toContain('invasor');
+  });
+});

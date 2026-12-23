@@ -4,7 +4,7 @@ import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { aoRedefinirSenha, enviarLinkRedefinicao } from './redefinicao';
-import { regrasDoAluno } from './regras-aluno';
+import { regrasDoAluno, validarDadosDoGoogle } from './regras-aluno';
 import { antesDoLogin, depoisDoLogin } from './regras-login';
 import { hashSenha, verificarSenha } from './senha';
 
@@ -58,6 +58,8 @@ export function criarAuth(ambiente: AmbienteWeb) {
         termosVersaoAceita: { type: 'string', fieldName: 'termos_versao_aceita', input: false, required: false },
         termosAceitoEm: { type: 'date', fieldName: 'termos_aceito_em', input: false, required: false },
       },
+      // E-mail não verificado e e-mail de outro usuário, no cadastro e em todo login Google (AUTH-06, AUTH-07).
+      validateUserInfo: validarDadosDoGoogle,
     },
     session: {
       modelName: 'sessoes',
@@ -127,6 +129,9 @@ export function criarAuth(ambiente: AmbienteWeb) {
     hooks: { before: antesDoLogin, after: depoisDoLogin },
     // Regras do login do aluno pelo Google (req-001).
     databaseHooks: regrasDoAluno,
+    // Erros do callback antes de ler o state (state ausente ou inválido, banco fora) também voltam
+    // para a página de entrada, nunca para a página de erro do Better Auth (AUTH-09).
+    onAPIError: { errorURL: new URL('/', ambiente.BETTER_AUTH_URL).toString() },
     ...(google ? { socialProviders: google } : {}),
   });
 }

@@ -1,7 +1,7 @@
 # req-029-controle-acesso proofs
 
-**HEAD**: b2377c9
-**Tree**: dirty - CLAUDE.local.md, apps/web/AGENTS.md
+**HEAD**: e7db579
+**Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 48 pass, 0 fail
 
@@ -61,21 +61,21 @@
 `Run unidade` - exit 0
 
 ```
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com valor-arbitrario.tsx em apps/web/app/exemplo.tsx, citando a linha 17ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-hexadecimal.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 36ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-rgb.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 18ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-hexadecimal.tsx em apps/web/app/exemplo.tsx, citando a linha 259ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-rgb.tsx em apps/web/app/exemplo.tsx, citando a linha 17ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com valor-arbitrario.tsx em apps/web/app/exemplo.tsx, citando a linha 13ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-hexadecimal.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 21ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-rgb.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 12ms
  ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com valor-arbitrario.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 15ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em apps/web/app/exemplo.tsx 19ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em packages/ui/src/componentes/exemplo.tsx 19ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 pnpm lint imprime arquivo:linha do erro 23ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 falha quando apps/web/app importa @kofi/core/cripto 7ms
- ✓ |unidade| ferramentas/erros-tipos.test.ts > catálogo único de mensagens > CASCA-32 o catálogo com todas as chaves passa no typecheck 1325ms
- ✓ |unidade| ferramentas/erros-tipos.test.ts > catálogo único de mensagens > CASCA-32 o catálogo real usa a mesma restrição de tipo 1ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em apps/web/app/exemplo.tsx 11ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em packages/ui/src/componentes/exemplo.tsx 10ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 pnpm lint imprime arquivo:linha do erro 24ms
+ ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 falha quando apps/web/app importa @kofi/core/cripto 10ms
 
  Test Files  26 passed (26)
       Tests  182 passed (182)
-   Start at  10:17:12
-   Duration  8.64s (import 44%, tests 38%, environment 17%, transform 1%, worker 1%)
+   Start at  10:42:28
+   Duration  11.67s (import 34%, environment 33%, tests 31%, transform 1%)
 ```
 
 `Run integracao` - exit 0
@@ -83,17 +83,17 @@
 ```
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-23T13:18:08.686Z WARN [Better Auth]: Invalid password
+2026-12-23T13:43:22.845Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-23T13:18:08.752Z WARN [Better Auth]: Invalid password
+2026-12-23T13:43:22.897Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-23T13:18:08.818Z WARN [Better Auth]: Invalid password
+2026-12-23T13:43:22.959Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-23T13:18:08.891Z WARN [Better Auth]: Invalid password
+2026-12-23T13:43:23.032Z WARN [Better Auth]: Invalid password
 
 stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
-2026-12-23T13:18:08.970Z WARN [Better Auth]: Invalid password
+2026-12-23T13:43:23.101Z WARN [Better Auth]: Invalid password
 ```

@@ -10,7 +10,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e AD-0
 
 ## Slices
 
-- [ ] **S1** Apostila de ponta a ponta: Passaporte libera, Free conta até 8 e a 9ª volta 403 com motivo, ponto e evento - ACESSO-01, ACESSO-03, ACESSO-19, ACESSO-20, ACESSO-38..40
+- [x] **S1** Apostila de ponta a ponta: Passaporte libera, Free conta até 8 e a 9ª volta 403 com motivo, ponto e evento - ACESSO-01, ACESSO-03, ACESSO-19, ACESSO-20, ACESSO-38..40
   Where: `packages/core/src/{erros.ts,constantes.ts,acesso/}`, `packages/contracts/src/{erros.ts,eventos.ts}`, `packages/db/src/consultas/{acesso.ts,eventos.ts}`, `apps/web/servidor/acesso/{garantir-acesso.ts,recursos.ts}`, `apps/web/servidor/eventos/registrar-evento.ts`, `apps/web/servidor/rotas/rota.ts`, `packages/ui/src/mensagens/catalogo.ts`
   Gate also runs: `packages/core/src/erros.test.ts`, `apps/web/servidor/rotas/rota.integration.test.ts`, `packages/ui/src/mensagens/mensagem-do-erro.test.ts`
 - [ ] **S2** Matriz dos Passaportes e dos avulsos - ACESSO-02, ACESSO-04..14, ACESSO-16, ACESSO-18

@@ -1,5 +1,5 @@
 import { CODIGOS_ERRO, type CodigoErro, ErroDominio } from '@kofi/core';
-import type { RespostaErro } from '@kofi/contracts';
+import { RespostaErro } from '@kofi/contracts';
 import { consumirLimite, lerConfiguracao } from '@kofi/db';
 import { capturarErro } from '@kofi/integracoes';
 import type { ZodType } from 'zod';
@@ -31,10 +31,21 @@ class EntradaInvalida extends Error {
   }
 }
 
-function respostaDeErro(codigo: CodigoErro, campos?: Campos): Response {
+type Recusa = Pick<RespostaErro['erro'], 'motivo' | 'ponto'>;
+
+function respostaDeErro(codigo: CodigoErro, campos?: Campos, recusa: Recusa = {}): Response {
   const { status, mensagem } = CODIGOS_ERRO[codigo];
-  const corpo: RespostaErro = { erro: { codigo, mensagem, ...(campos ? { campos } : {}) } };
+  const corpo: RespostaErro = { erro: { codigo, mensagem, ...(campos ? { campos } : {}), ...recusa } };
   return Response.json(corpo, { status });
+}
+
+// Do sem_acesso saem só o motivo e o ponto; nenhuma outra chave dos detalhes chega ao navegador (ACESSO-38).
+const ESQUEMA_RECUSA = RespostaErro.shape.erro.pick({ motivo: true, ponto: true });
+
+function recusaDe(erro: ErroDominio): Recusa {
+  if (erro.codigo !== 'sem_acesso') return {};
+  const { motivo, ponto } = erro.detalhes ?? {};
+  return ESQUEMA_RECUSA.parse({ motivo, ponto });
 }
 
 async function lerCorpo(requisicao: Request): Promise<unknown> {
@@ -96,7 +107,7 @@ function criarRota(papel: Papel) {
           return Response.json(definicao.saida.parse(resultado));
         } catch (erro) {
           if (erro instanceof EntradaInvalida) return respostaDeErro('entrada_invalida', erro.campos);
-          if (erro instanceof ErroDominio) return respostaDeErro(erro.codigo);
+          if (erro instanceof ErroDominio) return respostaDeErro(erro.codigo, undefined, recusaDe(erro));
           capturarErro(erro, { requestId, rota: new URL(requisicao.url).pathname });
           return respostaDeErro('erro_interno');
         }

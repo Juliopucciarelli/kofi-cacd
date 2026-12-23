@@ -2,6 +2,8 @@
 export const CODIGOS_ERRO = {
   nao_autenticado: { status: 401, mensagem: 'Entre na sua conta para continuar.' },
   sem_permissao: { status: 403, mensagem: 'Você não tem acesso a esta área.' },
+  // Recusa de conteúdo pelo plano ou pela cota Free; os detalhes levam motivo e ponto (ACESSO-38).
+  sem_acesso: { status: 403, mensagem: 'Este conteúdo não está liberado no seu plano.' },
   entrada_invalida: { status: 400, mensagem: 'Confira os dados enviados e tente novamente.' },
   limite_excedido: { status: 429, mensagem: 'Muitas tentativas. Aguarde um instante e tente novamente.' },
   erro_interno: { status: 500, mensagem: 'Algo deu errado do nosso lado. Tente novamente em instantes.' },

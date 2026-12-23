@@ -8,7 +8,14 @@ describe('ErroDominio', () => {
     expect(erro).toBeInstanceOf(Error);
   });
 
-  it('BASE-40 a lista fechada tem os cinco códigos iniciais', () => {
-    expect(Object.keys(CODIGOS_ERRO).sort()).toEqual(['entrada_invalida', 'erro_interno', 'limite_excedido', 'nao_autenticado', 'sem_permissao']);
+  it('BASE-40 a lista fechada tem os cinco códigos iniciais e os que as features acrescentam', () => {
+    expect(Object.keys(CODIGOS_ERRO).sort()).toEqual([
+      'entrada_invalida',
+      'erro_interno',
+      'limite_excedido',
+      'nao_autenticado',
+      'sem_acesso',
+      'sem_permissao',
+    ]);
   });
 });

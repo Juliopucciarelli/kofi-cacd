@@ -5,6 +5,8 @@ export interface EventoProduto {
   nome: NomeEventoProduto;
   usuarioId?: string | null;
   concursoId?: string | null;
+  /** Onde o aluno foi barrado (REQ-011, ACESSO-39). */
+  pontoBloqueio?: string | null;
   metadados?: Record<string, unknown>;
 }
 
@@ -15,6 +17,7 @@ export async function inserirEventoProduto(evento: EventoProduto): Promise<void>
       nome_evento: evento.nome,
       usuario_id: evento.usuarioId ?? null,
       concurso_id: evento.concursoId ?? null,
+      ponto_bloqueio: evento.pontoBloqueio ?? null,
       metadata_json: (evento.metadados ?? {}) as object,
     },
   });

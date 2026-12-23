@@ -15,6 +15,7 @@ const daApi = (codigo: CodigoErro): Mensagem => ({ tipo: 'erro', texto: CODIGOS_
 export const MENSAGENS = {
   nao_autenticado: daApi('nao_autenticado'),
   sem_permissao: daApi('sem_permissao'),
+  sem_acesso: daApi('sem_acesso'),
   entrada_invalida: daApi('entrada_invalida'),
   limite_excedido: daApi('limite_excedido'),
   erro_interno: daApi('erro_interno'),

@@ -5,6 +5,7 @@ import { capturarErro } from '@kofi/integracoes';
 interface DadosEvento {
   usuarioId?: string | null;
   concursoId?: string | null;
+  pontoBloqueio?: string | null;
   metadados?: Record<string, unknown>;
 }
 

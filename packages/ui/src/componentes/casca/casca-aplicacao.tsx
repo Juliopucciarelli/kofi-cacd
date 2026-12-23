@@ -48,8 +48,9 @@ export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair,
             <Menu aria-hidden strokeWidth={1.75} className="size-5" />
           </button>
           {/* Logo horizontal do Manual da Marca v1.0: 32px de altura na barra de 64px, arquivos em apps/web/public.
-              A versão escura entra no tema escuro (CASCA-50); sem texto alternativo, para o leitor de tela não ler duas vezes. */}
-          <Link href={variante === 'admin' ? '/admin' : '/inicio'} className="flex items-center">
+              A versão escura entra no tema escuro (CASCA-50); sem texto alternativo, para o leitor de tela não ler duas vezes.
+              O nome do link vem do aria-label: no tema escuro a imagem com alt fica com display:none e não daria nome ao link. */}
+          <Link href={variante === 'admin' ? '/admin' : '/inicio'} aria-label="Kofi Concursos" className="flex items-center">
             <Image src="/marca/kofi-concursos-horizontal.png" alt="Kofi Concursos" width={436} height={104} priority className="h-8 w-auto dark:hidden" />
             <Image src="/marca/kofi-concursos-horizontal_dark.png" alt="" width={436} height={104} priority className="hidden h-8 w-auto dark:block" />
           </Link>

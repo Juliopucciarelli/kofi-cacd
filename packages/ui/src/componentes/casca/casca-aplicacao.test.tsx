@@ -164,7 +164,7 @@ describe('CascaAplicacao', () => {
     simularLargura('desktop');
     renderizar('/inicio', ITENS);
     const { paradas } = await paradasDoTab(7);
-    expect(paradas).toEqual(['Pular para o conteúdo', '', 'Tela Inicial', 'Questões', 'Meu Caderno', 'Buscar', 'Menu da conta']);
+    expect(paradas).toEqual(['Pular para o conteúdo', 'Kofi Concursos', 'Tela Inicial', 'Questões', 'Meu Caderno', 'Buscar', 'Menu da conta']);
     expect(screen.getByRole('link', { name: 'Kofi Concursos' })).toBeTruthy();
   });
 
@@ -172,7 +172,7 @@ describe('CascaAplicacao', () => {
     simularLargura('celular');
     renderizar('/inicio', ITENS);
     const { paradas } = await paradasDoTab(5);
-    expect(paradas).toEqual(['Pular para o conteúdo', 'Abrir menu', '', 'Buscar', 'Menu da conta']);
+    expect(paradas).toEqual(['Pular para o conteúdo', 'Abrir menu', 'Kofi Concursos', 'Buscar', 'Menu da conta']);
   });
 
   it('CASCA-15 "Pular para o conteúdo" é a primeira parada e leva o foco ao conteúdo', async () => {

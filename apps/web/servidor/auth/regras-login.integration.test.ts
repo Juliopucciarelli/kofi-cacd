@@ -107,13 +107,14 @@ describe('bloqueio do login do admin', () => {
   });
 
   it('ADMAUTH-05 falha que chega com o bloqueio já valendo não soma nem estende o bloqueio', async () => {
-    const { usuarioId } = await criarAdminTeste({ email: 'admauth05d@kofi.test', senha: SENHA });
-    const ate = new Date(Date.now() + 10 * MINUTO);
-    await obterPrisma().usuarios.update({ where: { id: usuarioId }, data: { bloqueado_ate: ate, tentativas_falhas: 0 } });
+    // Contador em 2 com bloqueio valendo: um estado que só um pedido em paralelo deixa.
+    const bloqueio = new Date(Date.now() + 5 * MINUTO);
+    const id = (await criarAdminTeste({ email: 'admauth05d@kofi.test', senha: SENHA })).usuarioId;
+    await obterPrisma().usuarios.updateMany({ where: { id }, data: { tentativas_falhas: 2, bloqueado_ate: bloqueio } });
 
-    expect(await registrarFalhaLogin(usuarioId, new Date())).toEqual({ bloqueado: true });
-    const depois = await usuario(usuarioId);
-    expect([depois.tentativas_falhas, depois.bloqueado_ate?.getTime()]).toEqual([0, ate.getTime()]);
+    expect(await registrarFalhaLogin(id, new Date())).toEqual({ bloqueado: true });
+    const { tentativas_falhas, bloqueado_ate } = await usuario(id);
+    expect({ tentativas_falhas, bloqueado_ate }).toEqual({ tentativas_falhas: 2, bloqueado_ate: bloqueio });
   });
 
   it('ADMAUTH-07 depois que o bloqueio vence, a senha errada é a 1ª de uma nova série', async () => {

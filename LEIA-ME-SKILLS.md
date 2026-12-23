@@ -18,15 +18,15 @@ docs/engenharia/
   padroes-de-codigo.md                    padrões e boas práticas
   bibliotecas.md                          lista fechada de bibliotecas
   dominio-kofi.md                         resumo das regras de negócio
-  colaboracao.md                          como vocês dois trabalham juntos
+  fluxo-de-trabalho.md                    fontes de verdade, Git e checklist de entrega
 scripts/sync-skills.mjs                   copia .agents/skills → .claude/skills
 ```
 
-## Passo a passo (uma vez, por um de vocês)
+## Passo a passo (uma vez)
 
 1. **Copie este pacote para a raiz do repositório.**
 
-2. **Coloque a `tlc-spec-driven` dentro do repositório**, para os dois usarem a mesma versão:
+2. **Coloque a `tlc-spec-driven` dentro do repositório**, para a versão ficar fixa:
    ```bash
    git clone --depth 1 https://github.com/tech-leads-club/agent-skills /tmp/agent-skills
    cp -r "/tmp/agent-skills/packages/skills-catalog/skills/(development)/tlc-spec-driven" .agents/skills/
@@ -42,15 +42,13 @@ scripts/sync-skills.mjs                   copia .agents/skills → .claude/skill
 4. **Aponte as duas ferramentas para as skills.** No `AGENTS.md` (Antigravity) e no `CLAUDE.md`
    (Claude Code), acrescente:
    > Para qualquer tarefa neste repositório, use as skills `tlc-spec-driven` (processo) e `kofi-cacd`
-   > (regras do projeto). Siga `docs/engenharia/colaboracao.md`.
+   > (regras do projeto). Siga `docs/engenharia/fluxo-de-trabalho.md`.
 
    Não substitua o `AGENTS.md` existente: a PRD cita esse arquivo como fonte da estrutura curricular.
 
-5. **Preencha a tabela "Divisão de trabalho"** em `docs/engenharia/colaboracao.md`.
+5. **Commit:** `chore: adiciona skills kofi-cacd e tlc-spec-driven`.
 
-6. **Commit:** `chore: adiciona skills kofi-cacd e tlc-spec-driven`.
-
-## Requisitos da tlc em cada máquina
+## Requisitos da tlc na máquina
 
 - **Python 3.8+** (os gates da tlc são scripts Python). No Windows, o comando é `python` ou `py -3`.
 - **Git**, e no Windows o **bash do Git for Windows** (a tlc roda as provas em bash).

@@ -84,7 +84,7 @@ override `.90`, upgrade proporcional, cotas da degustação.
 
 - `id` UUID v7 · dinheiro em centavos INTEGER · `TIMESTAMPTZ` · tudo escopado por `concurso_id`.
 - Nomes de tabelas e colunas exatamente como na PRD (Parte 3, seção 3).
-- Migrations: `prisma migrate dev --name <descricao>`, uma por PR, nunca editar migration da `main`.
+- Migrations: `prisma migrate dev --name <descricao>`, uma por feature, nunca editar migration que já foi para o GitHub.
 - Árvore de assuntos: consulta recursiva (CTE) **só** em `db/consultas/arvore.ts`; manipulação em `core/arvore`.
 - API devolve árvores planas (`id`, `pai_id`, `ordem`, `nivel_arvore`). O front monta a hierarquia.
 - Operações em vários registros (Base de Conhecimento, cotas Free, importação de erros) em uma transação,
@@ -149,8 +149,7 @@ p95 ≤ 500 ms em leitura, ≤ 1 s em escrita, ≤ 300 ms para gravar resposta. 
 ## Design (fase da tlc) para backend
 
 O `design.md` da feature traz:
-- **Contrato:** os schemas Zod novos ou alterados em `packages/contracts`. Se outro dev consome esse
-  contrato, ele aprova essa seção antes das Tasks (ver `docs/engenharia/colaboracao.md`).
+- **Contrato:** os schemas Zod novos ou alterados em `packages/contracts`.
 - **Reuso:** a lista do que foi procurado e encontrado (funções, consultas, serviços, componentes) e
   o que será reutilizado ou estendido. Só depois, o que será criado e em qual camada.
 - **Mecanismo de cada `Must never`:** por exemplo `podeAcessar` no serviço, paginação antipirataria,
@@ -160,7 +159,7 @@ O `design.md` da feature traz:
 ## Antes de cada commit da slice
 
 Além dos gates da tlc (`check_commit.py`): função nova exportada no `index.ts` do domínio; se o schema
-mudou, migration nova e seed ajustado, com aviso ao outro dev.
+mudou, migration nova e seed ajustado.
 
 ## Não faça
 

@@ -16,7 +16,7 @@ Antes de desenhar ou escrever código, leia:
 - backend (endpoint, serviço, regra, banco, job, Asaas, Gemini): `references/backend.md` da `kofi-cacd`
 - telas e componentes: `references/frontend.md` e os arquivos `references/front-*.md` da `kofi-cacd`
 
-Siga `docs/engenharia/colaboracao.md` (divisão de trabalho por feature, Git e checklist de PR).
+Siga `docs/engenharia/fluxo-de-trabalho.md` (fontes de verdade, Git direto na `main` e checklist de entrega).
 
 ## Onde ficam as coisas
 

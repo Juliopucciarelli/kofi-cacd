@@ -1,6 +1,6 @@
 # Padrões de Código e Boas Práticas — Kofi CACD
 
-Vale para frontend, backend e worker. Os dois agentes (Claude Code e Antigravity) seguem este arquivo.
+Vale para frontend, backend e worker. Todo agente que trabalha no repositório segue este arquivo.
 
 **Este arquivo complementa os `coding-principles.md` da `tlc-spec-driven`; não os substitui.** A tlc decide
 **quanto** mudar (simplicidade, nada além do pedido, mudanças cirúrgicas, integridade dos testes). Este
@@ -110,7 +110,7 @@ Antes de escrever uma função, componente, hook, schema ou query:
 Proibido criar pastas genéricas como `utils/`, `helpers/` ou `lib/misc`. Todo utilitário tem domínio e nome.
 
 A CI roda `jscpd` (código duplicado) e `knip` (exports e arquivos sem uso) para barrar **problemas novos**.
-Se o repositório já tiver problemas antes de uma feature, eles entram como linha de base: um PR `chore`
+Se o repositório já tiver problemas antes de uma feature, eles entram como linha de base: um commit `chore`
 separado, aprovado pelo dev, lista os itens existentes no `ignore` do `knip.json` e do `.jscpd.json`, cada
 um com o motivo. O agente nunca apaga código antigo só para o `knip` passar (regra da tlc).
 
@@ -134,4 +134,4 @@ Como testar, quando e com que integridade é regra da tlc (`coding-principles.md
 ## 11. Dependências
 
 - Só use bibliotecas listadas em `docs/engenharia/bibliotecas.md`.
-- Para adicionar uma nova: justifique no PR, atualize `bibliotecas.md` e avise o outro dev.
+- Para adicionar uma nova: justifique no design da feature e atualize `bibliotecas.md`.

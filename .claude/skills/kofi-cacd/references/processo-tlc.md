@@ -125,20 +125,17 @@ Os repórteres `verbose` (Vitest) e `list` (Playwright) imprimem o nome de cada 
 **Slices verticais.** A S1 atravessa todas as camadas (contrato → core → consulta → serviço → rota → tela)
 no caminho mais fino. Nunca uma slice "só backend" seguida de outra "só frontend".
 
-## 7. Validate com dois desenvolvedores
+## 7. Validate
 
 - O Verifier da tlc é sempre um agente que não escreveu o código.
-- Se a ferramenta não tiver sub-agentes (modo standalone da tlc), prefira que o **agente do outro dev**
-  rode o `validate.md` da tlc em sessão nova sobre o `HEAD` da branch. Assim, o Claude Code verifica as
-  features do Antigravity e vice-versa. Registre quem verificou no relatório.
-- Só abra o PR depois de `validate_verification.py` sair com 0.
+- Se a ferramenta não tiver sub-agentes (modo standalone da tlc), rode o `validate.md` da tlc em sessão
+  nova sobre o `HEAD` da `main`. Registre quem verificou no relatório.
+- A feature só está pronta depois de `validate_verification.py` sair com 0.
 
-## 8. `.specs/` no Git, entre duas pessoas
+## 8. `.specs/` no Git
 
-- `.specs/` é versionado. Cada feature tem um dono; só ele edita a pasta da feature.
-- `.specs/STATE.md` é compartilhado. Antes de acrescentar um `AD-NNN`: `git pull`, use o próximo número
-  livre e faça commit desse acréscimo logo (commit `docs(specs): registra AD-NNN ...`) para evitar dois
-  `AD` com o mesmo número.
+- `.specs/` é versionado e fica na `main`, junto com o código.
+- Novo `AD-NNN` em `.specs/STATE.md`: use o próximo número livre.
 - Decisões que valem para o projeto todo e já estão nos docs desta skill (bibliotecas, design system,
   camadas) **não** viram `AD`: o AD só registra decisão nova que passa no teste de três perguntas da tlc.
-- `## Handoff` do `STATE.md` é pessoal de quem pausou. Ao retomar, confira de quem é.
+- Ao retomar uma feature pausada, leia o `## Handoff` do `STATE.md`.

@@ -1,6 +1,6 @@
 ---
 name: kofi-cacd
-description: Regras do projeto Kofi CACD para qualquer trabalho no repositório (features, correções, telas, componentes, endpoints, banco, jobs, Asaas, Gemini). Orquestra a skill pública tlc-spec-driven, que conduz o processo (Specify, Design, Tasks, Execute, Validate), e injeta em cada fase a PRD, os padrões de código, o design system e as regras de colaboração entre os dois desenvolvedores. Use junto com /tlc-spec-driven sempre que for especificar, projetar, implementar ou validar algo no Kofi CACD.
+description: Regras do projeto Kofi CACD para qualquer trabalho no repositório (features, correções, telas, componentes, endpoints, banco, jobs, Asaas, Gemini). Orquestra a skill pública tlc-spec-driven, que conduz o processo (Specify, Design, Tasks, Execute, Validate), e injeta em cada fase a PRD, os padrões de código, o design system e o fluxo de trabalho do projeto. Use junto com /tlc-spec-driven sempre que for especificar, projetar, implementar ou validar algo no Kofi CACD.
 ---
 
 # Kofi CACD — Skill do Projeto (orquestra a tlc-spec-driven)
@@ -34,10 +34,9 @@ Em caso de conflito:
 
 1. Identifique o(s) **REQ** da PRD que a tarefa atende (e as RN e NFR ligadas). Sem REQ correspondente,
    pergunte ao dev se é algo novo antes de especificar.
-2. Confira em `docs/engenharia/colaboracao.md` quem é o **dono da feature**. Se for o outro dev, pare e avise.
-3. Leia `docs/engenharia/dominio-kofi.md`.
-4. Crie a branch (`feat/req-006-resolucao-questoes`) e a pasta da feature em `.specs/features/`
-   com o mesmo nome (convenções em `references/processo-tlc.md`).
+2. Leia `docs/engenharia/dominio-kofi.md`.
+3. Crie a pasta da feature em `.specs/features/` (convenções em `references/processo-tlc.md`). O trabalho
+   fica na `main`, sem branch por feature (`docs/engenharia/fluxo-de-trabalho.md`).
 
 ## Passo 2 — Rodar a tlc, injetando o Kofi em cada fase
 
@@ -49,8 +48,8 @@ Em caso de conflito:
 | **Design** | Camadas e lugar único de cada função; contrato Zod primeiro; busca obrigatória por funções e componentes que já existem; mecanismo Kofi para cada "Must never"; componentes do catálogo. | `references/backend.md`, `references/frontend.md`, `docs/engenharia/padroes-de-codigo.md` |
 | **Tasks** | `## Testing` do Kofi em `.specs/STATE.md`; comandos de teste que imprimem o nome de cada teste; slices verticais. | `references/processo-tlc.md` §6 |
 | **Execute** | Padrões de código, bibliotecas, design system e regras de front e back, slice a slice. | ver tabela abaixo |
-| **Validate** | Verifier independente; sem sub-agentes, o agente do **outro dev** faz a verificação em sessão nova. | `references/processo-tlc.md` §7 |
-| **Depois do gate** | PR para a `main` com o checklist de `colaboracao.md`. | `docs/engenharia/colaboracao.md` |
+| **Validate** | Verifier independente; sem sub-agentes, a verificação roda em sessão nova. | `references/processo-tlc.md` §7 |
+| **Depois do gate** | Checklist de entrega de `fluxo-de-trabalho.md`; push da `main` só com pedido. | `docs/engenharia/fluxo-de-trabalho.md` |
 
 **Durante Design e Execute, carregue só o que a slice precisa:**
 

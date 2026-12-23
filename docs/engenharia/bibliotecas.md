@@ -1,7 +1,7 @@
 # Bibliotecas Oficiais do Kofi CACD
 
 Lista fechada. Não adicione outra biblioteca para a mesma finalidade.
-Para incluir uma nova: justifique no PR, atualize este arquivo e avise o outro dev.
+Para incluir uma nova: justifique no design da feature e atualize este arquivo.
 
 ## Base (definida pela PRD)
 

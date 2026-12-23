@@ -77,3 +77,9 @@
 - **Reason**: O roteiro põe as cotas em `consumo_free`, escritas pela `029` e usadas sem alteração por `006`, `007b`, `033`, `034` e `036a` (`roteiro-onda-1.md` §4); a leitura a frio da req-029 (R6) mostrou que o schema traz outros contadores, e duas fontes divergiriam sobre quanto resta.
 - **Trade-off**: As features de IA (`035a`, `036b`) não podem consultar a cota pelos campos próprios de suas tabelas; quem precisar mostrar o saldo lê `consumo_free`.
 - **Status**: active
+
+### AD-011
+- **Decision**: Um único desenvolvedor faz todas as features, com o Claude Code, e todo commit vai direto na `main`, sem branch por feature nem PR. A divisão entre Dev A e Dev B, a aprovação cruzada de seções do `design.md` e a verificação pelo agente do outro dev deixam de existir; `docs/engenharia/colaboracao.md` vira `fluxo-de-trabalho.md`.
+- **Reason**: O dono decidiu em 2026-12-23: "Por hora, quero que todo o commit seja feito direto na main, não precisa criar novas branches para cada feature." e "Não vamos mais desenvolver em 2 desenvolvedores. Agora, tudo será desenvolvido pelo Dev A."
+- **Trade-off**: Sem PR, não há uma revisão no GitHub antes do código chegar à `main`; o Verifier da tlc e o gate `validate_verification.py` continuam sendo a revisão de cada feature. As linhas `**Aprovado por Dev B**` das features já feitas ficam como registro histórico.
+- **Status**: active

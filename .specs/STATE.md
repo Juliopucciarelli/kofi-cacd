@@ -65,3 +65,9 @@
 - **Reason**: Diante das divergências de contraste e do logo, o dono respondeu: "Mantém os tons ajustados, segue com a logo em anexo".
 - **Trade-off**: Peças fora do sistema que copiarem os tons do manual terão cor um pouco diferente das telas. O ícone do PWA segue o monograma provisório (Q5 da req-000b) até chegar o símbolo em alta resolução.
 - **Status**: active
+
+### AD-010
+- **Decision**: `consumo_free` é o único contador que decide as cotas da degustação Free, inclusive Teste de Nível e rodadas de Idiomas e correções de Discursivas, sempre por `garantirAcesso` ou `reservarCota` de `apps/web/servidor/acesso` (req-029). `ia_idiomas_estado.interacoes_free_usadas`, `ia_idiomas_estado.diagnostico_concluido` e `discursivas_submissoes.is_degustacao_free` podem ser gravados para informar, mas nenhuma regra de acesso os lê. (AD-009 está no PR da req-000b.)
+- **Reason**: O roteiro põe as cotas em `consumo_free`, escritas pela `029` e usadas sem alteração por `006`, `007b`, `033`, `034` e `036a` (`roteiro-onda-1.md` §4); a leitura a frio da req-029 (R6) mostrou que o schema traz outros contadores, e duas fontes divergiriam sobre quanto resta.
+- **Trade-off**: As features de IA (`035a`, `036b`) não podem consultar a cota pelos campos próprios de suas tabelas; quem precisar mostrar o saldo lê `consumo_free`.
+- **Status**: active

@@ -116,7 +116,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 **Acceptance Criteria**:
 
 1. **CASCA-05** WHEN an aluno with a valid session opens `/inicio` THEN the system SHALL render the student casca with the heading "Tela Inicial" in the content area.
-2. **CASCA-06** The student top bar SHALL show the official horizontal logo (image `/marca/kofi-concursos-horizontal.png`, 32px high, alternative text "Kofi Concursos") linking to `/inicio` and the account menu button labelled "Menu da conta", and nothing else while the search, the bell and Help are unavailable.
+2. **CASCA-06** The student top bar SHALL show the official horizontal logo (image /marca/kofi-concursos-horizontal.png, 32px high, alternative text "Kofi Concursos") linking to `/inicio` and the account menu button labelled "Menu da conta", and nothing else while the search, the bell and Help are unavailable.
 3. **CASCA-07** The student side menu SHALL hold these 10 items, in this order, with these labels and routes: Tela Inicial `/inicio`, Raio-X do Edital `/raio-x`, Cronograma `/cronograma`, Questões `/questoes`, Simulados `/simulados`, Flashcards `/flashcards`, Idiomas & Lit IA `/idiomas`, Discursivas IA `/discursivas`, Atualidades `/atualidades`, Meu Caderno `/caderno`.
 4. **CASCA-08** WHILE an item is marked unavailable in the single availability list THEN the side menu SHALL NOT render it; in this feature only Tela Inicial is available.
 5. **CASCA-09** WHERE Raio-X do Edital, Cronograma or Meu Caderno is visible, the side menu SHALL show the `Selo` "Grátis" next to it.
@@ -238,7 +238,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 2. **CASCA-47** The system SHALL keep every text and background pair that `front-design-system.md` lists at or above its minimum contrast, in the light and in the dark theme, read from `tokens.css`: 4.5:1 for text, 3:1 for `borda-campo`, `progresso`, accent bases and chart colors.
 3. **CASCA-48** WHEN the user chooses "Claro", "Escuro" or "Sistema" under "Tema" in the account menu THEN the system SHALL apply it to the open page without reloading and SHALL save it in the browser; WHILE "Sistema" is chosen, the theme SHALL follow `prefers-color-scheme`, also when it changes with the page open.
 4. **CASCA-49** WHEN a page loads THEN a script in the `<head>` SHALL set `data-tema` and `color-scheme` on `<html>` before the first paint, from the saved choice, or from `prefers-color-scheme` when no valid choice is saved.
-5. **CASCA-50** WHILE the dark theme is on, the top bar SHALL show the dark version of the logo (`/marca/kofi-concursos-horizontal_dark.png`) in place of the light one.
+5. **CASCA-50** WHILE the dark theme is on, the top bar SHALL show the dark version of the logo (/marca/kofi-concursos-horizontal_dark.png) in place of the light one.
 
 **Independent Test**: abrir `/inicio` com o sistema no escuro e ver a casca escura sem piscar; trocar o tema no menu da conta e recarregar.
 

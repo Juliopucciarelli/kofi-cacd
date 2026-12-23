@@ -1,7 +1,7 @@
 import type { ChaveNavegacao } from './itens';
 
 /** Páginas abertas a quem não entrou. O resto é área logada (negação por padrão). */
-export const ROTAS_PUBLICAS: readonly string[] = ['/', '/admin/entrar', '/admin/redefinir-senha'];
+export const ROTAS_PUBLICAS: readonly string[] = ['/', '/admin/entrar', '/admin/redefinir-senha', '/termos', '/privacidade', '/reembolso'];
 
 /** Páginas públicas com parte variável no fim: o link do convite leva o token (ADMAUTH-01). */
 export const PREFIXOS_PUBLICOS: readonly string[] = ['/admin/convite/'];

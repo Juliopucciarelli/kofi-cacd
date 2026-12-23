@@ -517,6 +517,18 @@ describe('aluno do Google e o Admin', () => {
   });
 });
 
+describe('páginas jurídicas com e sem sessão', () => {
+  it.each(['/termos', '/privacidade', '/reembolso'])('AUTH-19 %s abre sem sessão e com a sessão de um aluno, sem redirecionar', async (caminho) => {
+    usarAmbienteWebDeTeste();
+    const login = await loginGoogle(authDeTeste(GOOGLE), { email: `juridico${caminho.slice(1)}@kofi.test` }, { callbackURL: '/inicio', errorCallbackURL: '/' });
+
+    for (const cookie of [undefined, cookiesDe(login)]) {
+      const pagina = await pedirPagina(caminho, cabecalhosCom(cookie));
+      expect([pagina.status, pagina.headers.get('location')]).toEqual([200, null]);
+    }
+  });
+});
+
 describe('página de entrada com sessão', () => {
   it('AUTH-10 aluno com sessão válida que abre / vai para /inicio', async () => {
     usarAmbienteWebDeTeste();

@@ -179,6 +179,7 @@ O cadastro por e-mail e senha está desligado (`disableSignUp: true`) e os admin
 
 - **Location**: `apps/web/app/(publico)/{termos,privacidade,reembolso}/page.tsx`, `apps/web/app/(publico)/_textos/{termos,privacidade,reembolso}.ts`, `apps/web/app/(publico)/_componentes/documento-juridico.tsx` (o grupo `(publico)` é o lugar das páginas sem login em `frontend.md`)
 - **Conteúdo**: cada `_textos/*.ts` exporta o documento como uma lista de blocos (`titulo`, `subtitulo`, `paragrafo`, `item`, `tabela`), transcrita do `.docx` v1.1 uma única vez. `DocumentoJuridico` renderiza os blocos com os componentes de texto do design system, e a página traz o link para `/` e o `RodapeJuridico` (AUTH-20).
+- **Texto como está**: os `.docx` v1.1 trazem, como texto, crases em volta de `koficacd@gmail.com` e asteriscos soltos em dois itens dos Termos (5.2 e 6.4), restos de Markdown. A página os mostra como estão, palavra por palavra. Para tirá-los, corrige-se o `.docx` e o `_textos/*.ts` juntos; o teste compara os dois. Os blocos foram gerados do `.docx` por script (S6), não digitados.
 - **Prova de AUTH-19**: o teste extrai o texto de `word/document.xml` de cada `.docx` em `docs/engenharia/Documentos_Juridicos_Kofi/` (um leitor de zip mínimo com `node:zlib`, só no teste) e compara, parágrafo por parágrafo, com o texto renderizado. Assim, uma divergência entre o `.docx` e a página quebra o teste.
 
 ### Catálogo e redação de logs

@@ -6,7 +6,8 @@ import { AvisoDoMotivo } from './_publico/aviso-do-motivo';
 import { BotaoGoogle } from './_publico/botao-google';
 import { RodapeJuridico } from './_publico/rodape-juridico';
 
-const classeLinkLegal = 'font-semibold text-primaria underline';
+// Alvo de toque de 44px mesmo dentro do texto (AUTH-23).
+const classeLinkLegal = 'inline-flex min-h-11 items-center font-semibold text-primaria underline';
 
 /**
  * Entrada do aluno (AUTH-01): botão do Google com o aviso legal da REQ-001 e o rodapé jurídico. Quem já

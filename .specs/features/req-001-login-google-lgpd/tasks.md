@@ -36,7 +36,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `CODIGOS_ERRO`, `erros.test.ts`, `MENSAGENS`, fixtures de CASCA-32 e `apiCliente` (`/?motivo=<código>`).
 
   Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/servidor/acesso/*.test.ts`, `packages/core/src/erros.test.ts`, `ferramentas/*.test.ts`, os testes de ADMAUTH em `apps/web/servidor/auth/`.
-- [ ] **S6** Termos, Privacidade e Reembolso públicos - AUTH-19, AUTH-20, AUTH-23
+- [x] **S6** Termos, Privacidade e Reembolso públicos - AUTH-19, AUTH-20, AUTH-23
   Where: `apps/web/app/(publico)/` (páginas, `_textos/*.ts`, `_componentes/documento-juridico.tsx`), `ROTAS_PUBLICAS`; o teste de AUTH-19 lê os `.docx` de `docs/engenharia/Documentos_Juridicos_Kofi/` com um leitor de zip mínimo (`node:zlib`) dentro do próprio teste.
   - **AUTH-23:** um teste confere os alvos de toque (classes de tamanho mínimo) e a ausência de largura fixa maior que a tela; a medida real a 360px é a C1.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { podeAcessar } from './pode-acessar.ts';
-import { type LicencasDoAluno, RECURSOS_ABERTOS, type Recurso } from './recursos.ts';
+import { type LicencasDoAluno, limiteDaCota, RECURSOS_ABERTOS, type Recurso } from './recursos.ts';
 
 const CONCURSO = '0193f6a0-0000-7000-8000-00000000c0c0';
 const FREE: LicencasDoAluno = { produtos: [], simuladosComprados: [] };
@@ -103,8 +103,11 @@ describe('podeAcessar: Passaportes e avulsos', () => {
   it('ACESSO-12 com AVULSO_IDIOMA_1 de ESP libera só a frente ESP', () => {
     const licencas: LicencasDoAluno = { produtos: [{ codigo: 'AVULSO_IDIOMA_1', escopoExtra: 'ESP' }], simuladosComprados: [] };
     for (const recurso of idiomas('ESP')) expect(decidir(licencas, recurso)).toEqual(LIBERADO);
+    // Nas outras frentes vale a degustação do Free: Teste de Nível e rodadas pedem a cota, o relatório abre (ACESSO-29).
     for (const frente of ['ING', 'FR', 'LIT'] as const) {
-      for (const recurso of idiomas(frente)) expect(decidir(licencas, recurso)).not.toEqual(LIBERADO);
+      for (const recurso of idiomas(frente)) {
+        expect(decidir(licencas, recurso)).toEqual(recurso.tipo === 'idiomas_relatorio' ? LIBERADO : { precisaConsumo: expect.objectContaining({ chave: `${recurso.tipo}:${frente}` }) });
+      }
     }
   });
 
@@ -185,6 +188,37 @@ describe('podeAcessar: cotas do Free', () => {
   it('ACESSO-28 sem licença de Atualidades, o dossiê amostra_free abre sem cota e os outros são recusados com o motivo plano', () => {
     expect(decidir(FREE, { ...dossie, amostraFree: true })).toEqual(LIBERADO);
     expect(decidir(FREE, dossie)).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-29 sem licença, cada frente tem a sua cota de Teste de Nível e de rodadas, e o relatório abre sem cota', () => {
+    for (const frente of FRENTES) {
+      const [testeNivel, rodada, relatorio] = idiomas(frente) as [Recurso, Recurso, Recurso];
+      expect(decidir(FREE, testeNivel)).toEqual({ precisaConsumo: { chave: `idiomas_teste_nivel:${frente}`, recursoId: ID } });
+      expect(decidir(FREE, rodada)).toEqual({ precisaConsumo: { chave: `idiomas_rodada:${frente}`, recursoId: ID } });
+      expect(decidir(FREE, relatorio)).toEqual(LIBERADO);
+    }
+  });
+
+  it('ACESSO-29 o limite do Teste de Nível é 1 por frente e o das rodadas vem de free_rodadas_idiomas_por_frente', () => {
+    for (const frente of FRENTES) {
+      expect(limiteDaCota(`idiomas_teste_nivel:${frente}`)).toBe(1);
+      expect(limiteDaCota(`idiomas_rodada:${frente}`)).toBe('free_rodadas_idiomas_por_frente');
+    }
+    expect(limiteDaCota('discursiva')).toBe('free_discursivas');
+  });
+
+  it('ACESSO-30 com o Teste de Nível feito, ou as 3 rodadas, o próximo da frente é recusado com cota_free_esgotada', () => {
+    const [testeNivel, rodada] = idiomas('ING') as [Recurso, Recurso];
+    expect(podeAcessar({ licencas: FREE, recurso: testeNivel, consumo: { jaContado: false, contados: 1, limite: 1 } })).toEqual({ permitido: false, motivo: 'cota_free_esgotada' });
+    expect(podeAcessar({ licencas: FREE, recurso: rodada, consumo: { jaContado: false, contados: 2, limite: 3 } })).toEqual({ permitido: true, contar: true });
+    expect(podeAcessar({ licencas: FREE, recurso: rodada, consumo: { jaContado: false, contados: 3, limite: 3 } })).toEqual({ permitido: false, motivo: 'cota_free_esgotada' });
+  });
+
+  it('ACESSO-32 sem licença de Discursivas, a correção de qualquer discursiva pede a cota "discursiva", inclusive com o Passaporte Iniciante', () => {
+    for (const licencas of [FREE, com('PASSAPORTE_INICIANTE')]) {
+      expect(decidir(licencas, discursiva)).toEqual({ precisaConsumo: { chave: 'discursiva', recursoId: ID } });
+    }
+    expect(podeAcessar({ licencas: FREE, recurso: discursiva, consumo: { jaContado: false, contados: 2, limite: 2 } })).toEqual({ permitido: false, motivo: 'cota_free_esgotada' });
   });
 
   it('ACESSO-34 sem licença que cubra, o simulado sem simulado_free é recusado com o motivo plano', () => {

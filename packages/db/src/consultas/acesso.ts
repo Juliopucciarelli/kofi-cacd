@@ -1,3 +1,4 @@
+import { gerarId } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
 import type { Prisma } from '../gerado/prisma/client.js';
 
@@ -52,19 +53,44 @@ export function comLocksDasCotas<T>(cotas: ChaveDoConsumo[], fn: (tx: TransacaoC
   });
 }
 
-/** Se o item já foi contado nesta cota e quantos itens ela já tem. */
-export async function lerConsumo(
-  tx: TransacaoCota,
-  { usuarioId, concursoId, chave, recursoId }: ChaveDoConsumo & { recursoId: string },
-): Promise<{ jaContado: boolean; contados: number }> {
+type ItemDoConsumo = ChaveDoConsumo & { recursoId: string };
+
+/**
+ * Se o item já está confirmado nesta cota e quantos outros itens ocupam vaga nela em `agora`: os
+ * confirmados e as reservas de IA que ainda valem. A reserva vencida não conta; a do próprio item
+ * também não, para o retry da mesma chamada reaproveitá-la.
+ */
+export async function lerConsumo(tx: TransacaoCota, { usuarioId, concursoId, chave, recursoId, agora }: ItemDoConsumo & { agora: Date }): Promise<{ jaContado: boolean; contados: number }> {
   const onde = { usuario_id: usuarioId, concurso_id: concursoId, recurso: chave };
   // Uma consulta por vez: a transação interativa usa uma só conexão.
-  const contados = await tx.consumo_free.count({ where: onde });
-  const item = await tx.consumo_free.findFirst({ where: { ...onde, recurso_id: recursoId }, select: { id: true } });
+  const contados = await tx.consumo_free.count({
+    where: { ...onde, recurso_id: { not: recursoId }, OR: [{ reservado_ate: null }, { reservado_ate: { gt: agora } }] },
+  });
+  const item = await tx.consumo_free.findFirst({ where: { ...onde, recurso_id: recursoId, reservado_ate: null }, select: { id: true } });
   return { jaContado: item !== null, contados };
 }
 
-/** Grava o item na cota. */
-export async function gravarConsumo(tx: TransacaoCota, { usuarioId, concursoId, chave, recursoId }: ChaveDoConsumo & { recursoId: string }): Promise<void> {
-  await tx.consumo_free.create({ data: { usuario_id: usuarioId, concurso_id: concursoId, recurso: chave, recurso_id: recursoId } });
+/**
+ * Grava o item na cota, confirmado (`reservadoAte` nulo) ou reservado até a data. Uma reserva do
+ * mesmo item é reaproveitada; uma linha confirmada nunca volta a ser reserva. Devolve o id da linha.
+ */
+export async function gravarConsumo(tx: TransacaoCota, { usuarioId, concursoId, chave, recursoId, reservadoAte }: ItemDoConsumo & { reservadoAte: Date | null }): Promise<string | null> {
+  const linhas = await tx.$queryRaw<{ id: string }[]>`
+    INSERT INTO consumo_free (id, usuario_id, concurso_id, recurso, recurso_id, reservado_ate)
+    VALUES (${gerarId()}::uuid, ${usuarioId}::uuid, ${concursoId}::uuid, ${chave}, ${recursoId}::uuid, ${reservadoAte}::timestamptz)
+    ON CONFLICT (usuario_id, concurso_id, recurso, recurso_id)
+      DO UPDATE SET reservado_ate = EXCLUDED.reservado_ate WHERE consumo_free.reservado_ate IS NOT NULL
+    RETURNING id::text AS id`;
+  return linhas[0]?.id ?? null;
+}
+
+/** Confirma a reserva que ainda vale em `agora`; `false` quando ela venceu ou foi apagada. */
+export async function confirmarReserva(tx: TransacaoCota, id: string, agora: Date): Promise<boolean> {
+  const { count } = await tx.consumo_free.updateMany({ where: { id, reservado_ate: { gt: agora } }, data: { reservado_ate: null } });
+  return count === 1;
+}
+
+/** Apaga a reserva da chamada de IA que falhou; uma linha confirmada nunca é apagada. */
+export async function apagarReserva(id: string): Promise<void> {
+  await obterPrisma().consumo_free.deleteMany({ where: { id, reservado_ate: { not: null } } });
 }

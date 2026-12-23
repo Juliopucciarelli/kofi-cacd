@@ -33,6 +33,11 @@ export function recursoDoDossie(dossie: { id: string; concurso_id: string; amost
   return { tipo: 'dossie', id: dossie.id, amostraFree: dossie.amostra_free, concursoId: dossie.concurso_id };
 }
 
+/** Correção de discursiva: o id é o da submissão, gerado uma vez por chave de idempotência (ACESSO-32). */
+export function recursoDaCorrecao(submissao: { id: string; concurso_id: string }): Recurso & { tipo: 'discursiva_correcao' } {
+  return { tipo: 'discursiva_correcao', id: submissao.id, concursoId: submissao.concurso_id };
+}
+
 /** Erros de um simulado no Caderno de Erros: valem as licenças do nível dele (ACESSO-35). */
 export function recursoDosErrosDoSimulado(simulado: { id: string; concurso_id: string; nivel: 'iniciante' | 'avancado' }): Recurso {
   return { tipo: 'erros_simulado_caderno', simuladoId: simulado.id, nivel: simulado.nivel, concursoId: simulado.concurso_id };

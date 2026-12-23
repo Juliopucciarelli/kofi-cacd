@@ -8,7 +8,9 @@ export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './con
 export {
   type LicencasAtivas,
   type TransacaoCota,
+  apagarReserva,
   comLocksDasCotas,
+  confirmarReserva,
   gravarConsumo,
   lerConsumo,
   listarLicencasAtivas,

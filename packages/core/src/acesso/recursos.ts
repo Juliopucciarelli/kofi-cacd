@@ -1,3 +1,5 @@
+import { TESTES_NIVEL_FREE_POR_FRENTE } from '../constantes.js';
+
 /** Recursos abertos a todo aluno, Free incluído (RN-002). */
 export const RECURSOS_ABERTOS = ['raio_x', 'bibliografias', 'incidencia', 'cronograma', 'meu_caderno', 'caderno_erros_treino'] as const;
 
@@ -27,8 +29,18 @@ export type Recurso = Base &
     | { tipo: 'erros_simulado_caderno'; simuladoId: string; nivel: NivelSimulado }
   );
 
-/** Valor de `consumo_free.recurso`: cada chave tem o seu limite. */
-export type ChaveCota = 'apostila' | 'questao_mesma_banca' | 'questao_inedita' | 'baralho';
+/** Valor de `consumo_free.recurso`: cada chave tem o seu limite; as de Idiomas contam por frente. */
+export type ChaveCota =
+  | 'apostila'
+  | 'questao_mesma_banca'
+  | 'questao_inedita'
+  | 'baralho'
+  | `idiomas_teste_nivel:${Frente}`
+  | `idiomas_rodada:${Frente}`
+  | 'discursiva';
+
+/** A chave sem a frente: decide de onde vem o limite. */
+type BaseDaCota = ChaveCota extends infer C ? (C extends `${infer B}:${string}` ? B : C) : never;
 
 export type MotivoRecusa = 'plano' | 'cota_free_esgotada' | 'cacd_oficial';
 
@@ -38,10 +50,17 @@ export interface LicencasDoAluno {
   simuladosComprados: string[];
 }
 
-/** De qual chave de `configuracoes` vem o limite de cada cota. */
-export const CONFIG_DO_LIMITE = {
+const LIMITE_DA_BASE = {
   apostila: 'free_apostilas',
   questao_mesma_banca: 'free_questoes_mesma_banca',
   questao_inedita: 'free_questoes_inedita',
   baralho: 'free_baralhos',
-} as const satisfies Record<ChaveCota, string>;
+  idiomas_teste_nivel: TESTES_NIVEL_FREE_POR_FRENTE,
+  idiomas_rodada: 'free_rodadas_idiomas_por_frente',
+  discursiva: 'free_discursivas',
+} as const satisfies Record<BaseDaCota, string | number>;
+
+/** De onde vem o limite da cota: uma chave de `configuracoes`, ou o número quando a PRD o fixa. */
+export function limiteDaCota(chave: ChaveCota): (typeof LIMITE_DA_BASE)[BaseDaCota] {
+  return LIMITE_DA_BASE[chave.split(':')[0] as BaseDaCota];
+}

@@ -8,8 +8,9 @@ export {
   type EntradaAcesso,
   podeAcessar,
 } from './acesso/pode-acessar.js';
+export { RESERVA_IA_SEG } from './constantes.js';
 export {
-  CONFIG_DO_LIMITE,
+  limiteDaCota,
   type ChaveCota,
   type LicencasDoAluno,
   type MotivoRecusa,

@@ -45,9 +45,11 @@ function licencaCobre({ produtos, simuladosComprados }: LicencasDoAluno, recurso
     case 'dossie':
       // O dossiê marcado `amostra_free` é aberto a todos, sem cota (ACESSO-28).
       return recurso.amostraFree || tem(...PASSAPORTES, 'AVULSO_ATUALIDADES');
+    case 'idiomas_relatorio':
+      // O relatório `.docx` da frente vem com a degustação do Free (ACESSO-29).
+      return true;
     case 'idiomas_teste_nivel':
     case 'idiomas_rodada':
-    case 'idiomas_relatorio':
       return (
         tem(...PASSAPORTES, 'AVULSO_IDIOMAS_4') ||
         produtos.some((licenca) => licenca.codigo === 'AVULSO_IDIOMA_1' && licenca.escopoExtra === recurso.frente)
@@ -73,6 +75,11 @@ function cotaDo(recurso: Recurso): { chave: ChaveCota; recursoId: string } | nul
       return { chave: recurso.origem === 'mesma_banca' ? 'questao_mesma_banca' : 'questao_inedita', recursoId: recurso.id };
     case 'baralho':
       return { chave: 'baralho', recursoId: recurso.id };
+    case 'idiomas_teste_nivel':
+    case 'idiomas_rodada':
+      return { chave: `${recurso.tipo}:${recurso.frente}`, recursoId: recurso.id };
+    case 'discursiva_correcao':
+      return { chave: 'discursiva', recursoId: recurso.id };
     default:
       return null;
   }

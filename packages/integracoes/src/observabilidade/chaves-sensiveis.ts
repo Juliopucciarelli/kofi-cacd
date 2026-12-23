@@ -12,6 +12,10 @@ export const CHAVES_SENSIVEIS = [
   'authorization',
   'texto_resposta',
   'corpo',
+  // E-mails de convite e redefinição: o link leva o token (ADMAUTH-46).
+  'html',
+  'link',
+  'token_hash',
 ] as const;
 
 export const REDIGIDO = '[REDACTED]';

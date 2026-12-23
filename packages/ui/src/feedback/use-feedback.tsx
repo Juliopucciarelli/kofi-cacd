@@ -3,7 +3,7 @@
 import { CircleCheck, CircleExclamationPoint, Info, type LucideIcon, TriangleExclamationPoint, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Botao } from '../componentes/botao.js';
-import { type ChaveMensagem, MENSAGENS, type Mensagem } from '../mensagens/catalogo.js';
+import { type ChaveMensagem, type ChaveSucesso, MENSAGENS, type Mensagem, SUCESSOS } from '../mensagens/catalogo.js';
 
 type Canal = 'sucesso' | 'informacao' | 'aviso' | 'erro';
 type Acao = { rotulo: string; aoClicar: () => void };
@@ -15,8 +15,18 @@ const COR_ICONE: Record<Canal, string> = { sucesso: 'text-sucesso', informacao: 
 const DURACAO: Record<Canal, number> = { sucesso: 4000, informacao: 4000, aviso: 6000, erro: Number.POSITIVE_INFINITY };
 const DURACAO_DESFAZIVEL = 6000;
 
-function mostrar(canal: Canal, chave: ChaveMensagem, opcoes: { acao?: Acao; duracao?: number } = {}) {
-  const { titulo, texto }: Mensagem = MENSAGENS[chave];
+type Valores = Record<string, string>;
+
+/** Troca cada `{nome}` do texto pelo valor dado; um nome sem valor fica como está. */
+function preencher(texto: string, valores: Valores = {}): string {
+  return texto.replace(/\{(\w+)\}/g, (marcador, nome: string) => valores[nome] ?? marcador);
+}
+
+const CATALOGO: Record<ChaveMensagem | ChaveSucesso, Mensagem> = { ...MENSAGENS, ...SUCESSOS };
+
+function mostrar(canal: Canal, chave: ChaveMensagem | ChaveSucesso, opcoes: { acao?: Acao; duracao?: number; valores?: Valores } = {}) {
+  const { titulo, texto: modelo } = CATALOGO[chave];
+  const texto = preencher(modelo, opcoes.valores);
   const Icone = ICONES[canal];
   // `id = chave`: a mesma mensagem repetida substitui a visível em vez de empilhar (CASCA-26).
   toast.custom(
@@ -54,7 +64,7 @@ function mostrar(canal: Canal, chave: ChaveMensagem, opcoes: { acao?: Acao; dura
 }
 
 const feedback = {
-  sucesso: (chave: ChaveMensagem) => mostrar('sucesso', chave),
+  sucesso: (chave: ChaveMensagem | ChaveSucesso, opcoes: { valores?: Valores } = {}) => mostrar('sucesso', chave, opcoes),
   informacao: (chave: ChaveMensagem) => mostrar('informacao', chave),
   aviso: (chave: ChaveMensagem) => mostrar('aviso', chave),
   erro: (chave: ChaveMensagem, opcoes: { acao?: Acao } = {}) => mostrar('erro', chave, opcoes),

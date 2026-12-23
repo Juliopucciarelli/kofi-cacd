@@ -1,8 +1,8 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import type { ReactNode } from 'react';
+import { FecharDialogo } from './fechar-dialogo.js';
 
 type PropsPainel = {
   aberto: boolean;
@@ -22,9 +22,7 @@ export function Painel({ aberto, aoMudar, titulo, rotuloFechar, children }: Prop
         <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-2 border-r border-borda bg-fundo p-3 shadow-flutuante">
           <div className="flex items-center justify-between">
             <Dialog.Title className="px-3 text-cartao font-semibold text-texto">{titulo}</Dialog.Title>
-            <Dialog.Close aria-label={rotuloFechar} className="flex size-11 items-center justify-center rounded-controle text-texto-secundario hover:bg-fundo-hover">
-              <X aria-hidden strokeWidth={1.75} className="size-5" />
-            </Dialog.Close>
+            <FecharDialogo rotulo={rotuloFechar} />
           </div>
           {children}
         </Dialog.Content>

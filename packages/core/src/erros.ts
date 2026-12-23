@@ -12,6 +12,10 @@ export const CODIGOS_ERRO = {
   // 423, não 429: o bloqueio é da conta, não do IP (ADMAUTH-04, ADMAUTH-05).
   acesso_bloqueado: { status: 423, mensagem: 'Acesso bloqueado após 5 tentativas erradas. Tente de novo em 15 minutos.' },
   conta_desativada: { status: 403, mensagem: 'Sua conta de administrador está desativada. Fale com outro administrador.' },
+  // Convite de admin (ADMAUTH-22, ADMAUTH-42, ADMAUTH-49).
+  email_ja_cadastrado: { status: 409, mensagem: 'Este e-mail já tem uma conta no Kofi.' },
+  email_nao_configurado: { status: 503, mensagem: 'O envio de e-mails não está configurado.' },
+  falha_envio_email: { status: 502, mensagem: 'Não foi possível enviar o convite. Tente de novo em instantes.' },
 } as const;
 
 export type CodigoErro = keyof typeof CODIGOS_ERRO;

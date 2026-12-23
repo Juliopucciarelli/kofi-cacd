@@ -66,6 +66,8 @@
 
   --container-conteudo: 1280px;
   --container-leitura: 68ch;
+  /* Largura do Modal padrão (front-componentes-e-layout.md §5). */
+  --container-modal: 560px;
 }
 
 /* As fontes vêm das variáveis que o next/font põe no <body>: precisam de `inline`. */

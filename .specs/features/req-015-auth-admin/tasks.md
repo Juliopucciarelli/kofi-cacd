@@ -29,7 +29,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `packages/db/src/consultas/{admins.ts,auditoria.ts}` (`criarAdmin`, `comLockDosAdmins`, `registrarAuditoria`);
   - `packages/core/src/auditoria/acoes.ts`;
   - `apps/web/servidor/admins/garantir-primeiro-admin.ts` e `apps/web/instrumentation.ts`.
-- [ ] **S4** Cliente de e-mail e criar convite - ADMAUTH-17, ADMAUTH-21, ADMAUTH-22, ADMAUTH-40..42, ADMAUTH-49, ADMAUTH-50
+- [x] **S4** Cliente de e-mail e criar convite - ADMAUTH-17, ADMAUTH-21, ADMAUTH-22, ADMAUTH-40..42, ADMAUTH-49, ADMAUTH-50
   Where:
   - `packages/integracoes/src/email/` (dependência `resend`) e `CHAVES_SENSIVEIS`;
   - `apps/web/servidor/emails/convite.ts` e `apps/web/servidor/admins/convidar-admin.ts`;

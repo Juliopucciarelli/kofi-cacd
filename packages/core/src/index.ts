@@ -9,7 +9,14 @@ export {
   type EntradaAcesso,
   podeAcessar,
 } from './acesso/pode-acessar.js';
-export { BLOQUEIO_ADMIN_SEG, INATIVIDADE_ADMIN_SEG, RESERVA_IA_SEG, TENTATIVAS_ANTES_DO_BLOQUEIO } from './constantes.js';
+export {
+  BLOQUEIO_ADMIN_SEG,
+  CONVITE_ADMIN_VALIDADE_SEG,
+  INATIVIDADE_ADMIN_SEG,
+  RESERVA_IA_SEG,
+  TENTATIVAS_ANTES_DO_BLOQUEIO,
+} from './constantes.js';
+export { formatarDataHora } from './formatacao/data-hora.js';
 export {
   limiteDaCota,
   type ChaveCota,

@@ -75,7 +75,7 @@ describe('.env.example', () => {
   });
 
   it('BASE-10 não traz valor real nos segredos', () => {
-    const segredos = ['CHAVE_CIFRA_DADOS', 'CHAVE_HASH_CPF', 'BETTER_AUTH_SECRET', 'GOOGLE_CLIENT_SECRET', 'SENTRY_DSN'];
+    const segredos = ['CHAVE_CIFRA_DADOS', 'CHAVE_HASH_CPF', 'BETTER_AUTH_SECRET', 'GOOGLE_CLIENT_SECRET', 'SENTRY_DSN', 'RESEND_API_KEY'];
     for (const par of chavesDoExemplo) {
       if (segredos.includes(par[1] ?? '')) expect(par[2], par[1]).toBe('');
     }

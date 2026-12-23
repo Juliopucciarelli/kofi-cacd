@@ -14,6 +14,8 @@ export function authDeTeste(ajustes: Partial<Record<string, string>> = {}) {
     ADMIN_EMAIL: undefined,
     ADMIN_SENHA: undefined,
     ADMIN_NOME: undefined,
+    RESEND_API_KEY: undefined,
+    EMAIL_REMETENTE: undefined,
     ...ajustes,
   });
 }

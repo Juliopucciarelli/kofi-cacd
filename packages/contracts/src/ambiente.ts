@@ -33,6 +33,9 @@ export const AmbienteWeb = AmbienteBase.extend({
   ADMIN_EMAIL: opcional,
   ADMIN_SENHA: opcional,
   ADMIN_NOME: opcional,
+  // E-mail (ADMAUTH-40 a ADMAUTH-42): sem uma das duas, o sistema sobe e recusa o convite.
+  RESEND_API_KEY: opcional,
+  EMAIL_REMETENTE: opcional,
 });
 
 export const AmbienteWorker = AmbienteBase;

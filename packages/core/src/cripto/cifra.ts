@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 
 // Formato: v1:<base64(iv de 12 bytes | tag de 16 bytes | texto cifrado)>, AES-256-GCM (NFR-008).
 const PREFIXO = 'v1:';
@@ -32,4 +32,15 @@ export function decifrar(cifrado: string, chave: Buffer): string {
 /** HMAC-SHA256 em hex do CPF só com dígitos, para buscar sem decifrar. */
 export function calcularHashBusca(cpfNormalizado: string, chave: string): string {
   return createHmac('sha256', chave).update(cpfNormalizado).digest('hex');
+}
+
+/** SHA-256 em hex do token do convite: o banco guarda só isto (ADMAUTH-17). */
+export function hashTokenConvite(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+/** Token aleatório de 32 bytes em base64url, que vai no link, e o hash que vai para o banco. */
+export function gerarTokenConvite(): { token: string; hash: string } {
+  const token = randomBytes(32).toString('base64url');
+  return { token, hash: hashTokenConvite(token) };
 }

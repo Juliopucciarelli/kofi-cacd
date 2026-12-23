@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { calcularHashBusca, cifrar, decifrar } from './cifra.ts';
+import { calcularHashBusca, cifrar, decifrar, gerarTokenConvite, hashTokenConvite } from './cifra.ts';
 
 const chave = randomBytes(32);
 
@@ -42,5 +42,17 @@ describe('cifra AES-256-GCM', () => {
     expect(hash).toMatch(/^[0-9a-f]{64}$/);
     expect(calcularHashBusca('12345678909', 'chave-a')).toBe(hash);
     expect(calcularHashBusca('12345678909', 'chave-b')).not.toBe(hash);
+  });
+});
+
+describe('token do convite', () => {
+  it('ADMAUTH-17 gera token de 32 bytes em base64url, diferente a cada convite, e guarda só o SHA-256', () => {
+    const primeiro = gerarTokenConvite();
+    const segundo = gerarTokenConvite();
+    expect(primeiro.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(primeiro.token).not.toBe(segundo.token);
+    expect(primeiro.hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(primeiro.hash).toBe(hashTokenConvite(primeiro.token));
+    expect(primeiro.hash).not.toContain(primeiro.token);
   });
 });

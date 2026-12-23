@@ -10,7 +10,16 @@ export {
   registrarLoginOk,
   type UsuarioParaLogin,
 } from './consultas/login-admin.js';
-export { comLockDosAdmins, criarAdmin, existeAdmin, existeUsuarioComEmail } from './consultas/admins.js';
+export {
+  apagarConvite,
+  comLockDosAdmins,
+  confirmarConviteEnviado,
+  type ConviteInserido,
+  criarAdmin,
+  existeAdmin,
+  existeUsuarioComEmail,
+  inserirConvite,
+} from './consultas/admins.js';
 export { registrarAuditoria } from './consultas/auditoria.js';
 export { semear } from './seed/semear.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';

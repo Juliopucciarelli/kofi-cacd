@@ -22,11 +22,22 @@ export const MENSAGENS = {
   credenciais_invalidas: daApi('credenciais_invalidas'),
   acesso_bloqueado: daApi('acesso_bloqueado'),
   conta_desativada: daApi('conta_desativada'),
+  email_ja_cadastrado: daApi('email_ja_cadastrado'),
+  email_nao_configurado: daApi('email_nao_configurado'),
+  falha_envio_email: daApi('falha_envio_email'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;
 
 export type ChaveMensagem = keyof typeof MENSAGENS;
+
+/** Textos de sucesso, no mesmo arquivo único; `MENSAGENS` guarda só os erros (CASCA-32). */
+export const SUCESSOS = {
+  // `{email}` é preenchido por useFeedback com `valores` (ADMAUTH-17).
+  convite_enviado: { tipo: 'sucesso', texto: 'Convite enviado para {email}.' },
+} as const satisfies Record<string, Mensagem>;
+
+export type ChaveSucesso = keyof typeof SUCESSOS;
 
 export function ehChaveMensagem(valor: string): valor is ChaveMensagem {
   return Object.hasOwn(MENSAGENS, valor);

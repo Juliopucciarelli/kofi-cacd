@@ -26,7 +26,7 @@ export async function garantirPrimeiroAdmin(variaveis: VariaveisPrimeiroAdmin): 
       const lido = PrimeiroAdmin.safeParse({ email: variaveis.ADMIN_EMAIL, senha: variaveis.ADMIN_SENHA, nome: variaveis.ADMIN_NOME });
       if (!lido.success) return avisarNaoCriado(lido.error.issues.map((problema) => `${problema.path.join('.')}: ${problema.message}`).join('; '));
       const { email, senha, nome } = lido.data;
-      if (await existeUsuarioComEmail(tx, email)) return avisarNaoCriado('ADMIN_EMAIL já é de um aluno');
+      if (await existeUsuarioComEmail(email, tx)) return avisarNaoCriado('ADMIN_EMAIL já é de um aluno');
       const usuarioId = await criarAdmin(tx, { email, nome, hashSenha: await hashSenha(senha) });
       await registrarAuditoria(tx, {
         atorId: null,

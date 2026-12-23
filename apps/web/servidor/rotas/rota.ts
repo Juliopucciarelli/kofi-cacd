@@ -15,6 +15,12 @@ interface ContextoRota<E> {
   params: Record<string, string | string[]>;
   entrada: E;
   requestId: string;
+  /** Primeiro valor de x-forwarded-for, para a auditoria (ADMAUTH-47). */
+  ip: string | null;
+}
+
+function ipDe(requisicao: Request): string | null {
+  return requisicao.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
 }
 
 interface DefinicaoRota<E, S> {
@@ -102,6 +108,7 @@ function criarRota(papel: Papel) {
             params: await contexto.params,
             entrada,
             requestId,
+            ip: ipDe(requisicao),
           });
           // O schema de saída tira o que ele não declara (BASE-36, N11).
           return Response.json(definicao.saida.parse(resultado));

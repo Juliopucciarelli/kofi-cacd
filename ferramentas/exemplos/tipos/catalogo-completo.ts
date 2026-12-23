@@ -12,4 +12,7 @@ export const catalogo = {
   credenciais_invalidas: { tipo: 'erro', texto: 'a' },
   acesso_bloqueado: { tipo: 'erro', texto: 'a' },
   conta_desativada: { tipo: 'erro', texto: 'a' },
+  email_ja_cadastrado: { tipo: 'erro', texto: 'a' },
+  email_nao_configurado: { tipo: 'erro', texto: 'a' },
+  falha_envio_email: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

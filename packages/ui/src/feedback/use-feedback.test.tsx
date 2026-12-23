@@ -103,6 +103,11 @@ describe('useFeedback', () => {
     expect(comTexto(MENSAGENS.entrada_invalida.texto)).toHaveLength(0);
   });
 
+  it('ADMAUTH-17 feedback.sucesso preenche o e-mail em "Convite enviado para <e-mail>."', () => {
+    mostrar(() => feedback.sucesso('convite_enviado', { valores: { email: 'convidado@kofi.test' } }));
+    expect(screen.getByRole('status').textContent).toContain('Convite enviado para convidado@kofi.test.');
+  });
+
   it('CASCA-28 a ação do toast de erro roda aoClicar uma vez', () => {
     const aoClicar = vi.fn();
     mostrar(() => feedback.erro('falha_rede', { acao: { rotulo: 'Tentar novamente', aoClicar } }));

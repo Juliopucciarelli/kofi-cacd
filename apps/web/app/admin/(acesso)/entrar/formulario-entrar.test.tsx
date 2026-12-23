@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { responderFetch as responder } from '../../../../teste/fetch-falso';
 import { FormularioEntrar } from './formulario-entrar';
 
 const roteador = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -13,11 +14,6 @@ afterEach(() => {
   roteador.replace.mockReset();
 });
 
-function responder(corpo: unknown, status = 200) {
-  const espiao = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => Response.json(corpo, { status }));
-  vi.stubGlobal('fetch', espiao);
-  return espiao;
-}
 
 async function preencherEEnviar(email: string, senha: string) {
   const usuario = userEvent.setup();

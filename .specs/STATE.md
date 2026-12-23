@@ -65,3 +65,9 @@
 - **Reason**: Diante das divergências de contraste e do logo, o dono respondeu: "Mantém os tons ajustados, segue com a logo em anexo".
 - **Trade-off**: Peças fora do sistema que copiarem os tons do manual terão cor um pouco diferente das telas. O ícone do PWA segue o monograma provisório (Q5 da req-000b) até chegar o símbolo em alta resolução.
 - **Status**: active
+
+### AD-009
+- **Decision**: A plataforma tem tema claro e tema escuro, para aluno e admin. O escuro tem base Petróleo (fundo `#0B282E`), com Esmeralda e acentos clareados até passar no WCAG AA. O tema segue o `prefers-color-scheme` do sistema até o usuário escolher "Claro", "Escuro" ou "Sistema" no menu da conta; a escolha fica no `localStorage` do navegador, e um script no `<head>` aplica o tema antes da primeira pintura. Entra na req-000b.
+- **Reason**: O dono pediu modo claro e escuro e respondeu: "Já na req-000b (Recomendado)", "Sistema + manual (Recomendado)", "No navegador (Recomendado)", "Petróleo (Recomendado)". Substitui a linha "Só modo claro na Onda 1" do design system e diverge do Manual da Marca v1.0, que põe a área logada em branco.
+- **Trade-off**: Cada cor nova precisa de dois valores e passa pelo teste de contraste nos dois temas. A escolha vale por aparelho, não pela conta.
+- **Status**: active

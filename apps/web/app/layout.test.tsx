@@ -1,6 +1,7 @@
+import { SCRIPT_TEMA } from '@kofi/ui';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import LayoutRaiz from './layout.tsx';
+import LayoutRaiz, { metadata } from './layout.tsx';
 import PaginaInicial from './page.tsx';
 
 // O next/font/google só existe dentro do compilador do Next: aqui cada fonte devolve o nome que recebeu.
@@ -40,4 +41,21 @@ it('CASCA-04 o layout raiz carrega Source Sans 3 e Source Serif 4 e aplica font-
       'bg-fundo',
     ]),
   );
+});
+
+it('CASCA-49 o layout raiz põe o script do tema no <head>, antes do <body>', () => {
+  const html = renderToStaticMarkup(
+    <LayoutRaiz>
+      <PaginaInicial />
+    </LayoutRaiz>,
+  );
+  const cabeca = /<head>([\s\S]*)<\/head>/.exec(html)?.[1] ?? '';
+  expect(cabeca).toContain(`<script>${SCRIPT_TEMA}</script>`);
+  expect(html.indexOf('<head>')).toBeLessThan(html.indexOf('<body'));
+});
+
+// O Next transforma o `metadata` do layout raiz em <link rel="manifest"> e <link rel="apple-touch-icon"> no <head> de toda página.
+it('CASCA-43 o layout raiz declara o manifest e o apple-touch-icon de 180px para toda página', () => {
+  expect(metadata.manifest).toBe('/manifest.webmanifest');
+  expect(metadata.icons).toEqual({ apple: { url: '/icones/180', sizes: '180x180', type: 'image/png' } });
 });

@@ -113,10 +113,10 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 
 ### Primitivos (shadcn)
 
-- **Purpose**: base acessível de menu suspenso, painel lateral, dica e toast.
-- **Location**: `packages/ui/src/primitivos/{menu-suspenso,painel,dica,toast}.tsx`.
-- **Interfaces**: cópias do shadcn adaptadas aos tokens (sem cor da paleta padrão; variáveis CSS em `(--radix-…)` no lugar de `[--radix-…]`, para passar CASCA-03). Só os 4 que esta feature usa.
-- **Dependencies**: `radix-ui` (DropdownMenu, Dialog, Tooltip), `sonner`, `lucide-react`.
+- **Purpose**: base acessível de menu suspenso, painel lateral e dica. O toast usa o `sonner` direto em `feedback/`.
+- **Location**: `packages/ui/src/primitivos/{menu-suspenso,painel,dica}.tsx`.
+- **Interfaces**: cópias do shadcn adaptadas aos tokens (sem cor da paleta padrão; variáveis CSS em `(--radix-…)` no lugar de `[--radix-…]`, para passar CASCA-03). Só os 3 que esta feature usa.
+- **Dependencies**: `radix-ui` (DropdownMenu, Dialog, Tooltip), `lucide-react`.
 
 ### `Botao` e `Selo`
 
@@ -127,15 +127,15 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 ### `CascaAplicacao`
 
 - **Purpose**: moldura das páginas do aluno e do Admin (CASCA-05 a CASCA-17).
-- **Location**: `packages/ui/src/componentes/casca/{casca-aplicacao,menu-lateral,barra-superior,menu-conta,painel-menu}.tsx`.
+- **Location**: `packages/ui/src/componentes/casca/{casca-aplicacao,menu-lateral,menu-conta}.tsx` (a barra superior e o painel do celular ficam em `casca-aplicacao`).
 - **Interfaces**:
   - `CascaAplicacao({ variante: 'aluno' | 'admin', itens: ItemNavegacao[], recursosTopo: RecursoTopo[], usuario: { nome: string | null; email: string }, aoSair: () => Promise<void>, avisoTopo?: ReactNode, children })`.
   - `ItemNavegacao = { chave: string; rotulo: string; rota: string; icone: LucideIcon; gratis?: boolean }`.
   - Logo: `next/image` com `/marca/kofi-concursos-horizontal.png` (em `apps/web/public`), `alt="Kofi Concursos"`, classe `h-8` (32px), dentro do link para `/inicio` (CASCA-06, AD-008).
   - Item ativo: `usePathname()` de `next/navigation`; `aria-current="page"` quando o caminho é a rota ou começa com `rota + '/'` (CASCA-10). A função `itemAtivo(caminho, itens)` é pura e exportada para teste.
-  - Ordem de foco: link "Pular para o conteúdo" (`href="#conteudo"`, visível só com foco) → logo → itens → "Menu da conta" a partir de 768px; abaixo disso, "Pular para o conteúdo" → "Abrir menu" → logo → "Menu da conta" (CASCA-15). O conteúdo fica em `<main id="conteudo" tabIndex={-1}>`.
+  - Ordem de foco: link "Pular para o conteúdo" (`href="#conteudo"`, visível só com foco) → logo → itens → "Menu da conta" a partir de 768px; abaixo disso, "Pular para o conteúdo" → "Abrir menu" → logo → "Menu da conta" (CASCA-15). O conteúdo fica em `<main id="conteudo" tabIndex={-1}>`. Para essa ordem, o canto da barra com os recursos e o "Menu da conta" vem no DOM depois do menu lateral e é posicionado no topo (`absolute`); o cabeçalho e esse canto levam `data-barra-superior`. O jsdom não aplica media queries: os testes de CASCA-13 e CASCA-15 simulam a largura com `ferramentas/teste/largura-da-tela.ts`, e a visita C1 confere a tela de verdade.
   - Abaixo de 768px, a barra lateral some (`max-md:hidden`) e o botão "Abrir menu" abre o `painel` (Dialog do Radix) com os mesmos itens; Esc, "Fechar menu" e clicar num item fecham (CASCA-13). Entre 768 e 1023px, a barra lateral mostra só ícones, com o rótulo em `aria-label` e na dica.
-  - Variante `admin`: título "Painel administrativo" e `avisoTopo` com o `Aviso` de tela pequena, escondido no desktop e mostrado abaixo de 1280px com `hidden max-xl:block` (`xl` = 1280px no Tailwind, sem valor arbitrário) (CASCA-16).
+  - Variante `admin`: o logo leva a `/admin` (no aluno, a `/inicio`); o título "Painel administrativo" é o `h1` de `app/admin/page.tsx`, como "Tela Inicial" no aluno; e `avisoTopo` com o `Aviso` de tela pequena, escondido no desktop e mostrado abaixo de 1280px com `hidden max-xl:block` (`xl` = 1280px no Tailwind, sem valor arbitrário) (CASCA-16).
   - Menu da conta: botão com `aria-label="Menu da conta"` e o nome (ou o e-mail, CASCA-12); item "Sair" chama `aoSair` (CASCA-11).
 - **Dependencies**: primitivos, `Botao`, `Selo`, `next/link`, `next/navigation`.
 - **Reuses**: layout de `front-componentes-e-layout.md` §9 (barra de 64px, borda 1px, busca em pílula quando existir).
@@ -161,8 +161,8 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 ### `useFeedback` e `ProvedorFeedback`
 
 - **Purpose**: toasts (CASCA-23 a CASCA-28).
-- **Location**: `packages/ui/src/feedback/{use-feedback.ts,provedor-feedback.tsx}`.
-- **Interfaces**: `useFeedback(): { sucesso(chave), informacao(chave), aviso(chave), erro(chave, { acao? }), desfazivel(chave, { aoDesfazer }) }`. Cada chamada vira `toast.custom(render, { id: chave, duration })` do sonner, com o nosso markup (`role="status"` ou `role="alert"`, ícone, texto do catálogo, ação). `id = chave` faz a mesma chave substituir o toast visível (CASCA-26). Durações: 4000, 4000, 6000, `Infinity` (erro) e 6000 (desfazível). `ProvedorFeedback` monta `<Toaster position="bottom-right" visibleToasts={3} />` (CASCA-25). Único arquivo que importa `sonner` além do primitivo.
+- **Location**: `packages/ui/src/feedback/{use-feedback.tsx,provedor-feedback.tsx}`.
+- **Interfaces**: `useFeedback(): { sucesso(chave), informacao(chave), aviso(chave), erro(chave, { acao? }), desfazivel(chave, { aoDesfazer }) }`. Cada chamada vira `toast.custom(render, { id: chave, duration })` do sonner, com o nosso markup (`role="status"` ou `role="alert"`, ícone, texto do catálogo, ação). `id = chave` faz a mesma chave substituir o toast visível (CASCA-26). Durações: 4000, 4000, 6000, `Infinity` (erro) e 6000 (desfazível). `ProvedorFeedback` monta `<Toaster position="bottom-right" visibleToasts={3} />` sem estilo próprio do sonner (CASCA-25). Os dois são os únicos arquivos que importam `sonner`.
 
 ### Navegação e disponibilidade
 
@@ -189,7 +189,7 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
 
 - **Location**: `apps/web/app/layout.tsx` (fontes, `globals.css`, `metadata.manifest`, `Provedores`); `app/provedores.tsx` (cliente: `ProvedorFeedback` + `ProvedorDados`); `app/(aluno)/layout.tsx` + `app/(aluno)/inicio/page.tsx`; `app/admin/layout.tsx` + `app/admin/page.tsx`; `app/(aluno)/_casca/casca-aluno.tsx` e `app/admin/_casca/casca-admin.tsx` (cliente: ligam `CascaAplicacao` aos itens visíveis e ao `sair`); `app/page.tsx` (CASCA-45).
 - **Interfaces**: cada layout de área chama `acessoDaArea(area, await headers())` (ver Acesso às páginas), a mesma regra do proxy: sessão, `ativo` e papel da área. Se o resultado for `redirecionar`, `redirect(para)`; senão passa `{ nome, email }` da sessão devolvida à casca. Assim uma requisição que o matcher do proxy não pegue (caminho com ponto) ou uma sessão apagada entre o proxy e o layout nunca renderiza a casca.
-- `casca-aluno.tsx` e `casca-admin.tsx` passam à casca `aoSair = async () => { try { await sair() } catch (erro) { feedback.erro(chaveDoErro(erro)) } }`: se o sign-out falhar, o usuário fica na página e vê o toast de erro do catálogo (`falha_rede` ou `erro_inesperado`). Teste com `fetch` rejeitado. `app/page.tsx` continua síncrona (o BASE-52 a renderiza dentro do layout) e põe `<AvisoDoMotivo>` (`app/_publico/aviso-do-motivo.tsx`, cliente) num `<Suspense>`. Ele lê `motivo` com `useSearchParams`; se for chave do catálogo (`ehChaveMensagem`), mostra `<Aviso tipo="informacao">` com o texto do catálogo; senão nada (CASCA-45). O teste de CASCA-45 é próprio, com `useSearchParams` simulado.
+- `casca-aluno.tsx` e `casca-admin.tsx` passam à casca o `aoSair` de `useSair()` (`apps/web/cliente/use-sair.ts`), que faz `try { await sair() } catch (erro) { feedback.erro(chaveDoErro(erro)) }`: se o sign-out falhar, o usuário fica na página e vê o toast de erro do catálogo (`falha_rede` ou `erro_inesperado`). Teste com `fetch` rejeitado. `app/page.tsx` continua síncrona (o BASE-52 a renderiza dentro do layout) e põe `<AvisoDoMotivo>` (`app/_publico/aviso-do-motivo.tsx`, cliente) num `<Suspense>`. Ele lê `motivo` com `useSearchParams`; se for chave do catálogo (`ehChaveMensagem`), mostra `<Aviso tipo="informacao">` com o texto do catálogo; senão nada (CASCA-45). O teste de CASCA-45 é próprio, com `useSearchParams` simulado.
 
 ### `apiCliente`, `ErroApi`, `ProvedorDados`, `sair`
 
@@ -200,6 +200,21 @@ Segue AD-003 (`tsc -b` para `dist`), sem `transpilePackages`:
   - `apiCliente<T>(caminho, { metodo = 'GET', corpo, esquema: z.ZodType<T>, navegar = (url) => window.location.assign(url) }): Promise<T>`. Sempre `credentials: 'same-origin'`; com corpo, `JSON.stringify` + `Content-Type: application/json`. `fetch` rejeitado → `falha_rede`. Não 2xx: lê o corpo com o esquema local `z.object({ erro: z.object({ codigo: z.string() }) })` (não `RespostaErro`, que exige `mensagem`) → `ErroApi` com esse `codigo` (CASCA-36); corpo que não é JSON ou não casa → `erro_inesperado` (CASCA-37). `401` chama `navegar('/?motivo=nao_autenticado')` antes de lançar. 2xx: `esquema.safeParse`, falha → `erro_inesperado`.
   - `ProvedorDados`: `QueryClient` com `retry: (falhas, erro) => erro instanceof ErroApi && erro.codigo === 'falha_rede' && falhas < 1` (CASCA-41).
   - `sair()`: `apiCliente('/api/auth/sign-out', { metodo: 'POST', corpo: {}, esquema: z.object({ success: z.boolean() }) })` e `window.location.assign('/')`.
+
+### Tema claro e escuro
+
+- **Purpose**: CASCA-46 a CASCA-50 (AD-009).
+- **Location**: `packages/ui/src/estilos/tokens.css`; `packages/ui/src/tema/{tema.ts,script-tema.ts,use-tema.ts}`; `apps/web/app/layout.tsx`; menu da conta e logo em `componentes/casca/`.
+- **Interfaces**:
+  - `tokens.css` ganha `@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));`, `:root { color-scheme: light }` e um bloco `[data-tema="escuro"] { color-scheme: dark; --color-…: … }` com os valores da tabela "Tema escuro" de `front-design-system.md` §2. Os tokens de acento ganham `areia-suave`, `areia-base` e `areia-texto` nos dois temas.
+  - `tema.ts` (puro): `type PreferenciaTema = 'claro' | 'escuro' | 'sistema'`; `CHAVE_TEMA = 'kofi-tema'`; `lerPreferencia(valor: string | null): PreferenciaTema` (valor inválido vira `'sistema'`); `resolverTema(preferencia, sistemaEscuro: boolean): 'claro' | 'escuro'`; `aplicarTema(raiz: HTMLElement, tema)` grava `data-tema` e `style.colorScheme`.
+  - `script-tema.ts`: `SCRIPT_TEMA`, string de um IIFE com a mesma regra (lê `localStorage`, consulta `matchMedia('(prefers-color-scheme: dark)')`, aplica em `document.documentElement`; erro de `localStorage` bloqueado cai em `'sistema'`). O layout raiz põe `<script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />` no `<head>` e `suppressHydrationWarning` no `<html>`, porque o atributo muda antes da hidratação (CASCA-49). O teste roda a string em jsdom.
+  - `useTema(): { preferencia, escolher(p: PreferenciaTema) }` (cliente, `useSyncExternalStore` sobre o `localStorage`, `'sistema'` no servidor e na hidratação): `escolher` grava no `localStorage` e avisa quem lê. `SincronizadorTema`, montado uma vez em `app/provedores.tsx` para valer em toda página, aplica a escolha sem recarregar; com `'sistema'`, assina o evento `change` do `matchMedia` e desassina ao trocar (CASCA-48).
+  - A dica (`primitivos/dica.tsx`) usa `bg-texto text-fundo`, o par invertido, que tem o mesmo contraste nos dois temas; `fundo-marca` com `texto-inverso` fica ilegível no escuro, onde `texto-inverso` é escuro.
+  - Menu da conta: grupo "Tema" com `DropdownMenu.RadioGroup` ("Claro", "Escuro", "Sistema"), ligado a `useTema`.
+  - Logo: duas imagens no mesmo link; a clara com `dark:hidden`, a escura (`/marca/kofi-concursos-horizontal_dark.png`) com `hidden dark:block` e `alt=""` para o leitor de tela não ler duas vezes (CASCA-50).
+  - Teste de contraste (CASCA-47): lê o `tokens.css`, resolve os `var()` de cada tema e confere a lista de pares da seção "Tema escuro" de `front-design-system.md` §2 nos dois temas.
+- **Dependencies**: nenhuma biblioteca nova (sem `next-themes`).
 
 ### PWA
 
@@ -231,6 +246,7 @@ Nenhuma mudança no banco. Tipos novos (`ItemNavegacao`, `Mensagem`, `ChaveErroC
 | N4 | `ErroApi` não carrega a mensagem do servidor; `mensagemDoErro` só devolve entradas do catálogo; `app/page.tsx` só mostra `motivo` que seja chave do catálogo, nunca o valor recebido (CASCA-33, CASCA-45) |
 | N5 | Teste que varre os textos de `MENSAGENS` e os rótulos de `ITENS_ALUNO`/`ITENS_ADMIN` procurando os termos proibidos, como palavras inteiras e sem diferenciar maiúsculas (CASCA-34) |
 | N6 | Regra local do ESLint `kofi/sem-cor-solta` em `apps/web/**/*.tsx` e `packages/ui/**/*.tsx` (hexadecimal, `rgb(`/`hsl(` e valor arbitrário `-[...]` fora de variante `…]:`), mais `--color-*: initial` no `tokens.css`, que tira as cores padrão do Tailwind (CASCA-02, CASCA-03) |
+| N7 | Teste de contraste sobre o `tokens.css` nos dois temas, com a lista de pares do design system; um token novo sem par que passe quebra o teste (CASCA-47) |
 
 ---
 

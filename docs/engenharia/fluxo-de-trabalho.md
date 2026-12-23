@@ -100,7 +100,10 @@ Ordem, dependências e tamanhos estão em `docs/engenharia/roteiro-onda-1.md`.
   Fecha QUEST-03, QUEST-04 (REQ-006)
   ```
 - Migrations: uma por feature; nunca edite uma migration que já foi para o GitHub.
-- Push, force-push, migration na base `kofi` e deploy: só com pedido do dev para aquela ação (regra da tlc).
+- Toda migration nova roda nas duas bases locais, por padrão e sem pedido a cada vez (decisão do dev,
+  2026-12-23): a `kofi_test` pelo globalSetup dos testes e a `kofi` por `prisma migrate deploy` com a
+  `DATABASE_URL` de `apps/web/.env.local`. Seed, script e qualquer outra escrita na `kofi` seguem só com pedido.
+- Push, force-push e deploy: só com pedido do dev para aquela ação (regra da tlc).
 
 ## 4. Checklist antes do push
 

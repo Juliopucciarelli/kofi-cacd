@@ -93,7 +93,7 @@ describe('casca do aluno', () => {
   });
 
   it('CASCA-08 o menu só mostra o que está disponível; do aluno, só a Tela Inicial', () => {
-    expect([...DISPONIVEIS]).toEqual(['inicio', 'admin-admins']);
+    expect([...DISPONIVEIS]).toEqual(['inicio', 'admin-admins', 'admin-auditoria']);
     render(<CascaAluno usuario={USUARIO}>conteúdo</CascaAluno>);
     const links = menuPrincipal().getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(['Tela Inicial']);

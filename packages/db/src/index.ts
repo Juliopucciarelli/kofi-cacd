@@ -31,7 +31,7 @@ export {
   reativarAdminNaTx,
   type TransacaoAdmins,
 } from './consultas/admins.js';
-export { registrarAuditoria } from './consultas/auditoria.js';
+export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
 export { semear } from './seed/semear.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';
 export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './consultas/limites.js';

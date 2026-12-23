@@ -7,6 +7,8 @@ export { ModalConfirmacao } from './componentes/modal-confirmacao.js';
 export { CabecalhoPagina } from './componentes/cabecalho-pagina.js';
 export { MenuAcoes } from './componentes/menu-acoes.js';
 export { Selo } from './componentes/selo.js';
+export { Paginacao } from './componentes/paginacao.js';
+export { Painel } from './primitivos/painel.js';
 export { type ColunaTabela, TabelaDados } from './componentes/tabela-dados.js';
 export { CascaAplicacao, itemAtivo, type ItemNavegacao, type RecursoTopo, type UsuarioCasca } from './componentes/casca/casca-aplicacao.js';
 export { EstadoErro } from './componentes/estado-erro.js';

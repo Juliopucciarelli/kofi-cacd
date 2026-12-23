@@ -10,6 +10,7 @@ import {
   FileLock,
   FileText,
   Gauge,
+  History,
   House,
   Landmark,
   Languages,
@@ -45,6 +46,8 @@ export const ITENS_ALUNO = [
 /** Menu lateral do Admin, na ordem de CASCA-17, com as rotas das pastas do roteiro §4. */
 export const ITENS_ADMIN = [
   { chave: 'admin-admins', rotulo: 'Administradores', rota: '/admin/admins', icone: ShieldCheck },
+  // "Auditoria" logo abaixo de "Administradores" (REQ-015 Q12).
+  { chave: 'admin-auditoria', rotulo: 'Auditoria', rota: '/admin/auditoria', icone: History },
   { chave: 'admin-concursos', rotulo: 'Concursos', rota: '/admin/concursos', icone: Landmark },
   { chave: 'admin-assuntos', rotulo: 'Árvore de Assuntos', rota: '/admin/assuntos', icone: ListTree },
   { chave: 'admin-questoes', rotulo: 'Questões', rota: '/admin/questoes', icone: ListChecks },

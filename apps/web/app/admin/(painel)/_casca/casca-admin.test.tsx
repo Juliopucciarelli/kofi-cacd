@@ -13,9 +13,10 @@ const USUARIO = { nome: 'Bia Admin', email: 'bia@kofi.test' };
 const menuPrincipal = () => within(screen.getByRole('navigation', { name: 'Menu principal' }));
 
 describe('casca do Admin', () => {
-  it('CASCA-17 o menu do Admin tem os 16 itens, nesta ordem, com estes rótulos', () => {
+  it('CASCA-17 o menu do Admin tem os 16 itens e "Auditoria" (REQ-015), nesta ordem, com estes rótulos', () => {
     expect(ITENS_ADMIN.map(({ rotulo }) => rotulo)).toEqual([
       'Administradores',
+      'Auditoria',
       'Concursos',
       'Árvore de Assuntos',
       'Questões',
@@ -32,7 +33,7 @@ describe('casca do Admin', () => {
       'Bancas e Editais',
       'Feriados',
     ]);
-    // Com tudo disponível, o menu mostra os 16 na mesma ordem.
+    // Com tudo disponível, o menu mostra todos na mesma ordem.
     render(
       <CascaAplicacao variante="admin" itens={ITENS_ADMIN} recursosTopo={RECURSOS_TOPO} usuario={USUARIO} aoSair={async () => {}}>
         conteúdo
@@ -49,9 +50,9 @@ describe('casca do Admin', () => {
     }
   });
 
-  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores), e nenhum item do aluno aparece', () => {
+  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores e Auditoria), e nenhum item do aluno aparece', () => {
     render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
-    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores']);
+    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores', 'Auditoria']);
     for (const { rota } of ITENS_ALUNO) {
       expect(document.querySelector(`a[href="${rota}"]`), rota).toBeNull();
     }

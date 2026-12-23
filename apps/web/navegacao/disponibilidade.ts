@@ -7,7 +7,7 @@ export const ROTAS_PUBLICAS: readonly string[] = ['/', '/admin/entrar', '/admin/
 export const PREFIXOS_PUBLICOS: readonly string[] = ['/admin/convite/'];
 
 /** Lista única do que já tem tela. Cada feature acrescenta a sua chave aqui (CASCA-08, CASCA-14). */
-export const DISPONIVEIS: ReadonlySet<ChaveNavegacao> = new Set(['inicio', 'admin-admins']);
+export const DISPONIVEIS: ReadonlySet<ChaveNavegacao> = new Set(['inicio', 'admin-admins', 'admin-auditoria']);
 
 /** Só o que está disponível aparece no menu e na barra superior. */
 export function visiveis<T extends { chave: ChaveNavegacao }>(lista: readonly T[], disponiveis = DISPONIVEIS): T[] {

@@ -1,7 +1,7 @@
 // Raiz do core: roda no navegador. A cifra sai só por @kofi/core/cripto (usa node:crypto).
 export { CODIGOS_ERRO, type CodigoErro, ErroDominio } from './erros.js';
 export { gerarId } from './ids/gerar-id.js';
-export type { AcaoAuditoria } from './auditoria/acoes.js';
+export { type AcaoAuditoria, rotuloDaAcao } from './auditoria/acoes.js';
 export {
   type ConsumoDaCota,
   type DecisaoAcesso,
@@ -13,6 +13,7 @@ export {
   BLOQUEIO_ADMIN_SEG,
   CONVITE_ADMIN_VALIDADE_SEG,
   INATIVIDADE_ADMIN_SEG,
+  LINHAS_POR_PAGINA_AUDITORIA,
   REDEFINICAO_SENHA_VALIDADE_SEG,
   RESERVA_IA_SEG,
   TENTATIVAS_ANTES_DO_BLOQUEIO,

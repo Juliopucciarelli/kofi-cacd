@@ -44,7 +44,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `apps/web/servidor/admins/{listar-admins,desativar-admin,reativar-admin}.ts` e `app/api/v1/admin/admins/[id]/{desativar,reativar}/route.ts`;
   - `app/admin/(painel)/admins/` (com `loading.tsx` e `error.tsx`);
   - `packages/ui/src/componentes/{modal,modal-confirmacao,tabela-dados,cabecalho-pagina,menu-acoes}.tsx`, variantes de `selo.tsx` e `DISPONIVEIS`.
-- [ ] **S8** Tela da auditoria e os registros sem segredo - ADMAUTH-43..47
+- [x] **S8** Tela da auditoria e os registros sem segredo - ADMAUTH-43..47
   Where: `listarAuditoria`, `app/admin/(painel)/auditoria/`, `packages/ui/src/componentes/paginacao.tsx`, item "Auditoria" em `ITENS_ADMIN` e `DISPONIVEIS`.
   - **ADMAUTH-47:** cada slice de S3 a S7 já testa a linha da sua ação com um teste que leva esse nome. A S8 fecha o critério com um teste que confere as seis ações juntas.
   - **ADMAUTH-46:** um teste roda os fluxos de convite e de redefinição e procura o token e a senha no log capturado, na `auditoria`, nas respostas e no Sentry falso.

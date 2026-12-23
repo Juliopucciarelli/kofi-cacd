@@ -1,8 +1,16 @@
-/** Ações gravadas em `auditoria` (ADMAUTH-47). O rótulo de cada uma, para a tela, nasce com a tela da auditoria. */
-export type AcaoAuditoria =
-  | 'admin.criado_por_ambiente'
-  | 'admin.convite_criado'
-  | 'admin.convite_aceito'
-  | 'admin.senha_redefinida'
-  | 'admin.desativado'
-  | 'admin.reativado';
+/** Ações gravadas em `auditoria` (ADMAUTH-47), cada uma com o rótulo em português da tela (ADMAUTH-43). */
+const ROTULOS_ACAO_AUDITORIA = {
+  'admin.criado_por_ambiente': 'Administrador criado pela variável de ambiente',
+  'admin.convite_criado': 'Convite criado',
+  'admin.convite_aceito': 'Convite aceito',
+  'admin.senha_redefinida': 'Senha redefinida',
+  'admin.desativado': 'Administrador desativado',
+  'admin.reativado': 'Administrador reativado',
+} as const;
+
+export type AcaoAuditoria = keyof typeof ROTULOS_ACAO_AUDITORIA;
+
+/** O rótulo da ação; uma ação gravada fora da lista aparece como está. */
+export function rotuloDaAcao(acao: string): string {
+  return Object.hasOwn(ROTULOS_ACAO_AUDITORIA, acao) ? ROTULOS_ACAO_AUDITORIA[acao as AcaoAuditoria] : acao;
+}

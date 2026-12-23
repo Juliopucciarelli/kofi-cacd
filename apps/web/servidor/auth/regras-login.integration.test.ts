@@ -1,4 +1,4 @@
-import { obterPrisma, registrarLoginOk, semear } from '@kofi/db';
+import { obterPrisma, registrarFalhaLogin, registrarLoginOk, semear } from '@kofi/db';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { cookiesDe, pedido } from '../../teste/auth';
@@ -94,6 +94,26 @@ describe('bloqueio do login do admin', () => {
     await obterPrisma().usuarios.update({ where: { id: usuarioId }, data: { bloqueado_ate: new Date(agora.getTime() + MINUTO) } });
     expect(await registrarLoginOk(usuarioId, agora)).toBe(false);
     expect((await usuario(usuarioId)).ultimo_login_em).toBeNull();
+  });
+
+  it('ADMAUTH-05 rajada de senhas erradas: só as 4 primeiras dizem "incorretos"; depois do bloqueio, todas respondem bloqueio sem somar', async () => {
+    const { usuarioId } = await criarAdminTeste({ email: 'admauth05c@kofi.test', senha: SENHA });
+    const respostas = await Promise.all(Array.from({ length: 12 }, () => entrar('admauth05c@kofi.test', ERRADA)));
+    const status = respostas.map((resposta) => resposta.status);
+    expect([status.filter((s) => s === 401).length, status.filter((s) => s === 423).length]).toEqual([4, 8]);
+    const depois = await usuario(usuarioId);
+    expect(depois.tentativas_falhas).toBe(0);
+    expect(depois.bloqueado_ate?.getTime() ?? 0).toBeGreaterThan(Date.now());
+  });
+
+  it('ADMAUTH-05 falha que chega com o bloqueio já valendo não soma nem estende o bloqueio', async () => {
+    const { usuarioId } = await criarAdminTeste({ email: 'admauth05d@kofi.test', senha: SENHA });
+    const ate = new Date(Date.now() + 10 * MINUTO);
+    await obterPrisma().usuarios.update({ where: { id: usuarioId }, data: { bloqueado_ate: ate, tentativas_falhas: 0 } });
+
+    expect(await registrarFalhaLogin(usuarioId, new Date())).toEqual({ bloqueado: true });
+    const depois = await usuario(usuarioId);
+    expect([depois.tentativas_falhas, depois.bloqueado_ate?.getTime()]).toEqual([0, ate.getTime()]);
   });
 
   it('ADMAUTH-07 depois que o bloqueio vence, a senha errada é a 1ª de uma nova série', async () => {

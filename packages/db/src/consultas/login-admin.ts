@@ -36,21 +36,26 @@ export async function buscarUsuarioParaLogin(email: string): Promise<UsuarioPara
 /**
  * Conta uma senha errada num só comando, seguro com logins em paralelo. A 5ª seguida bloqueia por
  * 15 minutos e zera o contador; depois que o bloqueio vence, a falha seguinte é a 1ª de uma nova série
- * (ADMAUTH-04, ADMAUTH-07).
+ * (ADMAUTH-04, ADMAUTH-07). Uma falha que chega com o bloqueio já valendo (um pedido em paralelo
+ * bloqueou depois da conferência de antes) não soma nem estende o bloqueio, e responde bloqueado (ADMAUTH-05).
  */
 export async function registrarFalhaLogin(usuarioId: string, agora: Date): Promise<{ bloqueado: boolean }> {
   const [linha] = await obterPrisma().$queryRaw<{ bloqueado: boolean }[]>`
     WITH n AS (
-      SELECT id, CASE WHEN bloqueado_ate IS NOT NULL AND bloqueado_ate <= ${agora}::timestamptz THEN 1
-                      ELSE tentativas_falhas + 1 END AS novo
+      SELECT id,
+             (bloqueado_ate IS NOT NULL AND bloqueado_ate > ${agora}::timestamptz) AS ja_bloqueado,
+             CASE WHEN bloqueado_ate IS NOT NULL AND bloqueado_ate <= ${agora}::timestamptz THEN 1
+                  ELSE tentativas_falhas + 1 END AS novo
       FROM usuarios WHERE id = ${usuarioId}::uuid FOR UPDATE)
     UPDATE usuarios u SET
-      tentativas_falhas = CASE WHEN n.novo >= ${TENTATIVAS_ANTES_DO_BLOQUEIO} THEN 0 ELSE n.novo END,
-      bloqueado_ate = CASE WHEN n.novo >= ${TENTATIVAS_ANTES_DO_BLOQUEIO} THEN ${agora}::timestamptz + make_interval(secs => ${BLOQUEIO_ADMIN_SEG})
+      tentativas_falhas = CASE WHEN n.ja_bloqueado THEN u.tentativas_falhas
+                               WHEN n.novo >= ${TENTATIVAS_ANTES_DO_BLOQUEIO} THEN 0 ELSE n.novo END,
+      bloqueado_ate = CASE WHEN n.ja_bloqueado THEN u.bloqueado_ate
+                           WHEN n.novo >= ${TENTATIVAS_ANTES_DO_BLOQUEIO} THEN ${agora}::timestamptz + make_interval(secs => ${BLOQUEIO_ADMIN_SEG})
                            WHEN u.bloqueado_ate <= ${agora}::timestamptz THEN NULL
                            ELSE u.bloqueado_ate END
     FROM n WHERE u.id = n.id
-    RETURNING (n.novo >= ${TENTATIVAS_ANTES_DO_BLOQUEIO}) AS bloqueado`;
+    RETURNING (n.ja_bloqueado OR n.novo >= ${TENTATIVAS_ANTES_DO_BLOQUEIO}) AS bloqueado`;
   return { bloqueado: linha?.bloqueado ?? false };
 }
 

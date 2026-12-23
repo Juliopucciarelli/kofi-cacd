@@ -52,5 +52,5 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at 65a4650 (2026-12-23), diff d6150c8..65a4650; no screens sub-agent (no capture cited)
 **Walked:** none

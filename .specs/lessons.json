@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 2,
+  "next_id": 3,
   "lessons": [
     {
       "id": "L-001",
@@ -22,6 +22,24 @@
       ],
       "created": "2026-12-22T14:05:31Z",
       "last_seen": "2026-12-22T14:05:31Z"
+    },
+    {
+      "id": "L-002",
+      "key": "weak_test::test a guarded counter with a parallel burst a request that passed the pre check before the guard tripped must also be refused and leave the counter unchanged",
+      "text": "Test a guarded counter with a parallel burst: a request that passed the pre-check before the guard tripped must also be refused and leave the counter unchanged",
+      "signal": "weak_test",
+      "scope": "auth, contadores concorrentes",
+      "status": "candidate",
+      "features": [
+        "req-015-auth-admin"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "packages/db/src/consultas/login-admin.ts:42 (ADMAUTH-05) (auth, contadores concorrentes)"
+      ],
+      "created": "2026-12-23T20:27:54Z",
+      "last_seen": "2026-12-23T20:27:54Z"
     }
   ]
 }

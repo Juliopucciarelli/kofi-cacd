@@ -19,7 +19,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e AD-0
   Where: `packages/db/src/consultas/acesso.ts` (`listarLicencasAtivas` com `simulados_avulsos_comprados`, `pagamentos`, `simulados`)
 - [x] **S4** As demais cotas e a concorrência - ACESSO-21..28, ACESSO-34..37
   Where: `packages/core/src/acesso/`, `packages/contracts/src/configuracoes.ts` e `packages/db/src/seed/dados.ts` (`free_baralhos`), `apps/web/servidor/acesso/`
-- [ ] **S5** Lote com parte trancada - ACESSO-42
+- [x] **S5** Lote com parte trancada - ACESSO-42
   Where: `apps/web/servidor/acesso/garantir-acesso.ts` (`garantirAcessoLote`; `garantirAcesso` vira o lote de um item)
 - [ ] **S6** Cotas de IA com reserva - ACESSO-29..33
   Where: migration `2_reserva_cota_free` (`consumo_free.reservado_ate`), `packages/db/prisma/schema.prisma`, `packages/db/src/consultas/acesso.ts`, `apps/web/servidor/acesso/` (`reservarCota`, `Reserva`)

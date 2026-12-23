@@ -40,13 +40,14 @@ export async function listarLicencasAtivas(usuarioId: string, concursoId: string
 }
 
 /**
- * Roda `fn` numa transação que segura um lock só desta cota (aluno, concurso e chave) até o commit,
- * para dois pedidos simultâneos nunca contarem a mesma vaga.
+ * Roda `fn` numa transação que segura um lock de cada cota pedida (aluno, concurso e chave) até o
+ * commit, para dois pedidos simultâneos nunca contarem a mesma vaga. Os locks são tomados em ordem
+ * alfabética, então dois lotes com cotas em comum nunca travam um ao outro.
  */
-export function comLockDeCota<T>({ usuarioId, concursoId, chave }: ChaveDoConsumo, fn: (tx: TransacaoCota) => Promise<T>): Promise<T> {
+export function comLocksDasCotas<T>(cotas: ChaveDoConsumo[], fn: (tx: TransacaoCota) => Promise<T>): Promise<T> {
+  const locks = [...new Set(cotas.map(({ usuarioId, concursoId, chave }) => `${usuarioId}|${concursoId}|${chave}`))].sort();
   return obterPrisma().$transaction(async (tx) => {
-    const lock = `${usuarioId}|${concursoId}|${chave}`;
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text AS lock`;
+    for (const lock of locks) await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))::text AS lock`;
     return fn(tx);
   });
 }

@@ -15,7 +15,7 @@
 
 - As features seguem `req-<nnn>[letra]-<slug>`. Nas colunas "Depende de" e nas filas, aparece só o código (`011b`).
 - Três features não têm REQ na PRD e usam o número `000`: fundação, casca e prontidão de lançamento. Prefixos de critério propostos: `BASE`, `CASCA` e `PRONT`. É uma extensão do padrão da `kofi-cacd`.
-- A landing também não tem REQ (a PRD só a cita na lacuna L2). Ela entra em `028a`, junto do FAQ estático.
+- A landing também não tem REQ (a PRD só a cita na lacuna L2). Ela entra em `028a`, junto do FAQ estático. A `028a` está adiada e fora da fila (AD-013); Termos, Privacidade e Reembolso passaram para a `001`.
 - **"+ D"** significa que a fase Discuss é obrigatória, pelos mínimos da `kofi-cacd` (`processo-tlc.md` §1). Em Complex, ela já faz parte.
 - Os tamanhos seguem a tabela da tlc 5.1.0. Nela, Medium vale para até 3 slices: se a lista de slices passar disso, a feature vira Large. O Discuss também entra em qualquer feature com dados persistidos, login, chamadas externas ou concorrência, mesmo sem o "+ D".
 - RN e NFR listam o que a feature precisa **provar**. NFR-002, 006, 009, 011, 013 e 015 valem para todo código novo, mesmo quando não aparecem na linha.
@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|---|
 | `req-000a-fundacao` | Monorepo, `packages/*`, Prisma ligado à base `kofi`, migration de linha de base, Better Auth (tabelas, sessão, provedores), `rotaAluno`/`rotaAdmin`, `ErroDominio`, `configuracoes`, `eventos_produto`, worker pg-boss, pino/Sentry, banco de teste, CI | (sem REQ) | 022 | 006, 008, 011, 012, 013 | Large + D | — |
 | `req-000b-casca-e-design-system` | Tokens, `CascaAplicacao` (aluno e Admin) com o menu completo, `useFeedback`, `Aviso`, estados vazio/erro, `apiCliente`, PWA instalável | (sem REQ) | — | 009, 010, 013, 015 | Medium | 000a |
-| `req-028a-landing-legal-faq` | Landing do protótipo, Termos, Privacidade, Reembolso e FAQ estático | 28 (parte P0) | — | 001, 010 | Medium | 000b |
+| `req-028a-landing-legal-faq` | Landing do protótipo e FAQ estático. **Adiada** (AD-013); o jurídico foi para a `001` | 28 (parte P0) | — | 001, 010 | Medium | 000b |
 | `req-000c-prontidao-lancamento` | k6, Lighthouse, e2e dos fluxos críticos, backup e restauração, monitor, SPF/DKIM/DMARC, conferência dos eventos do Dia 1 | (sem REQ) | — | 001, 002, 003, 004, 005, 009, 010, 011, 018 | Large + D | 006, 009, 010c, 011c, 036b |
 
 ### 2.2. Acesso, contas e Admin
@@ -37,7 +37,7 @@
 |---|---|---|---|---|---|---|
 | `req-029-controle-acesso` | `podeAcessar` com a matriz inteira, cotas em `consumo_free` com lock, registro de `ponto_bloqueio` | 29 | 001, 002, 004, 006, 020, 022, 029, 030, 031 | 006, 012 | Large + D | 000a |
 | `req-015-auth-admin` | Login `/admin`, bloqueio, expiração, convite por e-mail (cria o cliente de e-mail), auditoria | 15 | — | 006, 018 | Large + D | 000b |
-| `req-001-login-google-lgpd` | Login Google, aceite registrado, limite de 2 sessões com aviso | 1 | — | 006, 008, 017 | Large + D | 000b, 028a |
+| `req-001-login-google-lgpd` | Login Google, aceite registrado, limite de 2 sessões com aviso, páginas públicas de Termos, Privacidade e Reembolso (AD-013) | 1 | — | 006, 008, 017 | Large + D | 000b |
 | `req-002-boas-vindas` | Modal com vídeo, exibido uma única vez | 2 | — | — | Medium | 001 |
 | `req-022a-alunos-e-cortesias` | Busca, ficha do aluno, cortesia auditada | 22 (alunos) | 021 | — | Large + D | 012a |
 | `req-022b-pedidos-lgpd` | Solicitação do aluno, exportação, exclusão em cascata, retenção fiscal | 22 (LGPD) | 020 | 008 | Large + D | 022a |
@@ -136,7 +136,7 @@ Uma fila só, da esquerda para a direita, marco a marco. A ordem foi conferida c
 | Marco | Entrega | Fila |
 |---|---|---|
 | M0 | Fundação | `000a` → `000b` |
-| M1 | Entrar na plataforma e ter conteúdo | `029` → `015` → `028a` → `001` → `017a` → `018a` → `019a` |
+| M1 | Entrar na plataforma e ter conteúdo | `029` → `015` → `001` → `017a` → `018a` → `019a` |
 | M2 | Estudar e comprar por Pix | `023a` → `011a` → `011b` → `012a` → `005` → `006` → `007a` → `007b` |
 | M3 | Cronograma, simulado e treino | `019b` → `004a` → `020a` → `009` → `010a` → `033` → `032b` → `008` |
 | M4 | Cartão, reembolso e IA | `035a` → `036a` → `004b` → `035b` → `032a` → `011c` → `012b` → `010b` → `010c` → `036b` |
@@ -239,11 +239,11 @@ Quase todas as perguntas trazem uma recomendação. Se concordarem, basta respon
 | Chave Gemini em plano pago | `035a` |
 | Conta Resend ou SES e acesso ao DNS no Cloudflare | `015` |
 | Projeto Railway (web, worker, Postgres, Bucket) e Sentry | `000a`, `018a`, `000c` |
-| Dados cadastrais da empresa nos textos jurídicos | `028a`, abertura das vendas |
+| Dados cadastrais da empresa nos textos jurídicos | `001`, abertura das vendas |
 
 **Ambiente local:** nesta máquina, o `pnpm` está instalado mas não executa no Git Bash, e não há Docker. O Node é o 22.18 e o PostgreSQL, o 17. Os testes de integração vão usar o PostgreSQL local, e a CI, um Postgres da mesma versão. Falta confirmar qual versão o Railway vai rodar.
 
 ## 7. Próximos passos
 
-1. Seguir a fila da seção 3: `000a`, `000b` e `029` estão concluídas; a próxima é a `015`.
+1. Seguir a fila da seção 3: `000a`, `000b`, `029` e `015` estão concluídas; a próxima é a `001`. A `028a` está adiada (AD-013).
 2. Responder às demais perguntas até a feature de cada uma começar. As mais próximas são a 21 (`000b`), 23 e 24 (`015`) e 11 (`023a`).

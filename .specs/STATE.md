@@ -89,3 +89,9 @@
 - **Reason**: O dono escolheu em 2026-12-23 "Criar rotaPublica (Recomendado)" no Design da req-015.
 - **Trade-off**: Toda rota pública fica exposta sem identidade; o limite por IP (`limite_login_por_minuto`) e o token na URL são a única barreira, então cada rota pública nova precisa de um motivo no design.
 - **Status**: active
+
+### AD-013
+- **Decision**: A `req-028a-landing-legal-faq` sai da fila do M1, sem data: a landing do protótipo e o FAQ estático ficam para depois. As páginas públicas de Termos de Uso, Política de Privacidade e Política de Reembolso entram na `req-001-login-google-lgpd`, com o texto dos `.docx` v1.1 copiado como está e os campos de razão social, CNPJ e data de lançamento ainda em aberto. Quando a landing voltar, o bloco "Assistir tour de boas-vindas" fica escondido até a REQ-002 trazer o vídeo.
+- **Reason**: No Specify da req-028a, em 2026-12-23, o dono respondeu "Pular requisito de FAQ por agora.", "Pular o site por enquanto, vamos focar no sistema.", "Esconder até a REQ-002 (Recommended)" e, sobre o jurídico, "Entram na req-001 (Recommended)". O aviso legal do login (REQ-001) precisa de páginas para onde apontar.
+- **Trade-off**: Até a landing existir, `/` continua sendo o placeholder e ninguém chega à plataforma por um site público. A `028b` continua dependendo da `028a`.
+- **Status**: active

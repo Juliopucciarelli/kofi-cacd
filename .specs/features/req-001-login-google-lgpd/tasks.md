@@ -1,0 +1,53 @@
+# req-001-login-google-lgpd Tasks
+
+**Approved**: 2026-12-23 - user: "sim" (à pergunta "Você aprova as 6 slices da req-001 e os commits locais (os documentos primeiro, depois um por slice)?")
+
+**Slice gate**: `pnpm exec vitest run --reporter=verbose <arquivos de teste da slice>`
+**Run unidade**: `pnpm exec vitest run --project unidade --reporter=verbose`
+**Run integracao**: `pnpm exec vitest run --project integracao --reporter=verbose`
+**Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm test; pnpm jscpd; pnpm knip`
+
+Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks, AD-013 e o roteiro. Sem migration nesta feature. Os testes rodam no `kofi_test` e simulam o Google interceptando o `fetch` de `oauth2.googleapis.com` (nenhuma chamada real). O fechamento da feature exige um login com o Google de verdade (C2), que depende das credenciais do Google Cloud.
+
+## Slices
+
+- [ ] **S1** Entrar com Google pela página `/`: cadastro com aceite, numa transação - AUTH-01..03, AUTH-10, AUTH-22
+  Where:
+  - `packages/core/src/constantes.ts` (`TERMOS_VERSAO_ATUAL`, `SESSAO_ALUNO_VALIDADE_SEG`, `MAX_SESSOES_ALUNO`);
+  - `apps/web/servidor/auth/auth.ts` (`transaction: true`, `user.additionalFields` com `fieldName`, `databaseHooks.user.create.before`) e `apps/web/servidor/auth/regras-aluno.ts`;
+  - `apps/web/servidor/auth/sessao-valida.ts` (`lerSessao`) e `apps/web/app/page.tsx`, `app/_publico/{botao-google,rodape-juridico}.tsx`, `apps/web/cliente/sessao.ts` (`entrarComGoogle`);
+  - helper de teste com o Google simulado, extraído de `auth.integration.test.ts` e reutilizado por ele.
+
+  Gate also runs: `apps/web/servidor/auth/auth.integration.test.ts`, `apps/web/app/_publico/aviso-do-motivo.test.tsx`, `apps/web/cliente/*.test.ts`.
+- [ ] **S2** Login seguinte, nome padrão, evento, tokens fora do banco e o Admin fechado - AUTH-04, AUTH-05, AUTH-11, AUTH-18, AUTH-21
+  Where: `nomePadraoDoEmail` em `packages/core/src/auth/login-aluno.ts`; `overrideUserInfoOnSignIn` e `mapProfileToUser` no Google; `user.create.after` e hooks de `account` em `regras-aluno.ts`; `CHAVES_SENSIVEIS`.
+  Gate also runs: `packages/integracoes/src/observabilidade/logger.test.ts`.
+- [ ] **S3** Recusas e avisos na volta para `/` - AUTH-06..09
+  Where: `chaveDoAvisoDeEntrada` em `login-aluno.ts`; `user.validateUserInfo`, `session.create.before`, `user.update.before`, `comoErroDeLogin` e `onAPIError.errorURL`; `emailDeOutroUsuario` e `buscarAtivoDoUsuario` em `packages/db/src/consultas/sessoes-aluno.ts`; as chaves `login_*` em `MENSAGENS`.
+- [ ] **S4** Sessão de 30 dias fixos e "Sair" - AUTH-12, AUTH-13, AUTH-17
+  Where: `session.expiresIn` e `disableSessionRefresh` em `auth.ts`.
+  Gate also runs: os testes de ADMAUTH-09 e ADMAUTH-10 (`apps/web/servidor/auth/regras-login.integration.test.ts`).
+- [ ] **S5** Limite de 2 sessões e o aviso no aparelho derrubado - AUTH-14..16
+  Where:
+  - `aplicarLimiteSessoesAluno` e `sessaoRevogadaPorLimite` em `sessoes-aluno.ts`; `session.create.after` e `session.additionalFields.revogadaPorLimite`;
+  - `lerSessao` com o motivo, `acessoDaArea`, `rota.ts` (401 `sessao_outro_dispositivo`), `antesDoLogin` (rotas negadas por padrão, lista liberada do design);
+  - `CODIGOS_ERRO`, `erros.test.ts`, `MENSAGENS`, fixtures de CASCA-32 e `apiCliente` (`/?motivo=<código>`).
+
+  Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/servidor/acesso/*.test.ts`, `packages/core/src/erros.test.ts`, `ferramentas/*.test.ts`, os testes de ADMAUTH em `apps/web/servidor/auth/`.
+- [ ] **S6** Termos, Privacidade e Reembolso públicos - AUTH-19, AUTH-20, AUTH-23
+  Where: `apps/web/app/(juridico)/` (páginas, `_textos/*.ts`, `_componentes/documento-juridico.tsx`), `ROTAS_PUBLICAS`; o teste de AUTH-19 lê os `.docx` de `docs/engenharia/Documentos_Juridicos_Kofi/` com um leitor de zip mínimo (`node:zlib`) dentro do próprio teste.
+  - **AUTH-23:** um teste confere os alvos de toque (classes de tamanho mínimo) e a ausência de largura fixa maior que a tela; a medida real a 360px é a C1.
+
+## Checks
+
+**C1** - `/`, `/termos`, `/privacidade` e `/reembolso` a 360px sem rolagem horizontal e com botão e links de pelo menos 44×44px, nos temas claro e escuro (AUTH-23)
+Proof: walk `pnpm --filter web dev`, janela a 360x780 e a 1440x900, sem sessão
+
+**C2** - Login com uma conta Google de verdade: botão em `/`, tela do Google com os escopos `openid email profile`, volta em `/inicio`, linha nova em `usuarios` com `termos_versao_aceita = "1.1"` e `contas.access_token` nulo (AUTH-02, AUTH-03)
+Proof: walk feito pelo dono com `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` preenchidos em `apps/web/.env.local` ("Esperar as credenciais")
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** none
+**Walked:** none

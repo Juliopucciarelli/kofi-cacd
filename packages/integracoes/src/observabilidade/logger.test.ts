@@ -33,6 +33,14 @@ describe('criarLogger', () => {
     expect(linhas.join('')).not.toContain(VALOR);
   });
 
+  it('AUTH-21 os tokens do Google não saem no log, nos nomes do Google e nos do Better Auth', () => {
+    const { logger, linhas } = loggerEmMemoria();
+    logger.error({ conta: { accessToken: VALOR, refreshToken: VALOR, idToken: VALOR }, resposta: { access_token: VALOR, refresh_token: VALOR, id_token: VALOR } }, 'falha');
+    const saida = linhas.join('');
+    expect(saida).not.toContain(VALOR);
+    expect(saida.match(/\[REDACTED\]/g)).toHaveLength(6);
+  });
+
   it('BASE-41 mantém as chaves que não são sensíveis', () => {
     const { logger, ultima } = loggerEmMemoria();
     logger.info({ rota: '/api/v1/teste', status: 200, dados: { concurso: 'CACD' } }, 'ok');

@@ -1,5 +1,5 @@
 import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from '@kofi/contracts';
-import { REDEFINICAO_SENHA_VALIDADE_SEG } from '@kofi/core';
+import { nomePadraoDoEmail, REDEFINICAO_SENHA_VALIDADE_SEG } from '@kofi/core';
 import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
@@ -21,7 +21,16 @@ async function limiteDoLogin() {
 export function criarAuth(ambiente: AmbienteWeb) {
   const google =
     ambiente.GOOGLE_CLIENT_ID && ambiente.GOOGLE_CLIENT_SECRET
-      ? { google: { clientId: ambiente.GOOGLE_CLIENT_ID, clientSecret: ambiente.GOOGLE_CLIENT_SECRET } }
+      ? {
+          google: {
+            clientId: ambiente.GOOGLE_CLIENT_ID,
+            clientSecret: ambiente.GOOGLE_CLIENT_SECRET,
+            // A cada login, nome, e-mail e foto vêm do Google; o aluno é achado pelo sub (AUTH-05).
+            overrideUserInfoOnSignIn: true,
+            // O Google não garante `name`; a conta precisa de um (AUTH-11).
+            mapProfileToUser: (perfil: { name?: string; email: string }) => ({ name: perfil.name?.trim() || nomePadraoDoEmail(perfil.email) }),
+          },
+        }
       : undefined;
 
   return betterAuth({

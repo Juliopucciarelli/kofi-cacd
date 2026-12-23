@@ -1,6 +1,7 @@
 import { obterPrisma, semear } from '@kofi/db';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { authDeTeste, pedido } from '../../teste/auth';
+import { POST as convidarAdmin } from '../../app/api/v1/admin/convites/route';
+import { authDeTeste, cookiesDe, pedido } from '../../teste/auth';
 import { GOOGLE, loginGoogle } from '../../teste/google';
 import { cabecalhosCom, pedirPagina } from '../../teste/paginas';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../teste/sessao';
@@ -86,6 +87,86 @@ describe('login do aluno pelo Google', () => {
       expect(await obterPrisma().usuarios.count({ where: { email: 'falha22@kofi.test' } })).toBe(0);
       expect(await obterPrisma().contas.count({ where: { account_id: 'sub-falha-22' } })).toBe(0);
     });
+  });
+});
+
+describe('login seguinte, nome, evento e tokens', () => {
+  const VOLTA = { callbackURL: '/inicio', errorCallbackURL: '/' };
+  const contaGoogle = (sub: string) => obterPrisma().contas.findFirstOrThrow({ where: { provider_id: 'google', account_id: sub } });
+
+  it('AUTH-05 o mesmo sub entra na mesma conta e atualiza nome, e-mail e foto, sem mudar o aceite nem criar outro usuário', async () => {
+    const auth = authDeTeste(GOOGLE);
+    await loginGoogle(auth, { email: 'antes05@kofi.test', sub: 'sub-05', name: 'Nome Antigo', picture: 'https://lh3.googleusercontent.com/a/antiga' }, VOLTA);
+    const primeiro = await obterPrisma().usuarios.findUniqueOrThrow({ where: { email: 'antes05@kofi.test' } });
+
+    const segundo = await loginGoogle(auth, { email: 'depois05@kofi.test', sub: 'sub-05', name: 'Nome Novo', picture: 'https://lh3.googleusercontent.com/a/nova' }, VOLTA);
+
+    expect(segundo.headers.get('location')).toBe('/inicio');
+    expect(temCookieDeSessao(segundo)).toBe(true);
+    const depois = await obterPrisma().usuarios.findUniqueOrThrow({ where: { id: primeiro.id } });
+    expect(depois).toMatchObject({ nome: 'Nome Novo', email: 'depois05@kofi.test', imagem_url: 'https://lh3.googleusercontent.com/a/nova' });
+    expect(depois.termos_versao_aceita).toBe(primeiro.termos_versao_aceita);
+    expect(depois.termos_aceito_em?.getTime()).toBe(primeiro.termos_aceito_em?.getTime());
+    expect(await obterPrisma().usuarios.count({ where: { email: { in: ['antes05@kofi.test', 'depois05@kofi.test'] } } })).toBe(1);
+    expect(await obterPrisma().contas.count({ where: { account_id: 'sub-05' } })).toBe(1);
+  });
+
+  it('AUTH-04 a conta criada registra o evento conta_criada com origem google, uma vez só', async () => {
+    const auth = authDeTeste(GOOGLE);
+    await loginGoogle(auth, { email: 'evento04@kofi.test', sub: 'sub-04' }, VOLTA);
+    await loginGoogle(auth, { email: 'evento04@kofi.test', sub: 'sub-04' }, VOLTA);
+    const usuario = await obterPrisma().usuarios.findUniqueOrThrow({ where: { email: 'evento04@kofi.test' } });
+    const eventos = await obterPrisma().eventos_produto.findMany({ where: { usuario_id: usuario.id } });
+    expect(eventos.map(({ nome_evento, metadata_json }) => ({ nome_evento, metadata_json }))).toEqual([{ nome_evento: 'conta_criada', metadata_json: { origem: 'google' } }]);
+  });
+
+  it('AUTH-11 sem name no ID token, a conta nasce com o nome igual à parte do e-mail antes do @', async () => {
+    await loginGoogle(authDeTeste(GOOGLE), { email: 'sem.nome11@kofi.test', sub: 'sub-11', name: undefined }, VOLTA);
+    expect((await obterPrisma().usuarios.findUniqueOrThrow({ where: { email: 'sem.nome11@kofi.test' } })).nome).toBe('sem.nome11');
+  });
+
+  it('AUTH-11 sem name num login seguinte, o nome continua o da parte do e-mail, nunca vazio', async () => {
+    const auth = authDeTeste(GOOGLE);
+    await loginGoogle(auth, { email: 'volta11@kofi.test', sub: 'sub-11b', name: 'Com Nome' }, VOLTA);
+    await loginGoogle(auth, { email: 'volta11@kofi.test', sub: 'sub-11b', name: undefined }, VOLTA);
+    expect((await obterPrisma().usuarios.findUniqueOrThrow({ where: { email: 'volta11@kofi.test' } })).nome).toBe('volta11');
+  });
+
+  it('AUTH-21 os tokens do Google não são gravados, nem no cadastro nem no login seguinte, e não saem na resposta', async () => {
+    const auth = authDeTeste(GOOGLE);
+    const cadastro = await loginGoogle(auth, { email: 'tokens21@kofi.test', sub: 'sub-21' }, VOLTA);
+    expect(await contaGoogle('sub-21')).toMatchObject({ access_token: null, refresh_token: null, id_token: null });
+
+    const seguinte = await loginGoogle(auth, { email: 'tokens21@kofi.test', sub: 'sub-21' }, VOLTA);
+    expect(await contaGoogle('sub-21')).toMatchObject({ access_token: null, refresh_token: null, id_token: null });
+
+    for (const resposta of [cadastro, seguinte]) {
+      const texto = JSON.stringify([...resposta.headers.entries()]) + (await resposta.text());
+      expect(texto).not.toContain('token-de-acesso-falso');
+      expect(texto).not.toContain('token-de-renovacao-falso');
+    }
+  });
+});
+
+describe('aluno do Google e o Admin', () => {
+  it('AUTH-18 o aluno criado pelo login Google abre /admin e vai para /inicio, e a API do Admin responde 403', async () => {
+    usarAmbienteWebDeTeste();
+    const login = await loginGoogle(authDeTeste(GOOGLE), { email: 'aluno18@kofi.test', sub: 'sub-18' }, { callbackURL: '/inicio', errorCallbackURL: '/' });
+    const cookie = cookiesDe(login);
+
+    const pagina = await pedirPagina('/admin', cabecalhosCom(cookie));
+    expect(new URL(pagina.headers.get('location') ?? '').pathname).toBe('/inicio');
+
+    const api = await convidarAdmin(
+      new Request('http://localhost:3000/api/v1/admin/convites', {
+        method: 'POST',
+        headers: { cookie, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'alvo18@kofi.test' }),
+      }),
+      { params: Promise.resolve({}) },
+    );
+    expect(api.status).toBe(403);
+    expect(await obterPrisma().convites_admin.count({ where: { email: 'alvo18@kofi.test' } })).toBe(0);
   });
 });
 

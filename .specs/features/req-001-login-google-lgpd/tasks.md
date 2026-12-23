@@ -19,7 +19,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - helper de teste com o Google simulado, extraído de `auth.integration.test.ts` e reutilizado por ele.
 
   Gate also runs: `apps/web/servidor/auth/auth.integration.test.ts`, `apps/web/app/_publico/aviso-do-motivo.test.tsx`, `apps/web/cliente/*.test.ts`.
-- [ ] **S2** Login seguinte, nome padrão, evento, tokens fora do banco e o Admin fechado - AUTH-04, AUTH-05, AUTH-11, AUTH-18, AUTH-21
+- [x] **S2** Login seguinte, nome padrão, evento, tokens fora do banco e o Admin fechado - AUTH-04, AUTH-05, AUTH-11, AUTH-18, AUTH-21
   Where: `nomePadraoDoEmail` em `packages/core/src/auth/login-aluno.ts`; `overrideUserInfoOnSignIn` e `mapProfileToUser` no Google; `user.create.after` e hooks de `account` em `regras-aluno.ts`; `CHAVES_SENSIVEIS`.
   Gate also runs: `packages/integracoes/src/observabilidade/logger.test.ts`.
 - [ ] **S3** Recusas e avisos na volta para `/` - AUTH-06..09

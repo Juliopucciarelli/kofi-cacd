@@ -16,6 +16,13 @@ export const CHAVES_SENSIVEIS = [
   'html',
   'link',
   'token_hash',
+  // Tokens OAuth do Google, nos nomes do Google e do Better Auth (AUTH-21).
+  'access_token',
+  'refresh_token',
+  'id_token',
+  'accesstoken',
+  'refreshtoken',
+  'idtoken',
 ] as const;
 
 export const REDIGIDO = '[REDACTED]';

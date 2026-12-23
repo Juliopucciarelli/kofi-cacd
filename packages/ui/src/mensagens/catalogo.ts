@@ -29,6 +29,7 @@ export const MENSAGENS = {
   link_invalido: daApi('link_invalido'),
   ultimo_admin_ativo: daApi('ultimo_admin_ativo'),
   nao_encontrado: daApi('nao_encontrado'),
+  sessao_outro_dispositivo: daApi('sessao_outro_dispositivo'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;

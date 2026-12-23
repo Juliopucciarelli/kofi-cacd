@@ -1,5 +1,5 @@
-import { TERMOS_VERSAO_ATUAL } from '@kofi/core';
-import { buscarAtivoDoUsuario, emailDeOutroUsuario } from '@kofi/db';
+import { MAX_SESSOES_ALUNO, TERMOS_VERSAO_ATUAL } from '@kofi/core';
+import { apagarSessao, aplicarLimiteSessoesAluno, buscarAtivoDoUsuario, emailDeOutroUsuario } from '@kofi/db';
 import { APIError, isAPIError } from 'better-auth/api';
 import { registrarEvento } from '../eventos/registrar-evento';
 
@@ -73,6 +73,16 @@ export const regrasDoAluno = {
       before: comoErroDeLogin(async (sessao: { userId: string }) => {
         if ((await buscarAtivoDoUsuario(sessao.userId)) === false) throw recusaDoLogin('conta_desativada');
       }),
+      // A sessão nova já está gravada: as mais antigas além de 2 saem (AUTH-14 a AUTH-16). Se o limite
+      // não pôde ser aplicado, a sessão nova é apagada, para nunca haver uma 3ª válida.
+      after: async (sessao: { id: string; userId: string }) => {
+        try {
+          await aplicarLimiteSessoesAluno(sessao.userId, new Date(), MAX_SESSOES_ALUNO);
+        } catch {
+          await apagarSessao(sessao.id);
+          throw recusaDoLogin('login_falhou');
+        }
+      },
     },
   },
   account: {

@@ -3,20 +3,25 @@ import { obterPrisma, semear } from '@kofi/db';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-// AUTH-08: o caso da falha na leitura do ativo liga `falhar`; os outros usam a consulta de verdade.
-const leituraDoAtivo = vi.hoisted(() => ({ falhar: false }));
+// AUTH-08 e AUTH-14: os casos de falha do banco ligam a chave; os outros usam a consulta de verdade.
+const falhaNoBanco = vi.hoisted(() => ({ leituraDoAtivo: false, limiteDeSessoes: false }));
 vi.mock('@kofi/db', async (original) => {
   const real = await original<typeof import('@kofi/db')>();
   return {
     ...real,
     buscarAtivoDoUsuario: async (usuarioId: string) => {
-      if (leituraDoAtivo.falhar) throw new Error('banco fora no teste');
+      if (falhaNoBanco.leituraDoAtivo) throw new Error('banco fora no teste');
       return real.buscarAtivoDoUsuario(usuarioId);
+    },
+    aplicarLimiteSessoesAluno: async (usuarioId: string, agora: Date, maximo: number) => {
+      if (falhaNoBanco.limiteDeSessoes) throw new Error('banco fora no teste');
+      return real.aplicarLimiteSessoesAluno(usuarioId, agora, maximo);
     },
   };
 });
 import { POST as convidarAdmin } from '../../app/api/v1/admin/convites/route';
 import { authDeTeste, cookiesDe, pedido } from '../../teste/auth';
+import { criarAdminTeste } from '../../teste/fabricas';
 import { GOOGLE, loginGoogle } from '../../teste/google';
 import { cabecalhosCom, pedirPagina } from '../../teste/paginas';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../teste/sessao';
@@ -32,6 +37,11 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
+
+// Uma rota do aluno qualquer, para ver o que a API faz com a sessão (AUTH-12 a AUTH-14).
+const rotaDeAluno = rotaAluno({ saida: z.object({ ok: z.boolean() }), executar: async () => ({ ok: true }) });
+const chamarRotaAluno = (cookie: string) =>
+  rotaDeAluno(new Request('http://localhost:3000/api/v1/teste', { headers: { cookie } }), { params: Promise.resolve({}) });
 
 const temCookieDeSessao = (resposta: Response) =>
   resposta.headers.getSetCookie().some((linha) => linha.includes('session_token=') && !linha.includes('Max-Age=0'));
@@ -251,10 +261,10 @@ describe('recusas na volta para /', () => {
 
   it('AUTH-08 se a leitura do ativo falha, o login volta para / com o aviso geral, sem 500 e sem sessão', async () => {
     const auth = await alunoSemSessao('falhaativo08@kofi.test', 'sub-08b');
-    leituraDoAtivo.falhar = true;
+    falhaNoBanco.leituraDoAtivo = true;
 
     const resposta = await loginGoogle(auth, { email: 'falhaativo08@kofi.test', sub: 'sub-08b' }, VOLTA).finally(() => {
-      leituraDoAtivo.falhar = false;
+      falhaNoBanco.leituraDoAtivo = false;
     });
 
     expect(resposta.status).toBe(302);
@@ -280,9 +290,6 @@ describe('recusas na volta para /', () => {
 describe('sessão de 30 dias e Sair', () => {
   const DIA = 24 * 3600 * 1000;
   const VOLTA = { callbackURL: '/inicio', errorCallbackURL: '/' };
-  const rotaDeAluno = rotaAluno({ saida: z.object({ ok: z.boolean() }), executar: async () => ({ ok: true }) });
-  const chamarRotaAluno = (cookie: string) =>
-    rotaDeAluno(new Request('http://localhost:3000/api/v1/teste', { headers: { cookie } }), { params: Promise.resolve({}) });
 
   async function alunoLogado(email: string) {
     const login = await loginGoogle(authDeTeste(GOOGLE), { email, sub: `sub-${email}` }, VOLTA);
@@ -336,6 +343,155 @@ describe('sessão de 30 dias e Sair', () => {
     const restantes = await obterPrisma().sessoes.findMany({ where: { usuarios: { email: 'sair17@kofi.test' } }, select: { id: true } });
     expect(restantes).toEqual([{ id: segundo.sessao.id }]);
     expect((await chamarRotaAluno(segundo.cookie)).status).toBe(200);
+  });
+});
+
+describe('limite de 2 sessões', () => {
+  const HORA = 3600 * 1000;
+  const VOLTA = { callbackURL: '/inicio', errorCallbackURL: '/' };
+  const OUTRO_DISPOSITIVO = { erro: { codigo: 'sessao_outro_dispositivo', mensagem: 'Sua conta foi acessada em outro dispositivo' } };
+
+  const sessoesDe = (email: string) =>
+    obterPrisma().sessoes.findMany({ where: { usuarios: { email } }, orderBy: { created_at: 'asc' }, select: { id: true, revogada_por_limite: true } });
+  const validasDe = (email: string) =>
+    obterPrisma().sessoes.findMany({
+      where: { usuarios: { email }, revogada_por_limite: false, expires_at: { gt: new Date() } },
+      select: { id: true },
+    });
+
+  /** Entra pelo Google num aparelho novo; devolve o cookie dele e a sessão criada. */
+  async function entrarNumAparelho(email: string) {
+    const login = await loginGoogle(authDeTeste(GOOGLE), { email, sub: `sub-${email}` }, VOLTA);
+    const sessao = await obterPrisma().sessoes.findFirstOrThrow({ where: { usuarios: { email } }, orderBy: [{ created_at: 'desc' }, { id: 'desc' }] });
+    return { cookie: cookiesDe(login), sessaoId: sessao.id };
+  }
+
+  /** Três aparelhos, um depois do outro, com 2 h e 1 h de diferença entre os dois primeiros e o terceiro. */
+  async function tresAparelhos(email: string) {
+    const primeiro = await entrarNumAparelho(email);
+    await obterPrisma().sessoes.update({ where: { id: primeiro.sessaoId }, data: { created_at: new Date(Date.now() - 2 * HORA) } });
+    const segundo = await entrarNumAparelho(email);
+    await obterPrisma().sessoes.update({ where: { id: segundo.sessaoId }, data: { created_at: new Date(Date.now() - HORA) } });
+    const terceiro = await entrarNumAparelho(email);
+    return { primeiro, segundo, terceiro };
+  }
+
+  it('AUTH-14 o 3º aparelho encerra a sessão mais antiga e mantém as duas mais recentes', async () => {
+    usarAmbienteWebDeTeste();
+    const { primeiro, segundo, terceiro } = await tresAparelhos('tres14@kofi.test');
+
+    expect(await sessoesDe('tres14@kofi.test')).toEqual([
+      { id: primeiro.sessaoId, revogada_por_limite: true },
+      { id: segundo.sessaoId, revogada_por_limite: false },
+      { id: terceiro.sessaoId, revogada_por_limite: false },
+    ]);
+    expect((await chamarRotaAluno(segundo.cookie)).status).toBe(200);
+    expect((await chamarRotaAluno(terceiro.cookie)).status).toBe(200);
+  });
+
+  it('AUTH-14 a próxima página do aparelho derrubado volta para / com o motivo, e a sessão dele some', async () => {
+    usarAmbienteWebDeTeste();
+    const { primeiro } = await tresAparelhos('pagina14@kofi.test');
+
+    const pagina = await pedirPagina('/inicio', cabecalhosCom(primeiro.cookie));
+
+    expect(pagina.headers.get('location')).toBe('http://localhost:3000/?motivo=sessao_outro_dispositivo');
+    expect(await obterPrisma().sessoes.count({ where: { id: primeiro.sessaoId } })).toBe(0);
+    // Depois disso, `/` abre normalmente e mostra o aviso pelo motivo na URL.
+    const entrada = await pedirPagina('/?motivo=sessao_outro_dispositivo', cabecalhosCom(primeiro.cookie));
+    expect(entrada.headers.get('location')).toBeNull();
+  });
+
+  it('AUTH-14 a página / aberta direto no aparelho derrubado também leva ao motivo', async () => {
+    usarAmbienteWebDeTeste();
+    const { primeiro } = await tresAparelhos('entrada14@kofi.test');
+
+    const pagina = await pedirPagina('/', cabecalhosCom(primeiro.cookie));
+
+    expect(pagina.headers.get('location')).toBe('http://localhost:3000/?motivo=sessao_outro_dispositivo');
+  });
+
+  it('AUTH-14 na API, o aparelho derrubado recebe 401 sessao_outro_dispositivo', async () => {
+    usarAmbienteWebDeTeste();
+    const { primeiro } = await tresAparelhos('api14@kofi.test');
+
+    const resposta = await chamarRotaAluno(primeiro.cookie);
+
+    expect(resposta.status).toBe(401);
+    expect(await resposta.json()).toEqual(OUTRO_DISPOSITIVO);
+  });
+
+  it.each(['/list-sessions', '/update-user', '/list-accounts', '/revoke-other-sessions'])(
+    'AUTH-14 a rota %s do Better Auth recusa o aparelho derrubado com 401',
+    async (caminho) => {
+      usarAmbienteWebDeTeste();
+      const { primeiro } = await tresAparelhos(`rota14${caminho.replaceAll('/', '-')}@kofi.test`);
+
+      const metodo = caminho.startsWith('/list') ? undefined : { corpo: { name: 'Outro Nome' } };
+      const resposta = await responderAuth(pedido(caminho, { ...metodo, cookie: primeiro.cookie }));
+
+      expect(resposta.status).toBe(401);
+      expect(await resposta.json()).toEqual(OUTRO_DISPOSITIVO);
+    },
+  );
+
+  it('AUTH-14 o aparelho derrubado consegue entrar de novo pelo Google, e aí o mais antigo dos outros sai', async () => {
+    usarAmbienteWebDeTeste();
+    const email = 'devolta14@kofi.test';
+    const { primeiro, segundo, terceiro } = await tresAparelhos(email);
+
+    const deNovo = await loginGoogle(authDeTeste(GOOGLE), { email, sub: `sub-${email}` }, { ...VOLTA, cookieDoAparelho: primeiro.cookie });
+
+    expect(deNovo.headers.get('location')).toBe('/inicio');
+    const novo = cookiesDe(deNovo);
+    expect((await chamarRotaAluno(novo)).status).toBe(200);
+    const validas = (await validasDe(email)).map(({ id }) => id);
+    expect(validas).toHaveLength(2);
+    expect(validas).not.toContain(segundo.sessaoId);
+    expect(validas).toContain(terceiro.sessaoId);
+  });
+
+  it('AUTH-14 se o limite não pode ser aplicado, a sessão nova é apagada e o login volta para / sem 500', async () => {
+    usarAmbienteWebDeTeste();
+    const email = 'falhalimite14@kofi.test';
+    await entrarNumAparelho(email);
+    await entrarNumAparelho(email);
+    falhaNoBanco.limiteDeSessoes = true;
+
+    const resposta = await loginGoogle(authDeTeste(GOOGLE), { email, sub: `sub-${email}` }, VOLTA).finally(() => {
+      falhaNoBanco.limiteDeSessoes = false;
+    });
+
+    expect(resposta.status).toBe(302);
+    expect(new URL(resposta.headers.get('location') ?? '', 'http://localhost:3000').pathname).toBe('/');
+    expect(await validasDe(email)).toHaveLength(2);
+  });
+
+  it('AUTH-15 vários logins ao mesmo tempo terminam com no máximo 2 sessões válidas, as mais recentes', async () => {
+    const email = 'paralelo15@kofi.test';
+    await entrarNumAparelho(email);
+
+    await Promise.all(Array.from({ length: 5 }, () => loginGoogle(authDeTeste(GOOGLE), { email, sub: `sub-${email}` }, VOLTA)));
+
+    const todas = await obterPrisma().sessoes.findMany({
+      where: { usuarios: { email } },
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+      select: { id: true, revogada_por_limite: true },
+    });
+    expect(todas).toHaveLength(6);
+    expect(todas.map(({ revogada_por_limite }) => revogada_por_limite)).toEqual([false, false, true, true, true, true]);
+  });
+
+  it('AUTH-16 sessões de admin não contam nem são encerradas pelo limite', async () => {
+    const email = 'admin16@kofi.test';
+    const { usuarioId } = await criarAdminTeste({ email, senha: 'senha-forte-do-admin-16' });
+    for (let vez = 0; vez < 3; vez += 1) {
+      const login = await responderAuth(pedido('/sign-in/email', { corpo: { email, password: 'senha-forte-do-admin-16' } }));
+      expect(login.status).toBe(200);
+    }
+
+    const sessoes = await obterPrisma().sessoes.findMany({ where: { usuario_id: usuarioId }, select: { revogada_por_limite: true } });
+    expect(sessoes).toEqual([{ revogada_por_limite: false }, { revogada_por_limite: false }, { revogada_por_limite: false }]);
   });
 });
 

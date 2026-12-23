@@ -28,5 +28,8 @@ export const TERMOS_VERSAO_ATUAL = '1.1';
  */
 export const SESSAO_ALUNO_VALIDADE_SEG = 2_592_000;
 
+/** Sessões válidas ao mesmo tempo por aluno; a 3ª encerra a mais antiga (NFR-017, AUTH-14). Admin não tem limite. */
+export const MAX_SESSOES_ALUNO = 2;
+
 /** Linhas por página na tela da auditoria (REQ-015 Q12, ADMAUTH-43). */
 export const LINHAS_POR_PAGINA_AUDITORIA = 50;

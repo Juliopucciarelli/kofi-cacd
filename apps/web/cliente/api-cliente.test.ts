@@ -39,6 +39,14 @@ describe('apiCliente', () => {
     expect([erro.codigo, erro.status]).toEqual(['sem_permissao', 403]);
   });
 
+  it('AUTH-14 401 sessao_outro_dispositivo leva para / com o motivo, e lança o erro', async () => {
+    responder(JSON.stringify({ erro: { codigo: 'sessao_outro_dispositivo', mensagem: 'Sua conta foi acessada em outro dispositivo' } }), 401);
+    const navegar = vi.fn();
+    const erro = await erroDe(apiCliente('/api/v1/notas', { esquema: Nota, navegar }));
+    expect([erro.codigo, erro.status]).toEqual(['sessao_outro_dispositivo', 401]);
+    expect(navegar.mock.calls).toEqual([['/?motivo=sessao_outro_dispositivo']]);
+  });
+
   it('CASCA-36 corpo de erro só com o código também vale', async () => {
     responder(JSON.stringify({ erro: { codigo: 'limite_excedido' } }), 429);
     const erro = await erroDe(apiCliente('/api/v1/notas', { esquema: Nota, navegar: vi.fn() }));

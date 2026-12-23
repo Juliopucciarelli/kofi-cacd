@@ -29,7 +29,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 - [x] **S4** Sessão de 30 dias fixos e "Sair" - AUTH-12, AUTH-13, AUTH-17
   Where: `session.expiresIn` e `disableSessionRefresh` em `auth.ts`.
   Gate also runs: os testes de ADMAUTH-09 e ADMAUTH-10 (`apps/web/servidor/auth/regras-login.integration.test.ts`).
-- [ ] **S5** Limite de 2 sessões e o aviso no aparelho derrubado - AUTH-14..16
+- [x] **S5** Limite de 2 sessões e o aviso no aparelho derrubado - AUTH-14..16
   Where:
   - `aplicarLimiteSessoesAluno` e `sessaoRevogadaPorLimite` em `sessoes-aluno.ts`; `session.create.after` e `session.additionalFields.revogadaPorLimite`;
   - `lerSessao` com o motivo, `acessoDaArea`, `rota.ts` (401 `sessao_outro_dispositivo`), `antesDoLogin` (rotas negadas por padrão, lista liberada do design);

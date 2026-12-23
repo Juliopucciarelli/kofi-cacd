@@ -35,7 +35,12 @@ export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './cons
 export { semear } from './seed/semear.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';
 export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './consultas/limites.js';
-export { buscarAtivoDoUsuario, emailDeOutroUsuario } from './consultas/sessoes-aluno.js';
+export {
+  aplicarLimiteSessoesAluno,
+  buscarAtivoDoUsuario,
+  emailDeOutroUsuario,
+  sessaoRevogadaPorLimite,
+} from './consultas/sessoes-aluno.js';
 export {
   type LicencasAtivas,
   type TransacaoCota,

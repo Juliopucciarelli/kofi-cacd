@@ -63,6 +63,8 @@ export async function apiCliente<T>(caminho: string, opcoes: OpcoesApi<T>): Prom
     const codigo = erro?.success ? erro.data.erro.codigo : 'erro_inesperado';
     // Só a sessão perdida tira o usuário da página; um login errado (credenciais_invalidas) fica na tela (ADMAUTH-03).
     if (resposta.status === 401 && codigo === 'nao_autenticado') navegar(destinoSemSessao());
+    // Sessão encerrada pelo limite de 2: a página inicial mostra por quê (AUTH-14).
+    if (resposta.status === 401 && codigo === 'sessao_outro_dispositivo') navegar('/?motivo=sessao_outro_dispositivo');
     throw new ErroApi(codigo, resposta.status);
   }
   const dados = json.ok ? esquema.safeParse(json.valor) : undefined;

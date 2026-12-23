@@ -3,7 +3,7 @@ import { RespostaErro } from '@kofi/contracts';
 import { consumirLimite, lerConfiguracao } from '@kofi/db';
 import { capturarErro } from '@kofi/integracoes';
 import type { ZodType } from 'zod';
-import { obterSessaoValida } from '../auth/sessao-valida';
+import { lerSessao } from '../auth/sessao-valida';
 import { ipDaRequisicao } from '../ip';
 import { logger } from '../log';
 
@@ -37,8 +37,10 @@ type Identificar<X> = (requisicao: Request, ip: string | null) => Promise<Identi
 /** Sessão válida com o papel da rota; o papel vem do banco (BASE-31 a BASE-34, N4). 120 por minuto por usuário (BASE-39). */
 function porPapel(papel: Papel): Identificar<ContextoComSessao> {
   return async (requisicao) => {
-    const sessao = await obterSessaoValida(requisicao.headers);
-    if (!sessao) return { recusa: respostaDeErro('nao_autenticado') };
+    const leitura = await lerSessao(requisicao.headers);
+    // A sessão encerrada pelo limite diz por quê; o apiCliente leva o aluno a `/` com o aviso (AUTH-14).
+    if (leitura.tipo === 'nenhuma') return { recusa: respostaDeErro(leitura.motivo ?? 'nao_autenticado') };
+    const { sessao } = leitura;
     const usuarioId = sessao.user.id;
     if (sessao.user.papel !== papel) return { recusa: respostaDeErro('sem_permissao'), usuarioId };
     return {

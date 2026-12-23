@@ -20,6 +20,7 @@ export {
   TENTATIVAS_ANTES_DO_BLOQUEIO,
   TERMOS_VERSAO_ATUAL,
   SESSAO_ALUNO_VALIDADE_SEG,
+  MAX_SESSOES_ALUNO,
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
 export {

@@ -75,6 +75,10 @@ export function criarAuth(ambiente: AmbienteWeb) {
       // 30 dias desde o login, e o uso não estende o prazo (AUTH-12).
       expiresIn: SESSAO_ALUNO_VALIDADE_SEG,
       disableSessionRefresh: true,
+      // Marcada pelo limite de 2 sessões do aluno; quem lê a sessão mostra o motivo (AUTH-14).
+      additionalFields: {
+        revogadaPorLimite: { type: 'boolean', fieldName: 'revogada_por_limite', input: false, required: false, defaultValue: false },
+      },
     },
     account: {
       modelName: 'contas',

@@ -25,6 +25,7 @@ describe('ErroDominio', () => {
       'nao_encontrado',
       'sem_acesso',
       'sem_permissao',
+      'sessao_outro_dispositivo',
       'ultimo_admin_ativo',
     ]);
   });

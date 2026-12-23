@@ -25,6 +25,11 @@ describe('motivo em /', () => {
     expect(screen.getByText('Você não tem acesso a esta área.')).toBeTruthy();
   });
 
+  it('AUTH-14 motivo=sessao_outro_dispositivo mostra "Sua conta foi acessada em outro dispositivo"', () => {
+    abrir('?motivo=sessao_outro_dispositivo');
+    expect(screen.getByText('Sua conta foi acessada em outro dispositivo')).toBeTruthy();
+  });
+
   it.each(['<b>invasor</b>', 'qualquer_coisa', 'constructor'])('CASCA-45 motivo fora do catálogo (%s) não mostra Aviso nem o valor', (motivo) => {
     const { container } = abrir(`?motivo=${encodeURIComponent(motivo)}`);
     expect(container.querySelector('[data-tipo]')).toBeNull();

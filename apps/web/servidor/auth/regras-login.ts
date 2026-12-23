@@ -5,6 +5,7 @@ import {
   registrarAtividadeAdmin,
   registrarFalhaLogin,
   registrarLoginOk,
+  sessaoRevogadaPorLimite,
   type UsuarioParaLogin,
 } from '@kofi/db';
 import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api';
@@ -47,13 +48,24 @@ async function conferirAntesDaSenha(corpo: unknown, agora: Date): Promise<void> 
   if (!usuario.ativo) throw await erroDoDesativado(usuario, login.senha);
 }
 
+/**
+ * Rotas do Better Auth que a sessão encerrada pelo limite ainda pode chamar: a leitura do servidor
+ * (`lerSessao` precisa dela para dar o motivo), entrar de novo, sair e a página de erro. Todo o resto
+ * é negado por padrão, inclusive rotas que uma versão nova trouxer (AUTH-14).
+ */
+function liberadaComSessaoRevogada(caminho: string): boolean {
+  return ['/get-session', '/sign-out', '/error'].includes(caminho) || caminho.startsWith('/sign-in/') || caminho.startsWith('/callback/');
+}
+
 export const antesDoLogin = createAuthMiddleware(async (ctx) => {
   const agora = new Date();
   if (ctx.path === CAMINHO_LOGIN) return conferirAntesDaSenha(ctx.body, agora);
   if (SEM_ATIVIDADE.some((caminho) => ctx.path.startsWith(caminho))) return;
   // Toda leitura de sessão passa aqui, a do servidor e a das rotas /api/auth/*: 8 h parada apaga a do admin (ADMAUTH-10).
   const token = await ctx.getSignedCookie(ctx.context.authCookies.sessionToken.name, ctx.context.secret);
-  if (token) await registrarAtividadeAdmin(token, agora);
+  if (!token) return;
+  if (!liberadaComSessaoRevogada(ctx.path) && (await sessaoRevogadaPorLimite(token))) throw erroDoLogin('sessao_outro_dispositivo');
+  await registrarAtividadeAdmin(token, agora);
 });
 
 /** Senha errada de admin ativo conta para o bloqueio; a 5ª já responde que bloqueou (ADMAUTH-04). */

@@ -36,24 +36,37 @@ function simularGoogle(perfil: PerfilGoogle): void {
   });
 }
 
+/** Como o navegador guarda: o cookie mais novo vence pelo nome, e o apagado (valor vazio) sai. */
+function juntarCookies(...listas: (string | undefined)[]): string {
+  const porNome = new Map<string, string>();
+  for (const par of listas.flatMap((lista) => (lista ? lista.split('; ') : []))) {
+    const [nome = '', valor = ''] = par.split(/=(.*)/s);
+    if (valor === '') porNome.delete(nome);
+    else porNome.set(nome, valor);
+  }
+  return [...porNome].map(([nome, valor]) => `${nome}=${valor}`).join('; ');
+}
+
 /**
  * Faz o fluxo Google inteiro, com a troca do código respondida no lugar do Google, sem rede. Começa em
- * /sign-in/social, ou em /link-social quando recebe o cookie de uma sessão. `name: undefined` tira o
- * nome do ID token.
+ * /sign-in/social, ou em /link-social quando recebe o cookie de uma sessão em `sessao`. `cookieDoAparelho`
+ * é o cookie que o navegador já tem (uma sessão antiga, por exemplo) e vai junto num login comum.
+ * `name: undefined` tira o nome do ID token.
  */
 export async function loginGoogle(
   auth: ReturnType<typeof authDeTeste>,
   perfil: PerfilGoogle | string,
-  opcoes: { sessao?: string; callbackURL?: string; errorCallbackURL?: string } = {},
+  opcoes: { sessao?: string; cookieDoAparelho?: string; callbackURL?: string; errorCallbackURL?: string } = {},
 ): Promise<Response> {
   simularGoogle(typeof perfil === 'string' ? { email: perfil } : perfil);
-  const { sessao, callbackURL = '/', errorCallbackURL } = opcoes;
+  const { sessao, cookieDoAparelho, callbackURL = '/', errorCallbackURL } = opcoes;
   const caminho = sessao ? '/link-social' : '/sign-in/social';
   const corpo = { provider: 'google', callbackURL, ...(errorCallbackURL ? { errorCallbackURL } : {}) };
-  const inicio = await auth.handler(pedido(caminho, { corpo, cookie: sessao }));
+  const jaNoNavegador = sessao ?? cookieDoAparelho;
+  const inicio = await auth.handler(pedido(caminho, { corpo, cookie: jaNoNavegador }));
   if (!inicio.ok) return inicio;
   const { url } = (await inicio.json()) as { url: string };
   const estado = new URL(url).searchParams.get('state') ?? '';
-  const cookie = [sessao, cookiesDe(inicio)].filter(Boolean).join('; ');
+  const cookie = juntarCookies(jaNoNavegador, cookiesDe(inicio));
   return auth.handler(pedido(`/callback/google?code=codigo-falso&state=${estado}`, { cookie }));
 }

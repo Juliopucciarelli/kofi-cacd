@@ -105,6 +105,10 @@ describe('primeiro admin pelas variáveis de ambiente', () => {
 
     usarAmbienteWebDeTeste();
     vi.stubEnv('NEXT_RUNTIME', 'nodejs');
+    // O caso é "sem as variáveis": um .env local com ADMIN_* não pode decidir o resultado.
+    vi.stubEnv('ADMIN_EMAIL', undefined);
+    vi.stubEnv('ADMIN_SENHA', undefined);
+    vi.stubEnv('ADMIN_NOME', undefined);
     await expect(register()).resolves.toBeUndefined();
     expect(await admins()).toEqual([]);
   });

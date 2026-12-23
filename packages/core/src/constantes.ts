@@ -19,5 +19,8 @@ export const CONVITE_ADMIN_VALIDADE_SEG = 172_800;
 /** Validade do link de redefinição de senha, em segundos: 1 hora (REQ-015 Q2, ADMAUTH-25). */
 export const REDEFINICAO_SENHA_VALIDADE_SEG = 3600;
 
+/** Versão dos Termos de Uso que o cadastro do aluno grava como aceita: a v1.1 dos textos jurídicos (AUTH-03). */
+export const TERMOS_VERSAO_ATUAL = '1.1';
+
 /** Linhas por página na tela da auditoria (REQ-015 Q12, ADMAUTH-43). */
 export const LINHAS_POR_PAGINA_AUDITORIA = 50;

@@ -2,9 +2,9 @@ import { obterPrisma, semear } from '@kofi/db';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { authDeTeste, cookiesDe, pedido } from '../../teste/auth';
 import { criarAdminTeste } from '../../teste/fabricas';
+import { GOOGLE, loginGoogle } from '../../teste/google';
 
 const SENHA = 'senha-forte-do-admin-123';
-const GOOGLE = { GOOGLE_CLIENT_ID: 'id-falso.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'segredo-falso' };
 
 // Os limites de login e de API vêm de configuracoes.
 beforeAll(async () => {
@@ -14,45 +14,6 @@ beforeAll(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
-function jwtSemAssinatura(dados: Record<string, unknown>): string {
-  const parte = (valor: unknown) => Buffer.from(JSON.stringify(valor)).toString('base64url');
-  return `${parte({ alg: 'none', typ: 'JWT' })}.${parte(dados)}.`;
-}
-
-/**
- * Faz o fluxo Google inteiro, com a troca do código respondida aqui no lugar do Google, sem rede.
- * Começa em /sign-in/social, ou em /link-social quando recebe o cookie de uma sessão.
- */
-async function loginGoogle(auth: ReturnType<typeof authDeTeste>, email: string, sessao?: string): Promise<Response> {
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (entrada) => {
-    const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
-    if (!url.startsWith('https://oauth2.googleapis.com/token')) throw new Error(`rede bloqueada no teste: ${url}`);
-    const agora = Math.floor(Date.now() / 1000);
-    return Response.json({
-      access_token: 'token-de-acesso-falso',
-      expires_in: 3600,
-      token_type: 'Bearer',
-      id_token: jwtSemAssinatura({
-        iss: 'https://accounts.google.com',
-        aud: GOOGLE.GOOGLE_CLIENT_ID,
-        sub: `google-${email}`,
-        email,
-        email_verified: true,
-        name: 'Aluno Google',
-        iat: agora,
-        exp: agora + 3600,
-      }),
-    });
-  });
-  const caminho = sessao ? '/link-social' : '/sign-in/social';
-  const inicio = await auth.handler(pedido(caminho, { corpo: { provider: 'google', callbackURL: '/' }, cookie: sessao }));
-  if (!inicio.ok) return inicio;
-  const { url } = (await inicio.json()) as { url: string };
-  const estado = new URL(url).searchParams.get('state') ?? '';
-  const cookie = [sessao, cookiesDe(inicio)].filter(Boolean).join('; ');
-  return auth.handler(pedido(`/callback/google?code=codigo-falso&state=${estado}`, { cookie }));
-}
 
 describe('Better Auth', () => {
   it('BASE-18 guarda o hash Argon2id da senha do admin em contas, e usuarios não tem coluna de senha', async () => {
@@ -121,7 +82,7 @@ describe('Better Auth', () => {
     const login = await auth.handler(pedido('/sign-in/email', { corpo: { email: 'admin26v@kofi.test', password: SENHA } }));
     expect(login.status).toBe(200);
 
-    const vinculo = await loginGoogle(auth, 'admin26v@kofi.test', cookiesDe(login));
+    const vinculo = await loginGoogle(auth, 'admin26v@kofi.test', { sessao: cookiesDe(login) });
     expect(vinculo.status).toBe(302);
     expect(vinculo.headers.get('location')).toContain('unable_to_link_account');
     expect(await obterPrisma().contas.findMany({ where: { usuario_id: usuarioId }, select: { provider_id: true } })).toEqual([

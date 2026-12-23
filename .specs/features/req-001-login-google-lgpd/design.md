@@ -166,18 +166,18 @@ O cadastro por e-mail e senha está desligado (`disableSignUp: true`) e os admin
 - **Todo leitor entrega o motivo antes de a sessão sumir**, porque `lerSessao` a apaga na primeira leitura:
   - páginas da área do aluno (`acessoDaArea`, proxy e layout): redirecionam para `/?motivo=sessao_outro_dispositivo` (o tipo `Redirecionar` ganha esse destino);
   - `/api/v1` (`rotaAluno`/`rotaAdmin`, que passam a chamar `lerSessao`): respondem 401 com `sessao_outro_dispositivo`, e o `apiCliente` navega para `/?motivo=sessao_outro_dispositivo`;
-  - página `/` aberta direto: chama `lerSessao` e mostra o aviso quando o motivo vem dela.
+  - página `/` aberta direto: o proxy chama `lerSessao` e redireciona para `/?motivo=sessao_outro_dispositivo` quando o motivo vem dela.
   Daí em diante o motivo viaja na URL, e `AvisoDoMotivo` o mostra.
 
 ### Página de entrada `/`
 
 - **Location**: `apps/web/app/page.tsx` (Server Component), `apps/web/app/_publico/botao-google.tsx` (client), `apps/web/app/_publico/rodape-juridico.tsx`
-- **Comportamento**: usa `lerSessao`. Com sessão válida, redireciona pelo papel (`/inicio` ou `/admin`; AUTH-10). Sem sessão: título, subtítulo, `BotaoGoogle`, aviso legal com os dois links, `RodapeJuridico` (AUTH-01); `AvisoDoMotivo` como hoje; o aviso de `sessao_outro_dispositivo` quando o motivo vem de `lerSessao`; e `Aviso` com `MENSAGENS[chaveDoAvisoDeEntrada(searchParams)]` quando houver `?error`.
+- **Comportamento**: a página é síncrona e não lê a sessão. O proxy (`decidirAcessoPagina`) trata `/` à parte: com sessão válida, redireciona pelo papel (`/inicio` ou `/admin`; AUTH-10); com a sessão revogada, para `/?motivo=sessao_outro_dispositivo` (S5). Sem sessão: título, subtítulo, `BotaoGoogle`, aviso legal com os dois links, `RodapeJuridico` (AUTH-01); `AvisoDoMotivo` como hoje; o aviso de `sessao_outro_dispositivo` quando o motivo vem de `lerSessao`; e `Aviso` com `MENSAGENS[chaveDoAvisoDeEntrada(searchParams)]` quando houver `?error`.
 - `BotaoGoogle` chama `entrarComGoogle()` (`apps/web/cliente/sessao.ts`): `apiCliente('/api/auth/sign-in/social', { metodo: 'POST', corpo: { provider: 'google', callbackURL: '/inicio', errorCallbackURL: '/' } })` e navega para a `url` devolvida (AUTH-02). Enquanto envia, o botão fica desabilitado; uma falha mostra o erro do catálogo por `useFeedback`.
 
 ### Páginas jurídicas
 
-- **Location**: `apps/web/app/(juridico)/{termos,privacidade,reembolso}/page.tsx`, `apps/web/app/(juridico)/_textos/{termos,privacidade,reembolso}.ts`, `apps/web/app/(juridico)/_componentes/documento-juridico.tsx`
+- **Location**: `apps/web/app/(publico)/{termos,privacidade,reembolso}/page.tsx`, `apps/web/app/(publico)/_textos/{termos,privacidade,reembolso}.ts`, `apps/web/app/(publico)/_componentes/documento-juridico.tsx` (o grupo `(publico)` é o lugar das páginas sem login em `frontend.md`)
 - **Conteúdo**: cada `_textos/*.ts` exporta o documento como uma lista de blocos (`titulo`, `subtitulo`, `paragrafo`, `item`, `tabela`), transcrita do `.docx` v1.1 uma única vez. `DocumentoJuridico` renderiza os blocos com os componentes de texto do design system, e a página traz o link para `/` e o `RodapeJuridico` (AUTH-20).
 - **Prova de AUTH-19**: o teste extrai o texto de `word/document.xml` de cada `.docx` em `docs/engenharia/Documentos_Juridicos_Kofi/` (um leitor de zip mínimo com `node:zlib`, só no teste) e compara, parágrafo por parágrafo, com o texto renderizado. Assim, uma divergência entre o `.docx` e a página quebra o teste.
 

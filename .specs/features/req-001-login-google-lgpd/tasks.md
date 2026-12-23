@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
 ## Slices
 
-- [ ] **S1** Entrar com Google pela página `/`: cadastro com aceite, numa transação - AUTH-01..03, AUTH-10, AUTH-22
+- [x] **S1** Entrar com Google pela página `/`: cadastro com aceite, numa transação - AUTH-01..03, AUTH-10, AUTH-22
   Where:
   - `packages/core/src/constantes.ts` (`TERMOS_VERSAO_ATUAL`, `SESSAO_ALUNO_VALIDADE_SEG`, `MAX_SESSOES_ALUNO`);
   - `apps/web/servidor/auth/auth.ts` (`transaction: true`, `user.additionalFields` com `fieldName`, `databaseHooks.user.create.before`) e `apps/web/servidor/auth/regras-aluno.ts`;
@@ -35,7 +35,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
   Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/servidor/acesso/*.test.ts`, `packages/core/src/erros.test.ts`, `ferramentas/*.test.ts`, os testes de ADMAUTH em `apps/web/servidor/auth/`.
 - [ ] **S6** Termos, Privacidade e Reembolso públicos - AUTH-19, AUTH-20, AUTH-23
-  Where: `apps/web/app/(juridico)/` (páginas, `_textos/*.ts`, `_componentes/documento-juridico.tsx`), `ROTAS_PUBLICAS`; o teste de AUTH-19 lê os `.docx` de `docs/engenharia/Documentos_Juridicos_Kofi/` com um leitor de zip mínimo (`node:zlib`) dentro do próprio teste.
+  Where: `apps/web/app/(publico)/` (páginas, `_textos/*.ts`, `_componentes/documento-juridico.tsx`), `ROTAS_PUBLICAS`; o teste de AUTH-19 lê os `.docx` de `docs/engenharia/Documentos_Juridicos_Kofi/` com um leitor de zip mínimo (`node:zlib`) dentro do próprio teste.
   - **AUTH-23:** um teste confere os alvos de toque (classes de tamanho mínimo) e a ausência de largura fixa maior que a tela; a medida real a 360px é a C1.
 
 ## Checks
@@ -48,6 +48,6 @@ Proof: walk feito pelo dono com `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` pree
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** S1, BASE-52 (`app/layout.test.tsx`) trocou o placeholder `<h1>Kofi CACD</h1>` pelo título de AUTH-01; o dono, à pergunta "Posso trocar essa asserção do BASE-52 de "Kofi CACD" para "Entre na sua conta"?", respondeu "Sim". Antes da S1, o teste ADMAUTH-39 passou a limpar as variáveis ADMIN_* (dono: "sim e sim").
 **Dispatched:** none
 **Walked:** none

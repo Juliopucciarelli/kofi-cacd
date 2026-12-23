@@ -4,6 +4,7 @@ import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { aoRedefinirSenha, enviarLinkRedefinicao } from './redefinicao';
+import { regrasDoAluno } from './regras-aluno';
 import { antesDoLogin, depoisDoLogin } from './regras-login';
 import { hashSenha, verificarSenha } from './senha';
 
@@ -26,7 +27,9 @@ export function criarAuth(ambiente: AmbienteWeb) {
   return betterAuth({
     baseURL: ambiente.BETTER_AUTH_URL,
     secret: ambiente.BETTER_AUTH_SECRET,
-    database: prismaAdapter(obterPrisma(), { provider: 'postgresql' }),
+    // Com transação, usuário e conta Google são gravados juntos: sem ela, o runWithTransaction do
+    // Better Auth grava um de cada vez (AUTH-22).
+    database: prismaAdapter(obterPrisma(), { provider: 'postgresql', transaction: true }),
     // O Prisma gera o id em UUID v7 (@default(uuid(7)), AD-001).
     advanced: { database: { generateId: false } },
     user: {
@@ -42,6 +45,9 @@ export function criarAuth(ambiente: AmbienteWeb) {
       additionalFields: {
         papel: { type: 'string', input: false, required: false, defaultValue: 'aluno' },
         ativo: { type: 'boolean', input: false, required: false, defaultValue: true },
+        // Gravados só pelo hook do cadastro do aluno (AUTH-03).
+        termosVersaoAceita: { type: 'string', fieldName: 'termos_versao_aceita', input: false, required: false },
+        termosAceitoEm: { type: 'date', fieldName: 'termos_aceito_em', input: false, required: false },
       },
     },
     session: {
@@ -110,6 +116,8 @@ export function criarAuth(ambiente: AmbienteWeb) {
     },
     // Regras do login do Admin (req-015, design.md "Hooks de login").
     hooks: { before: antesDoLogin, after: depoisDoLogin },
+    // Regras do login do aluno pelo Google (req-001).
+    databaseHooks: regrasDoAluno,
     ...(google ? { socialProviders: google } : {}),
   });
 }

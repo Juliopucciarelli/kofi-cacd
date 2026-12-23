@@ -17,6 +17,7 @@ export {
   REDEFINICAO_SENHA_VALIDADE_SEG,
   RESERVA_IA_SEG,
   TENTATIVAS_ANTES_DO_BLOQUEIO,
+  TERMOS_VERSAO_ATUAL,
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
 export {

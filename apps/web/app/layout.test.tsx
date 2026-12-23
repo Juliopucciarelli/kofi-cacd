@@ -21,7 +21,8 @@ it('BASE-52 a página raiz sai com <html lang="pt-BR">', () => {
     </LayoutRaiz>,
   );
   expect(html).toMatch(/^<html lang="pt-BR">/);
-  expect(html).toContain('<h1>Kofi CACD</h1>');
+  // A página raiz é a entrada do aluno (req-001, AUTH-01); o dono autorizou trocar o placeholder.
+  expect(html).toMatch(/<h1 [^>]*>Entre na sua conta<\/h1>/);
 });
 
 it('CASCA-04 o layout raiz carrega Source Sans 3 e Source Serif 4 e aplica font-sans e text-texto sobre fundo no body', () => {

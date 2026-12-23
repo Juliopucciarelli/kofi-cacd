@@ -28,8 +28,16 @@ export async function acessoDaArea(area: Area, headers: Headers): Promise<{ tipo
   return { tipo: 'seguir', sessao };
 }
 
-/** Decide se uma página segue ou redireciona. Rota pública não consulta o banco. */
+/** Página de entrada: quem já entrou vai para a página inicial da própria área (AUTH-10). */
+async function decidirEntrada(headers: Headers): Promise<{ tipo: 'seguir' } | Redirecionar> {
+  const sessao = await obterSessaoValida(headers);
+  if (!sessao) return { tipo: 'seguir' };
+  return { tipo: 'redirecionar', para: sessao.user.papel === 'admin' ? '/admin' : '/inicio' };
+}
+
+/** Decide se uma página segue ou redireciona. Rota pública não consulta o banco, salvo a entrada `/`. */
 export async function decidirAcessoPagina(caminho: string, headers: Headers): Promise<{ tipo: 'seguir' } | Redirecionar> {
+  if (caminho === '/') return decidirEntrada(headers);
   if (ehPublica(caminho)) return { tipo: 'seguir' };
   const acesso = await acessoDaArea(areaDoCaminho(caminho), headers);
   return acesso.tipo === 'seguir' ? { tipo: 'seguir' } : acesso;

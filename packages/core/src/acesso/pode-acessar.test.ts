@@ -127,3 +127,85 @@ describe('podeAcessar: Passaportes e avulsos', () => {
     }
   });
 });
+
+describe('podeAcessar: cotas do Free', () => {
+  it('ACESSO-21 o item já contado abre sem contar de novo, mesmo com o limite atingido ou passado', () => {
+    for (const recurso of [apostila, questao('mesma_banca'), questao('inedita'), baralho]) {
+      expect(podeAcessar({ licencas: FREE, recurso, consumo: consumo(8, true) })).toEqual(LIBERADO);
+      expect(podeAcessar({ licencas: FREE, recurso, consumo: consumo(12, true) })).toEqual(LIBERADO);
+    }
+  });
+
+  it('ACESSO-22 com a licença do módulo, nenhum item pede consumo nem manda contar', () => {
+    const pares: [string, Recurso][] = [
+      ['AVULSO_APOSTILAS', apostila],
+      ['AVULSO_QUESTOES', questao('mesma_banca')],
+      ['AVULSO_QUESTOES', questao('inedita')],
+      ['AVULSO_FLASHCARDS', baralho],
+    ];
+    for (const [codigo, recurso] of pares) {
+      expect(decidir(com(codigo), recurso)).toEqual(LIBERADO);
+      expect(podeAcessar({ licencas: com(codigo), recurso, consumo: consumo(3) })).toEqual(LIBERADO);
+    }
+  });
+
+  it('ACESSO-24 a questão pede a cota da sua origem: mesma_banca e inedita têm chaves separadas', () => {
+    expect(decidir(FREE, questao('mesma_banca'))).toEqual({ precisaConsumo: { chave: 'questao_mesma_banca', recursoId: ID } });
+    expect(decidir(FREE, questao('inedita'))).toEqual({ precisaConsumo: { chave: 'questao_inedita', recursoId: ID } });
+    expect(podeAcessar({ licencas: FREE, recurso: questao('inedita'), consumo: { jaContado: false, contados: 39, limite: 40 } })).toEqual({
+      permitido: true,
+      contar: true,
+    });
+    expect(podeAcessar({ licencas: FREE, recurso: questao('inedita'), consumo: { jaContado: false, contados: 40, limite: 40 } })).toEqual({
+      permitido: false,
+      motivo: 'cota_free_esgotada',
+    });
+  });
+
+  it('ACESSO-25 sem licença de questões, a questão cacd_oficial é recusada com o motivo cacd_oficial e não pede consumo', () => {
+    const recusa = { permitido: false, motivo: 'cacd_oficial' };
+    for (const licencas of [FREE, com('AVULSO_APOSTILAS', 'AVULSO_FLASHCARDS')]) {
+      expect(decidir(licencas, questao('cacd_oficial'))).toEqual(recusa);
+      expect(podeAcessar({ licencas, recurso: questao('cacd_oficial'), consumo: consumo(0) })).toEqual(recusa);
+    }
+  });
+
+  it('ACESSO-26 sem Passaporte nem AVULSO_QUESTOES, o Treino Livre é recusado com o motivo plano', () => {
+    for (const licencas of [FREE, com('AVULSO_APOSTILAS', 'AVULSO_FLASHCARDS', 'AVULSO_ATUALIDADES', 'AVULSO_IDIOMAS_4', 'AVULSO_DISCURSIVAS')]) {
+      expect(decidir(licencas, treinoLivre)).toEqual(RECUSADO_PLANO);
+    }
+  });
+
+  it('ACESSO-27 o baralho pede a cota "baralho" com o id do subtópico e conta até o limite', () => {
+    expect(decidir(FREE, baralho)).toEqual({ precisaConsumo: { chave: 'baralho', recursoId: ID } });
+    expect(podeAcessar({ licencas: FREE, recurso: baralho, consumo: consumo(7) })).toEqual({ permitido: true, contar: true });
+    expect(podeAcessar({ licencas: FREE, recurso: baralho, consumo: consumo(8) })).toEqual({ permitido: false, motivo: 'cota_free_esgotada' });
+  });
+
+  it('ACESSO-28 sem licença de Atualidades, o dossiê amostra_free abre sem cota e os outros são recusados com o motivo plano', () => {
+    expect(decidir(FREE, { ...dossie, amostraFree: true })).toEqual(LIBERADO);
+    expect(decidir(FREE, dossie)).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-34 sem licença que cubra, o simulado sem simulado_free é recusado com o motivo plano', () => {
+    for (const nivel of ['iniciante', 'avancado'] as const) {
+      expect(decidir(FREE, simulado(nivel))).toEqual(RECUSADO_PLANO);
+      expect(decidir(com('AVULSO_APOSTILAS', 'AVULSO_QUESTOES'), simulado(nivel))).toEqual(RECUSADO_PLANO);
+    }
+  });
+
+  it('ACESSO-35 os erros do simulado no Caderno de Erros abrem com Passaporte, o pacote do nível ou a compra unitária, e só com eles', () => {
+    const erros = (nivel: 'iniciante' | 'avancado'): Recurso => ({ tipo: 'erros_simulado_caderno', simuladoId: ID, nivel, concursoId: CONCURSO });
+    for (const nivel of ['iniciante', 'avancado'] as const) {
+      expect(decidir(com('PASSAPORTE_INICIANTE'), erros(nivel))).toEqual(LIBERADO);
+      expect(decidir(com('PASSAPORTE_AVANCADO'), erros(nivel))).toEqual(LIBERADO);
+      expect(decidir({ produtos: [], simuladosComprados: [ID] }, erros(nivel))).toEqual(LIBERADO);
+      expect(decidir(FREE, erros(nivel))).toEqual(RECUSADO_PLANO);
+      expect(decidir({ produtos: [], simuladosComprados: ['0193f6a0-0000-7000-8000-0000000b0002'] }, erros(nivel))).toEqual(RECUSADO_PLANO);
+    }
+    expect(decidir(com('AVULSO_SIM_INI_CICLO'), erros('iniciante'))).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_SIM_INI_CICLO'), erros('avancado'))).toEqual(RECUSADO_PLANO);
+    expect(decidir(com('AVULSO_SIM_ADV_CICLO'), erros('avancado'))).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_SIM_ADV_CICLO'), erros('iniciante'))).toEqual(RECUSADO_PLANO);
+  });
+});

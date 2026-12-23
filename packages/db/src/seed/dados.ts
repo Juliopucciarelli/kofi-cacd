@@ -100,6 +100,7 @@ export const PARAMETROS: { chave: string; concurso: 'CACD' | null; valor: unknow
   { chave: 'free_apostilas', concurso: null, valor: 8, descricao: 'Apostilas liberadas no plano Free' },
   { chave: 'free_questoes_mesma_banca', concurso: null, valor: 40, descricao: 'Questões da banca do concurso liberadas no plano Free' },
   { chave: 'free_questoes_inedita', concurso: null, valor: 40, descricao: 'Questões inéditas liberadas no plano Free' },
+  { chave: 'free_baralhos', concurso: null, valor: 8, descricao: 'Baralhos de flashcards à escolha liberados no plano Free' },
   { chave: 'free_dossies_atualidades', concurso: null, valor: 1, descricao: 'Dossiês de atualidades liberados no plano Free' },
   { chave: 'free_rodadas_idiomas_por_frente', concurso: null, valor: 3, descricao: 'Rodadas de idiomas por frente no plano Free' },
   { chave: 'free_discursivas', concurso: null, valor: 2, descricao: 'Discursivas corrigidas no plano Free' },

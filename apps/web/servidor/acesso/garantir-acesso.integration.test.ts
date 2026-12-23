@@ -2,7 +2,7 @@ import { ErroDominio, gerarId } from '@kofi/core';
 import { obterPrisma, semear } from '@kofi/db';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { criarAluno, darLicenca, idDoCacd } from '../../teste/acesso';
+import { consumoDe, criarAluno, darLicenca, idDoCacd } from '../../teste/acesso';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../teste/sessao';
 import { rotaAluno } from '../rotas/rota';
 import { garantirAcesso } from './garantir-acesso';
@@ -26,8 +26,6 @@ async function recusaDe(promessa: Promise<void>): Promise<ErroDominio> {
   expect(erro).toBeInstanceOf(ErroDominio);
   return erro as ErroDominio;
 }
-
-const consumoDe = (usuarioId: string) => obterPrisma().consumo_free.findMany({ where: { usuario_id: usuarioId } });
 
 beforeAll(async () => {
   await semear(obterPrisma());

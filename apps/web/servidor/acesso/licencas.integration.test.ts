@@ -1,25 +1,13 @@
-import { ErroDominio } from '@kofi/core';
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { comprarSimulado, criarAluno, criarSimulado, darLicenca, idDoCacd } from '../../teste/acesso';
-import { garantirAcesso, type PedidoAcesso } from './garantir-acesso';
-import { recursoDoSimulado } from './recursos';
+import { comprarSimulado, criarAluno, criarSimulado, darLicenca, idDoCacd, resultadoDoAcesso as resultado } from '../../teste/acesso';
+import type { PedidoAcesso } from './garantir-acesso';
+import { recursoDoSimulado, recursoDosErrosDoSimulado } from './recursos';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 let cacd: string;
 let sequencia = 0;
 const novoEmail = () => `licenca${(sequencia += 1)}@kofi.test`;
-
-/** 'liberado' ou o motivo da recusa. */
-async function resultado(pedido: PedidoAcesso): Promise<string> {
-  try {
-    await garantirAcesso(pedido);
-    return 'liberado';
-  } catch (erro) {
-    if (!(erro instanceof ErroDominio)) throw erro;
-    return String(erro.detalhes?.motivo);
-  }
-}
 
 async function simuladoIniciante(): Promise<PedidoAcesso['recurso']> {
   return recursoDoSimulado(await criarSimulado(cacd, 'iniciante'));
@@ -88,5 +76,17 @@ describe('licenças que valem', () => {
     const simulado = await criarSimulado(cacd, 'avancado');
     await comprarSimulado(usuarioId, simulado, null);
     expect(await resultado({ usuarioId, recurso: recursoDoSimulado(simulado) })).toBe('liberado');
+  });
+
+  it('ACESSO-35 os erros do simulado no Caderno de Erros abrem com a compra confirmada dele ou o pacote do nível, e não com a compra pendente', async () => {
+    const [confirmado, pendente, doPacote] = [await criarAluno(novoEmail()), await criarAluno(novoEmail()), await criarAluno(novoEmail())];
+    const simulado = await criarSimulado(cacd, 'avancado');
+    await comprarSimulado(confirmado, simulado, 'confirmado');
+    await comprarSimulado(pendente, simulado, 'pendente');
+    await darLicenca({ usuarioId: doPacote, concursoId: cacd, produto: 'AVULSO_SIM_ADV_CICLO' });
+    const recurso = recursoDosErrosDoSimulado(simulado);
+    expect(await resultado({ usuarioId: confirmado, recurso })).toBe('liberado');
+    expect(await resultado({ usuarioId: doPacote, recurso })).toBe('liberado');
+    expect(await resultado({ usuarioId: pendente, recurso })).toBe('plano');
   });
 });

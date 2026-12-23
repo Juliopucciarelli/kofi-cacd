@@ -37,7 +37,7 @@ describe('pnpm db:seed', () => {
     const prisma = obterPrisma();
     await semear(prisma);
 
-    expect(await contagens()).toEqual({ concursos: 2, bancas: 4, editais: 1, precos: 12, configuracoes: 17, feriados: 10 });
+    expect(await contagens()).toEqual({ concursos: 2, bancas: 4, editais: 1, precos: 12, configuracoes: 18, feriados: 10 });
     expect((await prisma.concursos.findMany({ orderBy: { sigla: 'asc' } })).map((c) => c.sigla)).toEqual(['CACD', 'TJSP_ESCREVENTE']);
     expect((await prisma.bancas.findMany({ orderBy: { sigla: 'asc' } })).map((b) => b.sigla)).toEqual(['CEBRASPE', 'IADES', 'KOFI', 'VUNESP']);
 

@@ -28,7 +28,7 @@ export type Recurso = Base &
   );
 
 /** Valor de `consumo_free.recurso`: cada chave tem o seu limite. */
-export type ChaveCota = 'apostila';
+export type ChaveCota = 'apostila' | 'questao_mesma_banca' | 'questao_inedita' | 'baralho';
 
 export type MotivoRecusa = 'plano' | 'cota_free_esgotada' | 'cacd_oficial';
 
@@ -41,4 +41,7 @@ export interface LicencasDoAluno {
 /** De qual chave de `configuracoes` vem o limite de cada cota. */
 export const CONFIG_DO_LIMITE = {
   apostila: 'free_apostilas',
+  questao_mesma_banca: 'free_questoes_mesma_banca',
+  questao_inedita: 'free_questoes_inedita',
+  baralho: 'free_baralhos',
 } as const satisfies Record<ChaveCota, string>;

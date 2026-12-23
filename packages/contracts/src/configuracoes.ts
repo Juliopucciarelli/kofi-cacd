@@ -17,6 +17,7 @@ export const ESQUEMAS_CONFIGURACAO = {
   free_apostilas: inteiroNaoNegativo,
   free_questoes_mesma_banca: inteiroNaoNegativo,
   free_questoes_inedita: inteiroNaoNegativo,
+  free_baralhos: inteiroNaoNegativo,
   free_dossies_atualidades: inteiroNaoNegativo,
   free_rodadas_idiomas_por_frente: inteiroNaoNegativo,
   free_discursivas: inteiroNaoNegativo,

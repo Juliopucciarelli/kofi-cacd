@@ -1,6 +1,24 @@
+import { ErroDominio } from '@kofi/core';
 import { obterPrisma } from '@kofi/db';
+import { garantirAcesso, type PedidoAcesso } from '../servidor/acesso/garantir-acesso';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
+
+/** 'liberado' ou o motivo da recusa de garantirAcesso. */
+export async function resultadoDoAcesso(pedido: PedidoAcesso): Promise<string> {
+  try {
+    await garantirAcesso(pedido);
+    return 'liberado';
+  } catch (erro) {
+    if (!(erro instanceof ErroDominio)) throw erro;
+    return String(erro.detalhes?.motivo);
+  }
+}
+
+/** As linhas de consumo_free do aluno. */
+export function consumoDe(usuarioId: string) {
+  return obterPrisma().consumo_free.findMany({ where: { usuario_id: usuarioId } });
+}
 
 /** Id do concurso CACD que o seed cria. */
 export async function idDoCacd(): Promise<string> {

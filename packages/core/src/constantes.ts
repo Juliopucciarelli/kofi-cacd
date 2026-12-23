@@ -22,5 +22,11 @@ export const REDEFINICAO_SENHA_VALIDADE_SEG = 3600;
 /** Versão dos Termos de Uso que o cadastro do aluno grava como aceita: a v1.1 dos textos jurídicos (AUTH-03). */
 export const TERMOS_VERSAO_ATUAL = '1.1';
 
+/**
+ * Validade da sessão, em segundos: 30 dias desde o login, sem renovação pelo uso (AUTH-12). Vale para
+ * toda sessão; a do admin ainda expira antes, com 8 h parada (INATIVIDADE_ADMIN_SEG).
+ */
+export const SESSAO_ALUNO_VALIDADE_SEG = 2_592_000;
+
 /** Linhas por página na tela da auditoria (REQ-015 Q12, ADMAUTH-43). */
 export const LINHAS_POR_PAGINA_AUDITORIA = 50;

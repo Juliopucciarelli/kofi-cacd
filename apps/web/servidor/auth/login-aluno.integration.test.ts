@@ -1,6 +1,7 @@
 import { chaveDoAvisoDeEntrada } from '@kofi/core';
 import { obterPrisma, semear } from '@kofi/db';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 // AUTH-08: o caso da falha na leitura do ativo liga `falhar`; os outros usam a consulta de verdade.
 const leituraDoAtivo = vi.hoisted(() => ({ falhar: false }));
@@ -19,6 +20,8 @@ import { authDeTeste, cookiesDe, pedido } from '../../teste/auth';
 import { GOOGLE, loginGoogle } from '../../teste/google';
 import { cabecalhosCom, pedirPagina } from '../../teste/paginas';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../teste/sessao';
+import { rotaAluno } from '../rotas/rota';
+import { responderAuth } from './responder-auth';
 
 // Os limites de login vêm de configuracoes.
 beforeAll(async () => {
@@ -271,6 +274,68 @@ describe('recusas na volta para /', () => {
     const resposta = await authDeTeste(GOOGLE).handler(pedido('/callback/google?code=codigo-falso&state=inexistente'));
 
     esperarAvisoGeralSemSessao(resposta);
+  });
+});
+
+describe('sessão de 30 dias e Sair', () => {
+  const DIA = 24 * 3600 * 1000;
+  const VOLTA = { callbackURL: '/inicio', errorCallbackURL: '/' };
+  const rotaDeAluno = rotaAluno({ saida: z.object({ ok: z.boolean() }), executar: async () => ({ ok: true }) });
+  const chamarRotaAluno = (cookie: string) =>
+    rotaDeAluno(new Request('http://localhost:3000/api/v1/teste', { headers: { cookie } }), { params: Promise.resolve({}) });
+
+  async function alunoLogado(email: string) {
+    const login = await loginGoogle(authDeTeste(GOOGLE), { email, sub: `sub-${email}` }, VOLTA);
+    const sessao = await obterPrisma().sessoes.findFirstOrThrow({ where: { usuarios: { email } }, orderBy: { created_at: 'desc' } });
+    return { cookie: cookiesDe(login), sessao };
+  }
+
+  it('AUTH-12 o login cria a sessão com 30 dias de validade', async () => {
+    const antes = Date.now();
+    const { sessao } = await alunoLogado('trinta12@kofi.test');
+    expect(sessao.expires_at.getTime()).toBeGreaterThanOrEqual(antes + 30 * DIA - 1000);
+    expect(sessao.expires_at.getTime()).toBeLessThanOrEqual(Date.now() + 30 * DIA);
+  });
+
+  it('AUTH-12 usar a plataforma 10 dias depois do login não estende o prazo', async () => {
+    usarAmbienteWebDeTeste();
+    const { cookie, sessao } = await alunoLogado('uso12@kofi.test');
+    // Dez dias depois do login, faltam 20: o padrão do Better Auth renovaria para mais 30 aqui.
+    const prazo = new Date(Date.now() + 20 * DIA);
+    await obterPrisma().sessoes.update({ where: { id: sessao.id }, data: { expires_at: prazo, created_at: new Date(Date.now() - 10 * DIA) } });
+
+    expect((await chamarRotaAluno(cookie)).status).toBe(200);
+    const pagina = await pedirPagina('/inicio', cabecalhosCom(cookie));
+    expect(pagina.headers.get('location')).toBeNull();
+
+    const depois = await obterPrisma().sessoes.findUniqueOrThrow({ where: { id: sessao.id } });
+    expect(depois.expires_at.getTime()).toBe(prazo.getTime());
+  });
+
+  it('AUTH-13 passados os 30 dias, a API responde 401 e as páginas mandam para /', async () => {
+    usarAmbienteWebDeTeste();
+    const { cookie, sessao } = await alunoLogado('vencida13@kofi.test');
+    await obterPrisma().sessoes.update({ where: { id: sessao.id }, data: { expires_at: new Date(Date.now() - 1000) } });
+
+    const api = await chamarRotaAluno(cookie);
+    expect(api.status).toBe(401);
+    expect(await api.json()).toEqual({ erro: { codigo: 'nao_autenticado', mensagem: 'Entre na sua conta para continuar.' } });
+
+    const pagina = await pedirPagina('/inicio', cabecalhosCom(cookie));
+    expect(new URL(pagina.headers.get('location') ?? '').pathname).toBe('/');
+  });
+
+  it('AUTH-17 Sair apaga só a sessão daquele aparelho', async () => {
+    usarAmbienteWebDeTeste();
+    const primeiro = await alunoLogado('sair17@kofi.test');
+    const segundo = await alunoLogado('sair17@kofi.test');
+
+    const resposta = await responderAuth(pedido('/sign-out', { corpo: {}, cookie: primeiro.cookie }));
+
+    expect(resposta.status).toBe(200);
+    const restantes = await obterPrisma().sessoes.findMany({ where: { usuarios: { email: 'sair17@kofi.test' } }, select: { id: true } });
+    expect(restantes).toEqual([{ id: segundo.sessao.id }]);
+    expect((await chamarRotaAluno(segundo.cookie)).status).toBe(200);
   });
 });
 

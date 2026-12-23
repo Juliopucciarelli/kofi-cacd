@@ -19,6 +19,22 @@ describe('sair', () => {
   });
 });
 
+describe('sair do aluno', () => {
+  it('AUTH-17 Sair pede o sign-out e, com ele aceito, abre /', async () => {
+    const pedidos: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      pedidos.push(`${init.method} ${url}`);
+      return Response.json({ success: true });
+    });
+    const navegar = vi.fn();
+
+    await sair(navegar);
+
+    expect(pedidos).toEqual(['POST /api/auth/sign-out']);
+    expect(navegar.mock.calls).toEqual([['/']]);
+  });
+});
+
 describe('entrarComGoogle', () => {
   it('AUTH-02 pede o login social do Google com volta em /inicio e erro em /, e navega para a URL do Google', async () => {
     const urlGoogle = 'https://accounts.google.com/o/oauth2/v2/auth?state=abc';

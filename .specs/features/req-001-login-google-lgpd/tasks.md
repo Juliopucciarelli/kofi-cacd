@@ -26,7 +26,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   Where: `chaveDoAvisoDeEntrada` em `login-aluno.ts`; `user.validateUserInfo` (também o e-mail de outro usuário, no lugar de `user.update.before`; design.md), `session.create.before`, `comoErroDeLogin` e `onAPIError.errorURL`; `emailDeOutroUsuario` e `buscarAtivoDoUsuario` em `packages/db/src/consultas/sessoes-aluno.ts`; as chaves `login_*` em `AVISOS_DE_ENTRADA` (design.md); `AvisoDeEntrada` em `/`.
 
   Gate also runs: `packages/ui/src/mensagens/*.test.ts`, `apps/web/app/_publico/*.test.tsx`, os testes de ADMAUTH em `apps/web/servidor/auth/` (o `session.create.before` vale também para o login do admin).
-- [ ] **S4** Sessão de 30 dias fixos e "Sair" - AUTH-12, AUTH-13, AUTH-17
+- [x] **S4** Sessão de 30 dias fixos e "Sair" - AUTH-12, AUTH-13, AUTH-17
   Where: `session.expiresIn` e `disableSessionRefresh` em `auth.ts`.
   Gate also runs: os testes de ADMAUTH-09 e ADMAUTH-10 (`apps/web/servidor/auth/regras-login.integration.test.ts`).
 - [ ] **S5** Limite de 2 sessões e o aviso no aparelho derrubado - AUTH-14..16

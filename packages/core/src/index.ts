@@ -19,6 +19,7 @@ export {
   RESERVA_IA_SEG,
   TENTATIVAS_ANTES_DO_BLOQUEIO,
   TERMOS_VERSAO_ATUAL,
+  SESSAO_ALUNO_VALIDADE_SEG,
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
 export {

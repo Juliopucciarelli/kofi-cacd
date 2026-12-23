@@ -1,5 +1,5 @@
 import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from '@kofi/contracts';
-import { nomePadraoDoEmail, REDEFINICAO_SENHA_VALIDADE_SEG } from '@kofi/core';
+import { nomePadraoDoEmail, REDEFINICAO_SENHA_VALIDADE_SEG, SESSAO_ALUNO_VALIDADE_SEG } from '@kofi/core';
 import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
@@ -72,6 +72,9 @@ export function criarAuth(ambiente: AmbienteWeb) {
         updatedAt: 'updated_at',
       },
       // cookieCache fica desligado: a sessão é lida do banco a cada requisição (BASE-27, N7).
+      // 30 dias desde o login, e o uso não estende o prazo (AUTH-12).
+      expiresIn: SESSAO_ALUNO_VALIDADE_SEG,
+      disableSessionRefresh: true,
     },
     account: {
       modelName: 'contas',

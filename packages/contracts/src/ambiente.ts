@@ -28,6 +28,11 @@ export const AmbienteWeb = AmbienteBase.extend({
   BETTER_AUTH_URL: z.url(),
   GOOGLE_CLIENT_ID: opcional,
   GOOGLE_CLIENT_SECRET: opcional,
+  // Primeiro admin (ADMAUTH-35 a ADMAUTH-39). Texto livre: um valor inválido não derruba a subida;
+  // quem valida é o serviço, que registra o motivo e segue (ADMAUTH-37).
+  ADMIN_EMAIL: opcional,
+  ADMIN_SENHA: opcional,
+  ADMIN_NOME: opcional,
 });
 
 export const AmbienteWorker = AmbienteBase;

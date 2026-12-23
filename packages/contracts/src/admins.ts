@@ -20,3 +20,18 @@ export const EntrarAdminReq = z.object({
 });
 
 export type EntrarAdminReq = z.infer<typeof EntrarAdminReq>;
+
+/** Senha do Admin: de 12 a 128 caracteres (REQ-015). */
+const Senha = z.string().min(12, 'A senha precisa ter de 12 a 128 caracteres.').max(128, 'A senha precisa ter de 12 a 128 caracteres.');
+
+/** O primeiro admin, lido de ADMIN_EMAIL, ADMIN_SENHA e ADMIN_NOME (ADMAUTH-35, ADMAUTH-37). */
+export const PrimeiroAdmin = z.object({
+  email: Email,
+  senha: Senha,
+  nome: z
+    .string()
+    .trim()
+    .max(180)
+    .optional()
+    .transform((nome) => nome || 'Administrador'),
+});

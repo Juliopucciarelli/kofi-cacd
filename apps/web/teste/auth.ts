@@ -5,7 +5,17 @@ const BASE_URL = 'http://localhost:3000';
 
 /** Auth do teste: o ambiente falso, com os ajustes do caso. */
 export function authDeTeste(ajustes: Partial<Record<string, string>> = {}) {
-  return criarAuth({ ...ambienteWebDeTeste, NODE_ENV: 'test', SENTRY_DSN: undefined, GOOGLE_CLIENT_ID: undefined, GOOGLE_CLIENT_SECRET: undefined, ...ajustes });
+  return criarAuth({
+    ...ambienteWebDeTeste,
+    NODE_ENV: 'test',
+    SENTRY_DSN: undefined,
+    GOOGLE_CLIENT_ID: undefined,
+    GOOGLE_CLIENT_SECRET: undefined,
+    ADMIN_EMAIL: undefined,
+    ADMIN_SENHA: undefined,
+    ADMIN_NOME: undefined,
+    ...ajustes,
+  });
 }
 
 /** Requisição ao handler do Better Auth, com corpo JSON e cookies opcionais. */

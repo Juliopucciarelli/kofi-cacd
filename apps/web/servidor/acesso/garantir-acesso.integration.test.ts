@@ -50,6 +50,13 @@ describe('garantirAcesso', () => {
     expect(await consumoDe(usuarioId)).toHaveLength(0);
   });
 
+  it('ACESSO-18 a licença de cortesia libera como a paga, sem gravar consumo_free', async () => {
+    const usuarioId = await criarAluno(novoEmail());
+    await darLicenca({ usuarioId, concursoId: cacd, produto: 'AVULSO_APOSTILAS', cortesia: true });
+    await abrirApostilas(usuarioId, 9);
+    expect(await consumoDe(usuarioId)).toHaveLength(0);
+  });
+
   it('ACESSO-19 o aluno Free abre 8 apostilas e cada uma vira uma linha de consumo_free com usuário, concurso, recurso e id', async () => {
     const usuarioId = await criarAluno(novoEmail());
     const abertas = Array.from({ length: 8 }, apostila);

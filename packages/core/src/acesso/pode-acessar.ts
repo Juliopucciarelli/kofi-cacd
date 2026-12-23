@@ -1,11 +1,6 @@
-import { type ChaveCota, type LicencasDoAluno, type MotivoRecusa, RECURSOS_ABERTOS, type Recurso } from './recursos.js';
+import type { ChaveCota, LicencasDoAluno, MotivoRecusa, Recurso } from './recursos.js';
 
 const PASSAPORTES = ['PASSAPORTE_INICIANTE', 'PASSAPORTE_AVANCADO'];
-
-/** Produtos que liberam cada recurso pago (REQ-029, Parte 1 §2.2 e §2.3). */
-const PRODUTOS_DO_RECURSO: Record<Exclude<Recurso['tipo'], (typeof RECURSOS_ABERTOS)[number]>, string[]> = {
-  apostila: [...PASSAPORTES, 'AVULSO_APOSTILAS'],
-};
 
 export type DecisaoFinal = { permitido: true; contar: boolean } | { permitido: false; motivo: MotivoRecusa };
 export type DecisaoAcesso = DecisaoFinal | { precisaConsumo: { chave: ChaveCota; recursoId: string } };
@@ -26,14 +21,45 @@ export interface EntradaAcesso {
 
 const LIBERADO: DecisaoFinal = { permitido: true, contar: false };
 
-function ehAberto(recurso: Recurso): boolean {
-  return (RECURSOS_ABERTOS as readonly string[]).includes(recurso.tipo);
-}
-
-function licencaCobre(licencas: LicencasDoAluno, recurso: Recurso): boolean {
-  if (ehAberto(recurso)) return true;
-  const produtos = PRODUTOS_DO_RECURSO[recurso.tipo as keyof typeof PRODUTOS_DO_RECURSO];
-  return licencas.produtos.some((licenca) => produtos.includes(licenca.codigo));
+/**
+ * Se uma licença do aluno libera o recurso (REQ-029; Parte 1 §2.2 e §2.3 da PRD). As licenças se
+ * somam: basta uma (ACESSO-16). A cortesia é uma licença como as outras (ACESSO-18).
+ */
+function licencaCobre({ produtos, simuladosComprados }: LicencasDoAluno, recurso: Recurso): boolean {
+  const tem = (...codigos: string[]) => produtos.some((licenca) => codigos.includes(licenca.codigo));
+  switch (recurso.tipo) {
+    case 'raio_x':
+    case 'bibliografias':
+    case 'incidencia':
+    case 'cronograma':
+    case 'meu_caderno':
+    case 'caderno_erros_treino':
+      return true;
+    case 'apostila':
+      return tem(...PASSAPORTES, 'AVULSO_APOSTILAS');
+    case 'questao':
+    case 'treino_livre':
+      return tem(...PASSAPORTES, 'AVULSO_QUESTOES');
+    case 'baralho':
+      return tem(...PASSAPORTES, 'AVULSO_FLASHCARDS');
+    case 'dossie':
+      return tem(...PASSAPORTES, 'AVULSO_ATUALIDADES');
+    case 'idiomas_teste_nivel':
+    case 'idiomas_rodada':
+    case 'idiomas_relatorio':
+      return (
+        tem(...PASSAPORTES, 'AVULSO_IDIOMAS_4') ||
+        produtos.some((licenca) => licenca.codigo === 'AVULSO_IDIOMA_1' && licenca.escopoExtra === recurso.frente)
+      );
+    case 'discursiva_correcao':
+      return tem('PASSAPORTE_AVANCADO', 'AVULSO_DISCURSIVAS');
+    case 'simulado':
+      if (recurso.simuladoFree || simuladosComprados.includes(recurso.id)) return true;
+      return recurso.nivel === 'iniciante' ? tem(...PASSAPORTES, 'AVULSO_SIM_INI_CICLO') : tem('PASSAPORTE_AVANCADO', 'AVULSO_SIM_ADV_CICLO');
+    case 'erros_simulado_caderno':
+      if (simuladosComprados.includes(recurso.simuladoId)) return true;
+      return tem(...PASSAPORTES, recurso.nivel === 'iniciante' ? 'AVULSO_SIM_INI_CICLO' : 'AVULSO_SIM_ADV_CICLO');
+  }
 }
 
 function cotaDo(recurso: Recurso): { chave: ChaveCota; recursoId: string } | null {
@@ -43,7 +69,7 @@ function cotaDo(recurso: Recurso): { chave: ChaveCota; recursoId: string } | nul
 /**
  * A matriz de acesso da REQ-029: o único lugar que sabe o que cada plano libera. Sem `consumo`, um
  * recurso que depende da cota Free volta como `precisaConsumo`; quem chama lê o consumo sob lock e
- * chama de novo. Ordem: aberto → licença → item já contado → limite.
+ * chama de novo. Ordem: aberto ou licença → item já contado → limite.
  */
 export function podeAcessar(entrada: EntradaAcesso & { consumo: ConsumoDaCota }): DecisaoFinal;
 export function podeAcessar(entrada: EntradaAcesso): DecisaoAcesso;

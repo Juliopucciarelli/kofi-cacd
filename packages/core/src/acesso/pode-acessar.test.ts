@@ -11,6 +11,23 @@ const com = (...codigos: string[]): LicencasDoAluno => ({
 const apostila: Recurso = { tipo: 'apostila', id: '0193f6a0-0000-7000-8000-0000000a0001', concursoId: CONCURSO };
 const consumo = (contados: number, jaContado = false) => ({ jaContado, contados, limite: 8 });
 
+const LIBERADO = { permitido: true, contar: false };
+const RECUSADO_PLANO = { permitido: false, motivo: 'plano' };
+const ID = '0193f6a0-0000-7000-8000-0000000b0001';
+const questao = (origem: 'cacd_oficial' | 'mesma_banca' | 'inedita'): Recurso => ({ tipo: 'questao', id: ID, origem, concursoId: CONCURSO });
+const simulado = (nivel: 'iniciante' | 'avancado', simuladoFree = false): Recurso => ({ tipo: 'simulado', id: ID, nivel, simuladoFree, concursoId: CONCURSO });
+const treinoLivre: Recurso = { tipo: 'treino_livre', concursoId: CONCURSO };
+const baralho: Recurso = { tipo: 'baralho', id: ID, concursoId: CONCURSO };
+const dossie: Recurso = { tipo: 'dossie', id: ID, amostraFree: false, concursoId: CONCURSO };
+const discursiva: Recurso = { tipo: 'discursiva_correcao', id: ID, concursoId: CONCURSO };
+const FRENTES = ['ING', 'ESP', 'FR', 'LIT'] as const;
+const idiomas = (frente: (typeof FRENTES)[number]): Recurso[] => [
+  { tipo: 'idiomas_teste_nivel', frente, id: ID, concursoId: CONCURSO },
+  { tipo: 'idiomas_rodada', frente, id: ID, concursoId: CONCURSO },
+  { tipo: 'idiomas_relatorio', frente, concursoId: CONCURSO },
+];
+const decidir = (licencas: LicencasDoAluno, recurso: Recurso) => podeAcessar({ licencas, recurso });
+
 describe('podeAcessar', () => {
   it.each(RECURSOS_ABERTOS)('ACESSO-01 libera %s ao aluno Free sem gastar cota', (tipo) => {
     expect(podeAcessar({ licencas: FREE, recurso: { tipo, concursoId: CONCURSO } })).toEqual({ permitido: true, contar: false });
@@ -31,5 +48,82 @@ describe('podeAcessar', () => {
 
   it('ACESSO-20 sem licença e com 8 de 8 contadas, recusa a apostila nova com cota_free_esgotada', () => {
     expect(podeAcessar({ licencas: FREE, recurso: apostila, consumo: consumo(8) })).toEqual({ permitido: false, motivo: 'cota_free_esgotada' });
+  });
+});
+
+describe('podeAcessar: Passaportes e avulsos', () => {
+  it.each(['iniciante', 'avancado'] as const)('ACESSO-02 o aluno Free abre o simulado %s com simulado_free, sem cota', (nivel) => {
+    expect(decidir(FREE, simulado(nivel, true))).toEqual(LIBERADO);
+  });
+
+  it.each(['PASSAPORTE_INICIANTE', 'PASSAPORTE_AVANCADO'])('ACESSO-03 com %s libera questões de toda origem, Treino Livre, baralhos, dossiês e as 4 frentes', (codigo) => {
+    const recursos = [questao('cacd_oficial'), questao('mesma_banca'), questao('inedita'), treinoLivre, baralho, dossie, ...FRENTES.flatMap(idiomas)];
+    for (const recurso of recursos) expect(decidir(com(codigo), recurso)).toEqual(LIBERADO);
+  });
+
+  it.each(['PASSAPORTE_INICIANTE', 'PASSAPORTE_AVANCADO'])('ACESSO-04 com %s libera o simulado iniciante que não é gratuito', (codigo) => {
+    expect(decidir(com(codigo), simulado('iniciante'))).toEqual(LIBERADO);
+  });
+
+  it('ACESSO-05 com Passaporte Avançado libera o simulado avançado e a correção de discursiva', () => {
+    expect(decidir(com('PASSAPORTE_AVANCADO'), simulado('avancado'))).toEqual(LIBERADO);
+    expect(decidir(com('PASSAPORTE_AVANCADO'), discursiva)).toEqual(LIBERADO);
+  });
+
+  it('ACESSO-06 com Passaporte Iniciante recusa o simulado avançado sem simulado_free com o motivo plano', () => {
+    expect(decidir(com('PASSAPORTE_INICIANTE'), simulado('avancado'))).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-07 com AVULSO_APOSTILAS libera a apostila e não libera o Treino Livre', () => {
+    expect(decidir(com('AVULSO_APOSTILAS'), apostila)).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_APOSTILAS'), treinoLivre)).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-08 com AVULSO_QUESTOES libera questões de toda origem e o Treino Livre, e a apostila ainda pede a cota', () => {
+    for (const recurso of [questao('cacd_oficial'), questao('mesma_banca'), questao('inedita'), treinoLivre]) {
+      expect(decidir(com('AVULSO_QUESTOES'), recurso)).toEqual(LIBERADO);
+    }
+    expect(decidir(com('AVULSO_QUESTOES'), apostila)).toEqual({ precisaConsumo: { chave: 'apostila', recursoId: apostila.id } });
+  });
+
+  it('ACESSO-09 com AVULSO_FLASHCARDS libera os baralhos e não libera o Treino Livre', () => {
+    expect(decidir(com('AVULSO_FLASHCARDS'), baralho)).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_FLASHCARDS'), treinoLivre)).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-10 com AVULSO_ATUALIDADES libera o dossiê que não é amostra e não libera o Treino Livre', () => {
+    expect(decidir(com('AVULSO_ATUALIDADES'), dossie)).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_ATUALIDADES'), treinoLivre)).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-11 com AVULSO_IDIOMAS_4 libera Teste de Nível, rodadas e relatório nas 4 frentes', () => {
+    for (const recurso of FRENTES.flatMap(idiomas)) expect(decidir(com('AVULSO_IDIOMAS_4'), recurso)).toEqual(LIBERADO);
+  });
+
+  it('ACESSO-12 com AVULSO_IDIOMA_1 de ESP libera só a frente ESP', () => {
+    const licencas: LicencasDoAluno = { produtos: [{ codigo: 'AVULSO_IDIOMA_1', escopoExtra: 'ESP' }], simuladosComprados: [] };
+    for (const recurso of idiomas('ESP')) expect(decidir(licencas, recurso)).toEqual(LIBERADO);
+    for (const frente of ['ING', 'FR', 'LIT'] as const) {
+      for (const recurso of idiomas(frente)) expect(decidir(licencas, recurso)).not.toEqual(LIBERADO);
+    }
+  });
+
+  it('ACESSO-13 com AVULSO_DISCURSIVAS libera a correção de discursiva; o Passaporte Iniciante não', () => {
+    expect(decidir(com('AVULSO_DISCURSIVAS'), discursiva)).toEqual(LIBERADO);
+    expect(decidir(com('PASSAPORTE_INICIANTE'), discursiva)).not.toEqual(LIBERADO);
+  });
+
+  it('ACESSO-14 cada pacote de simulados libera só o seu nível', () => {
+    expect(decidir(com('AVULSO_SIM_INI_CICLO'), simulado('iniciante'))).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_SIM_INI_CICLO'), simulado('avancado'))).toEqual(RECUSADO_PLANO);
+    expect(decidir(com('AVULSO_SIM_ADV_CICLO'), simulado('avancado'))).toEqual(LIBERADO);
+    expect(decidir(com('AVULSO_SIM_ADV_CICLO'), simulado('iniciante'))).toEqual(RECUSADO_PLANO);
+  });
+
+  it('ACESSO-16 licenças se somam: apostilas e questões juntas liberam os dois, em qualquer ordem', () => {
+    for (const licencas of [com('AVULSO_APOSTILAS', 'AVULSO_QUESTOES'), com('AVULSO_QUESTOES', 'AVULSO_APOSTILAS')]) {
+      expect(decidir(licencas, apostila)).toEqual(LIBERADO);
+      expect(decidir(licencas, treinoLivre)).toEqual(LIBERADO);
+    }
   });
 });

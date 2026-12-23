@@ -66,8 +66,14 @@
 - **Trade-off**: Peças fora do sistema que copiarem os tons do manual terão cor um pouco diferente das telas. O ícone do PWA segue o monograma provisório (Q5 da req-000b) até chegar o símbolo em alta resolução.
 - **Status**: active
 
+### AD-009
+- **Decision**: A plataforma tem tema claro e tema escuro, para aluno e admin. O escuro tem base Petróleo (fundo `#0B282E`), com Esmeralda e acentos clareados até passar no WCAG AA. O tema segue o `prefers-color-scheme` do sistema até o usuário escolher "Claro", "Escuro" ou "Sistema" no menu da conta; a escolha fica no `localStorage` do navegador, e um script no `<head>` aplica o tema antes da primeira pintura. Entra na req-000b.
+- **Reason**: O dono pediu modo claro e escuro e respondeu: "Já na req-000b (Recomendado)", "Sistema + manual (Recomendado)", "No navegador (Recomendado)", "Petróleo (Recomendado)". Substitui a linha "Só modo claro na Onda 1" do design system e diverge do Manual da Marca v1.0, que põe a área logada em branco.
+- **Trade-off**: Cada cor nova precisa de dois valores e passa pelo teste de contraste nos dois temas. A escolha vale por aparelho, não pela conta.
+- **Status**: active
+
 ### AD-010
-- **Decision**: `consumo_free` é o único contador que decide as cotas da degustação Free, inclusive Teste de Nível e rodadas de Idiomas e correções de Discursivas, sempre por `garantirAcesso` ou `reservarCota` de `apps/web/servidor/acesso` (req-029). `ia_idiomas_estado.interacoes_free_usadas`, `ia_idiomas_estado.diagnostico_concluido` e `discursivas_submissoes.is_degustacao_free` podem ser gravados para informar, mas nenhuma regra de acesso os lê. (AD-009 está no PR da req-000b.)
+- **Decision**: `consumo_free` é o único contador que decide as cotas da degustação Free, inclusive Teste de Nível e rodadas de Idiomas e correções de Discursivas, sempre por `garantirAcesso` ou `reservarCota` de `apps/web/servidor/acesso` (req-029). `ia_idiomas_estado.interacoes_free_usadas`, `ia_idiomas_estado.diagnostico_concluido` e `discursivas_submissoes.is_degustacao_free` podem ser gravados para informar, mas nenhuma regra de acesso os lê.
 - **Reason**: O roteiro põe as cotas em `consumo_free`, escritas pela `029` e usadas sem alteração por `006`, `007b`, `033`, `034` e `036a` (`roteiro-onda-1.md` §4); a leitura a frio da req-029 (R6) mostrou que o schema traz outros contadores, e duas fontes divergiriam sobre quanto resta.
 - **Trade-off**: As features de IA (`035a`, `036b`) não podem consultar a cota pelos campos próprios de suas tabelas; quem precisar mostrar o saldo lê `consumo_free`.
 - **Status**: active

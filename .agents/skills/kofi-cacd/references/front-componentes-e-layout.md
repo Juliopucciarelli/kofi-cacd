@@ -192,7 +192,7 @@ disposição. A spec da feature pode refinar, nunca contrariar sem decisão do d
 - No topo, filtros em pílula: Frente, Faixa A–D, Status, Incidência.
 - Linha fechada com 48px de altura (`min-h-12`): checkbox, código, selo da faixa, título, resumo
   (Apostila · 12/20 Q) e seta. Árvore e linha seguem `front-graficos-e-arvores.md`.
-- Linha aberta: gaveta com 3 abas (aba ativa em `primaria-suave` com texto `esmeralda-700`):
+- Linha aberta: gaveta com 3 abas (aba ativa em `primaria-suave` com texto `primaria`):
   Apostilas (Dupla Trilha), Questões & 18 Flashcards, Bibliografia Gratuita & Incidência.
 
 **Livro Vivo (REQ-007) e Meu Caderno (REQ-032)**

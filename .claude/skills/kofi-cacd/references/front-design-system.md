@@ -20,7 +20,9 @@ teal/navy/gold que a PRD v2.1 citava na Parte 3 §1 (monorepo, `ui/`). Tons que 
 - **85%** da interface em superfícies neutras (`fundo`, `fundo-destaque`, `fundo-sutil`) com texto `texto`.
 - **10%** em Esmeralda: ações primárias, progresso, item ativo, links.
 - **5%** nos acentos complementares: selos, pílulas, módulos, gráficos.
-- Só modo claro na Onda 1. Sem modo escuro.
+- Dois temas, claro e escuro (AD-009). Componentes usam só os tokens de função (`fundo`, `texto`,
+  `primaria`, acentos, estados…), que trocam de valor no tema escuro. As escalas (`petroleo-500`,
+  `areia-700`…) têm valor fixo e não acompanham o tema: não as use direto em componente.
 
 ## 2. Cores
 
@@ -81,6 +83,7 @@ Nunca preto puro (`#000000`). `neutro-500` não é cor de texto (3,1:1): só bor
 | `terracota` | `#FDF2EB` | `#B26135` (ajustado de `#C86D3B`) | `#8F461E` | Faixa A, atenção, FSRS "Difícil" |
 | `ameixa` | `#F5EFF7` | `#7A4E82` | `#523058` | laboratórios de IA |
 | `oliva` | `#F2F5EC` | `#667D42` | `#435429` | bibliografia |
+| `areia` | `#FAF8F2` (`areia-suave`) | `#C8BE8F` (`areia-base`) | `#7E7242` (`areia-texto`) | Faixa B, prestígio editorial |
 
 A base de cada acento aceita `texto-inverso` por cima (todas ≥ 4,5:1). Selo e pílula usam `-suave` de
 fundo e `-texto` de texto.
@@ -101,16 +104,16 @@ Todos passam 4,5:1 sobre o próprio fundo suave e sobre `fundo`.
 | Elemento | Fundo | Texto ou cor |
 |---|---|---|
 | Faixa A (Raio-X) | `terracota-suave` | `terracota-texto` |
-| Faixa B | `areia-50` | `areia-700` |
+| Faixa B | `areia-suave` | `areia-texto` |
 | Faixa C | `indigo-suave` | `indigo-texto` |
-| Faixa D | `petroleo-50` | `neutro-700` |
-| Trilha Iniciante | `primaria-suave` | `esmeralda-700` |
-| Trilha Avançada | `petroleo-900` | `areia-500` (8,3:1) |
-| Questão `nuclear_direta` (REQ-008) | `esmeralda-50` | `esmeralda-700` |
+| Faixa D | `fundo-destaque` | `texto-secundario` |
+| Trilha Iniciante | `primaria-suave` | `primaria` |
+| Trilha Avançada | `fundo-marca` | `areia-base` (8,3:1 no claro) |
+| Questão `nuclear_direta` (REQ-008) | `primaria-suave` | `primaria` |
 | Questão `aprofundamento` | `indigo-suave` | `indigo-texto` |
 | Questão `fronteira_transversal` | `ameixa-suave` | `ameixa-texto` |
 | FSRS (REQ-033): Errei · Difícil · Bom · Fácil | `perigo` · `terracota` · `primaria` · `indigo` | `texto-inverso` |
-| Selo `Grátis` no menu lateral | `primaria-suave` | `esmeralda-700` |
+| Selo `Grátis` no menu lateral | `primaria-suave` | `primaria` |
 
 ### Marca-texto do Livro Vivo e do Meu Caderno (REQ-007, REQ-032)
 
@@ -124,6 +127,33 @@ Todos passam 4,5:1 sobre o próprio fundo suave e sobre `fundo`.
 O texto continua `texto-leitura` sobre qualquer grifo.
 
 Mapa de calor e paleta de gráficos: `front-graficos-e-arvores.md`.
+
+### Tema escuro (AD-009)
+
+Base Petróleo, sem preto puro. O `tokens.css` redefine cada token de função em `[data-tema="escuro"]`;
+as classes são as mesmas nos dois temas. `texto-inverso` vira escuro, porque os fundos de ação clareiam.
+
+| Grupo | Token → valor no escuro |
+|---|---|
+| Superfícies | `fundo` `#0B282E` · `fundo-destaque` `#10323A` · `fundo-sutil` `#133A42` · `fundo-hover` `#184550` · `fundo-marca` `#061B1F` · `fundo-sobreposicao` `rgb(3 14 16 / 0.72)` |
+| Bordas | `borda` `#24505A` · `borda-forte` `#2F6370` · `borda-campo` `#6F949B` |
+| Texto | `texto` `#EEF4F3` · `texto-leitura` `#DCE6E4` · `texto-secundario` `#B5C7C4` · `texto-apagado` `#9BB3B0` · `texto-inverso` `#0B282E` |
+| Ação | `primaria` `#4FC39C` · `primaria-hover` `#7AD5B5` · `primaria-suave` `#123F37` · `progresso` `#3FB58C` |
+| Acentos (`-suave` · base · `-texto`) | `indigo` `#16314A` · `#86B3DE` · `#AECCEB` — `terracota` `#3E2519` · `#E8A177` · `#F2BE9C` — `ameixa` `#33233B` · `#C9A2D0` · `#DDC1E2` — `oliva` `#263119` · `#AEC587` · `#C8DAA9` — `areia` `#2F2B19` · `#C8BE8F` · `#DCD3A8` |
+| Estados (cor · `-suave`) | `sucesso` `#62CDA6` · `#123F37` — `aviso` `#E9B65E` · `#3A2D11` — `perigo` `#F2938A` · `#451C19` — `informacao` `#AECCEB` · `#16314A` |
+| Mapa de calor | `calor-1` `#4E2421` · `calor-2` `#4D3219` · `calor-3` `#454220` · `calor-4` `#1D4B3E` · `calor-5` `#296651` · `calor-vazio` `#184550` |
+| Grifos | `grifo-amarelo` `#5A5017` · `grifo-menta` `#1F5547` · `grifo-azul` `#1F4767` · `grifo-rosa` `#5C2B28` |
+| Gráficos | `grafico-1` `#4FC39C` · `grafico-2` `#9FC1BD` · `grafico-3` `#C8BE8F` · `grafico-4` `#86B3DE` · `grafico-5` `#E8A177` · `grafico-6` `#C9A2D0` · `grafico-7` `#AEC587` |
+
+Os mesmos pares de contraste valem nos dois temas e são conferidos por teste sobre o `tokens.css`
+(CASCA-47): texto ≥ 4,5:1 sobre `fundo`, `fundo-destaque`, `fundo-sutil` e `fundo-hover`; `primaria` sobre
+`primaria-suave`; `texto-inverso` sobre `primaria`, `primaria-hover`, bases de acento e estados;
+`-texto` sobre `-suave`; estado sobre o próprio `-suave` e sobre `fundo`; `texto` sobre `calor-*`;
+`texto-leitura` sobre `grifo-*`; ≥ 3:1 para `borda-campo`, `progresso`, bases de acento e `grafico-*`
+sobre `fundo`.
+
+O logo da barra superior troca para `/marca/kofi-concursos-horizontal_dark.png` no escuro. Imagem de
+conteúdo não muda de cor; gráfico e ícone usam tokens.
 
 ### Regras de cor
 
@@ -227,6 +257,14 @@ tokens, e um valor novo ou alterado entra no `tokens.css` no mesmo commit da tab
   --radius-cartao: 12px;
   --container-leitura: 68ch;
   /* ... os demais tokens */
+}
+
+/* Tema escuro: mesmos nomes, outros valores. `dark:` aponta para o mesmo seletor. */
+@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));
+[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-fundo: #0B282E;
+  /* ... os demais tokens de função da tabela "Tema escuro" */
 }
 
 /* As fontes leem variáveis que o next/font põe no <body>: precisam de `inline`. */

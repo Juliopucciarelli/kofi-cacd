@@ -43,7 +43,7 @@ sobre `recharts` com o `ChartContainer` do shadcn. **Nenhum outro arquivo import
 
 Não use pizza, rosca, radar nem 3D. "Top 10 Lacunas" é uma **lista ordenada** com barra, não um gráfico.
 
-**Cores dos gráficos** (tokens `grafico-1` a `grafico-7` em `front-design-system.md` §8), nesta ordem.
+**Cores dos gráficos** (tokens `grafico-1` a `grafico-7` em `front-design-system.md` §8), nesta ordem. Os valores abaixo são do tema claro; os do tema escuro estão em `front-design-system.md` §2, "Tema escuro", e valem também para `calor-*`.
 Todas passam 3:1 sobre `fundo`:
 
 | Ordem | Token | Valor | Uso |

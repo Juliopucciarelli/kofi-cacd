@@ -14,6 +14,38 @@ export async function criarAluno(email: string): Promise<string> {
   return usuario.id;
 }
 
+/** Simulado publicado do concurso. */
+export async function criarSimulado(concursoId: string, nivel: 'iniciante' | 'avancado', simuladoFree = false): Promise<{ id: string; concurso_id: string; nivel: 'iniciante' | 'avancado'; simulado_free: boolean }> {
+  const codigo = `SIM-${nivel}-${Math.random().toString(36).slice(2, 10)}`;
+  return obterPrisma().simulados.create({
+    data: { concurso_id: concursoId, codigo, titulo: codigo, edicao_numero: 2, nivel, simulado_free: simuladoFree, status: 'publicado' },
+    select: { id: true, concurso_id: true, nivel: true, simulado_free: true },
+  });
+}
+
+/** Compra unitária de simulado; `statusPagamento` nulo é a compra sem pagamento (cortesia). */
+export async function comprarSimulado(
+  usuarioId: string,
+  simulado: { id: string; concurso_id: string },
+  statusPagamento: 'pendente' | 'confirmado' | 'recusado' | 'estornado' | 'chargeback' | null,
+): Promise<void> {
+  const prisma = obterPrisma();
+  const pagamento = statusPagamento
+    ? await prisma.pagamentos.create({
+        data: {
+          usuario_id: usuarioId,
+          concurso_id: simulado.concurso_id,
+          meio_pagamento: 'pix',
+          valor_bruto_centavos: 2500,
+          valor_liquido_centavos: 2500,
+          status: statusPagamento,
+        },
+        select: { id: true },
+      })
+    : null;
+  await prisma.simulados_avulsos_comprados.create({ data: { usuario_id: usuarioId, simulado_id: simulado.id, pagamento_id: pagamento?.id ?? null } });
+}
+
 interface Licenca {
   usuarioId: string;
   concursoId: string;

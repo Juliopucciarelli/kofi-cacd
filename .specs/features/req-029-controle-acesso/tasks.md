@@ -15,7 +15,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e AD-0
   Gate also runs: `packages/core/src/erros.test.ts`, `apps/web/servidor/rotas/rota.integration.test.ts`, `packages/ui/src/mensagens/mensagem-do-erro.test.ts`
 - [x] **S2** Matriz dos Passaportes e dos avulsos - ACESSO-02, ACESSO-04..14, ACESSO-16, ACESSO-18
   Where: `packages/core/src/acesso/pode-acessar.ts` e o teste
-- [ ] **S3** Licenças que não valem e compra unitária de simulado - ACESSO-15, ACESSO-17, ACESSO-41
+- [x] **S3** Licenças que não valem e compra unitária de simulado - ACESSO-15, ACESSO-17, ACESSO-41
   Where: `packages/db/src/consultas/acesso.ts` (`listarLicencasAtivas` com `simulados_avulsos_comprados`, `pagamentos`, `simulados`)
 - [ ] **S4** As demais cotas e a concorrência - ACESSO-21..28, ACESSO-34..37
   Where: `packages/core/src/acesso/`, `packages/contracts/src/configuracoes.ts` e `packages/db/src/seed/dados.ts` (`free_baralhos`), `apps/web/servidor/acesso/`

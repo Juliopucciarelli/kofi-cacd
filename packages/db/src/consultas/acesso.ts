@@ -14,15 +14,28 @@ interface ChaveDoConsumo {
   chave: string;
 }
 
-/** Licenças do aluno no concurso que valem em `agora`: status ativa e dentro da vigência. */
+/**
+ * Licenças do aluno no concurso que valem em `agora`: assinaturas com status ativa e dentro da
+ * vigência (ACESSO-17), e as compras unitárias de simulado do concurso cujo pagamento está
+ * confirmado, ou que não têm pagamento, como a cortesia (ACESSO-41).
+ */
 export async function listarLicencasAtivas(usuarioId: string, concursoId: string, agora: Date): Promise<LicencasAtivas> {
-  const assinaturas = await obterPrisma().assinaturas.findMany({
+  const prisma = obterPrisma();
+  const assinaturas = await prisma.assinaturas.findMany({
     where: { usuario_id: usuarioId, concurso_id: concursoId, status: 'ativa', inicio_em: { lte: agora }, fim_em: { gt: agora } },
     select: { produto_codigo: true, escopo_extra: true },
   });
+  const compras = await prisma.simulados_avulsos_comprados.findMany({
+    where: {
+      usuario_id: usuarioId,
+      simulados: { concurso_id: concursoId },
+      OR: [{ pagamento_id: null }, { pagamentos: { status: 'confirmado' } }],
+    },
+    select: { simulado_id: true },
+  });
   return {
     produtos: assinaturas.map((a) => ({ codigo: a.produto_codigo, escopoExtra: a.escopo_extra })),
-    simuladosComprados: [],
+    simuladosComprados: compras.map((c) => c.simulado_id),
   };
 }
 

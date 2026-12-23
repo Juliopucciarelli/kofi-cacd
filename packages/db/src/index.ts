@@ -8,6 +8,7 @@ export {
   registrarAtividadeAdmin,
   registrarFalhaLogin,
   registrarLoginOk,
+  registrarSenhaRedefinida,
   type UsuarioParaLogin,
 } from './consultas/login-admin.js';
 export {

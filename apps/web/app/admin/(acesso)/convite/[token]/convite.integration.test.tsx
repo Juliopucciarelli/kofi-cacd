@@ -11,8 +11,7 @@ import { usarAmbienteWebDeTeste } from '../../../../../teste/sessao';
 import { POST as aceitarPost } from '../../../../api/v1/admin/convites/aceitar/route';
 import PaginaConvite from './page';
 
-// Fora do roteador do Next não há useRouter.
-vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ replace: () => undefined }) }));
+vi.mock('next/navigation', async (original) => (await import('../../../../../teste/navegacao')).semRoteador(original));
 
 const SENHA = 'senha-forte-do-convite-1';
 const INVALIDO = 'Este convite não vale mais. Peça um novo convite a um administrador.';

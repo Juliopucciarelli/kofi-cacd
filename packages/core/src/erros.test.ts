@@ -20,6 +20,7 @@ describe('ErroDominio', () => {
       'erro_interno',
       'falha_envio_email',
       'limite_excedido',
+      'link_invalido',
       'nao_autenticado',
       'sem_acesso',
       'sem_permissao',

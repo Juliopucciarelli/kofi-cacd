@@ -1,13 +1,19 @@
 import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from '@kofi/contracts';
+import { REDEFINICAO_SENHA_VALIDADE_SEG } from '@kofi/core';
 import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { aoRedefinirSenha, enviarLinkRedefinicao } from './redefinicao';
 import { antesDoLogin, depoisDoLogin } from './regras-login';
 import { hashSenha, verificarSenha } from './senha';
 
 async function consumirLimitePorRegra(chave: string, regra: { window: number; max: number }) {
   const { permitido, retryAfterSeg } = await consumirLimite(chave, regra.window, regra.max);
   return { allowed: permitido, retryAfter: retryAfterSeg };
+}
+
+async function limiteDoLogin() {
+  return { window: 60, max: await lerConfiguracao('limite_login_por_minuto') };
 }
 
 /** Configuração única do Better Auth sobre as tabelas do Kofi (BASE-18, BASE-24 a BASE-29). */
@@ -77,12 +83,19 @@ export function criarAuth(ambiente: AmbienteWeb) {
         createdAt: 'created_at',
         updatedAt: 'updated_at',
       },
+      // O token de redefinição vai ao banco só como hash (N2).
+      storeIdentifier: 'hashed',
     },
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,
       minPasswordLength: 12,
       password: { hash: hashSenha, verify: verificarSenha },
+      // Redefinição de senha do Admin (ADMAUTH-24 a ADMAUTH-29, ADMAUTH-54).
+      resetPasswordTokenExpiresIn: REDEFINICAO_SENHA_VALIDADE_SEG,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: (dados) => enviarLinkRedefinicao(dados, ambiente),
+      onPasswordReset: aoRedefinirSenha,
     },
     // Contador no Postgres, ligado em todo ambiente; login limitado por IP (BASE-30, AD-004).
     rateLimit: {
@@ -90,7 +103,9 @@ export function criarAuth(ambiente: AmbienteWeb) {
       window: 60,
       customStorage: { consume: (chave, regra) => consumirLimitePorRegra(`auth:${chave}`, regra) },
       customRules: {
-        '/sign-in/*': async () => ({ window: 60, max: await lerConfiguracao('limite_login_por_minuto') }),
+        '/sign-in/*': limiteDoLogin,
+        // O padrão do Better Auth seria 3 por minuto; a spec pede o mesmo limite do login (ADMAUTH-29).
+        '/request-password-reset': limiteDoLogin,
       },
     },
     // Regras do login do Admin (req-015, design.md "Hooks de login").

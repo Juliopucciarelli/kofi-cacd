@@ -5,7 +5,12 @@ import { obterAuth } from './auth';
 // Códigos do Better Auth com um equivalente no Kofi. Os demais seguem pelo status.
 const CODIGOS_BETTER_AUTH: Record<string, CodigoErro> = {
   INVALID_EMAIL_OR_PASSWORD: 'credenciais_invalidas',
+  // Link de redefinição expirado, já usado ou que não existe (ADMAUTH-28).
+  INVALID_TOKEN: 'link_invalido',
 };
+
+// Senha nova fora de 12 a 128 caracteres: marca o campo `senha` (ADMAUTH-27).
+const SENHA_FORA_DO_TAMANHO = new Set(['PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG']);
 
 function ehCodigoKofi(codigo: unknown): codigo is CodigoErro {
   return typeof codigo === 'string' && Object.hasOwn(CODIGOS_ERRO, codigo);
@@ -25,10 +30,15 @@ function codigoDoErro(corpo: unknown, status: number): CodigoErro {
   return codigoPeloStatus(status);
 }
 
-function respostaKofi(codigo: CodigoErro, cabecalhos: HeadersInit = {}): Response {
+function respostaKofi(codigo: CodigoErro, cabecalhos: HeadersInit = {}, campos?: RespostaErro['erro']['campos']): Response {
   const { status, mensagem } = CODIGOS_ERRO[codigo];
-  const corpo: RespostaErro = { erro: { codigo, mensagem } };
+  const corpo: RespostaErro = { erro: { codigo, mensagem, ...(campos ? { campos } : {}) } };
   return Response.json(corpo, { status, headers: cabecalhos });
+}
+
+function camposDoErro(corpo: unknown): RespostaErro['erro']['campos'] {
+  const codigo = typeof corpo === 'object' && corpo !== null && 'code' in corpo ? corpo.code : undefined;
+  return typeof codigo === 'string' && SENHA_FORA_DO_TAMANHO.has(codigo) ? [{ campo: 'senha', problema: 'tamanho' }] : undefined;
 }
 
 /**
@@ -44,7 +54,7 @@ export async function responderAuth(requisicao: Request): Promise<Response> {
   const ehJson = resposta.headers.get('content-type')?.includes('application/json') ?? false;
   if (resposta.status < 400 || !ehJson) return resposta;
   const corpo: unknown = await resposta.json().catch(() => undefined);
-  const traduzida = respostaKofi(codigoDoErro(corpo, resposta.status));
+  const traduzida = respostaKofi(codigoDoErro(corpo, resposta.status), {}, camposDoErro(corpo));
   // Os cookies que o Better Auth mandou apagar continuam indo ao navegador.
   for (const cookie of resposta.headers.getSetCookie()) traduzida.headers.append('set-cookie', cookie);
   return traduzida;

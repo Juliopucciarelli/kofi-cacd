@@ -15,4 +15,5 @@ export const catalogo = {
   email_nao_configurado: { tipo: 'erro', texto: 'a' },
   falha_envio_email: { tipo: 'erro', texto: 'a' },
   convite_invalido: { tipo: 'erro', texto: 'a' },
+  link_invalido: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

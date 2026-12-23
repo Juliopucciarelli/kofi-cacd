@@ -34,6 +34,12 @@ export type ConviteCriadoRes = z.infer<typeof ConviteCriadoRes>;
 /** Senha do Admin: de 12 a 128 caracteres (REQ-015). */
 const Senha = z.string().min(12, 'A senha precisa ter de 12 a 128 caracteres.').max(128, 'A senha precisa ter de 12 a 128 caracteres.');
 
+/** A confirmação diferente da senha marca o campo da confirmação (ADMAUTH-23, ADMAUTH-27). */
+const confirmacaoConfere: [(dados: { senha: string; confirmacao: string }) => boolean, { message: string; path: string[] }] = [
+  (dados) => dados.senha === dados.confirmacao,
+  { message: 'As senhas não conferem.', path: ['confirmacao'] },
+];
+
 /**
  * Aceite do convite. O token vai no corpo, nunca no caminho que a rota loga (ADMAUTH-46). Nome vazio,
  * senha fora de 12 a 128 ou confirmação diferente marcam o campo (ADMAUTH-23).
@@ -45,7 +51,7 @@ export const AceitarConviteReq = z
     senha: Senha,
     confirmacao: z.string(),
   })
-  .refine((dados) => dados.senha === dados.confirmacao, { message: 'As senhas não conferem.', path: ['confirmacao'] });
+  .refine(...confirmacaoConfere);
 
 export type AceitarConviteReq = z.infer<typeof AceitarConviteReq>;
 
@@ -53,6 +59,16 @@ export type AceitarConviteReq = z.infer<typeof AceitarConviteReq>;
 export const ConviteAceitoRes = z.object({ email: z.string() });
 
 export type ConviteAceitoRes = z.infer<typeof ConviteAceitoRes>;
+
+/** Pedido do link de redefinição em /admin/redefinir-senha (ADMAUTH-24). */
+export const PedirRedefinicaoReq = z.object({ email: Email });
+
+export type PedirRedefinicaoReq = z.infer<typeof PedirRedefinicaoReq>;
+
+/** Senha nova pelo link de redefinição: 12 a 128 caracteres e confirmação igual (ADMAUTH-27). */
+export const NovaSenhaReq = z.object({ senha: Senha, confirmacao: z.string() }).refine(...confirmacaoConfere);
+
+export type NovaSenhaReq = z.infer<typeof NovaSenhaReq>;
 
 /** O primeiro admin, lido de ADMIN_EMAIL, ADMIN_SENHA e ADMIN_NOME (ADMAUTH-35, ADMAUTH-37). */
 export const PrimeiroAdmin = z.object({

@@ -11,8 +11,7 @@ import PaginaEntrar from './page';
 
 const requisicaoAtual = vi.hoisted(() => ({ cabecalhos: new Headers() }));
 vi.mock('next/headers', () => ({ headers: async () => requisicaoAtual.cabecalhos }));
-// Fora do roteador do Next não há useRouter; o redirect continua o de verdade.
-vi.mock('next/navigation', async (original) => ({ ...(await original<object>()), useRouter: () => ({ replace: () => undefined }) }));
+vi.mock('next/navigation', async (original) => (await import('../../../../teste/navegacao')).semRoteador(original));
 
 const SENHA = 'senha-forte-do-admin-123';
 const CREDENCIAIS_INVALIDAS = { erro: { codigo: 'credenciais_invalidas', mensagem: 'E-mail ou senha incorretos.' } };
@@ -128,6 +127,14 @@ describe('login do Admin', () => {
   it('ADMAUTH-16 aluno logado em /admin/entrar vai para /inicio', async () => {
     const { cookie } = await entrarComo('aluno', 'admauth16@kofi.test');
     expect(await renderizarEntrar(cookie)).toEqual({ redirect: '/inicio' });
+  });
+
+  it('ADMAUTH-27 /admin/entrar?redefinida=1 mostra "Senha redefinida. Entre com a nova senha." acima do formulário', async () => {
+    requisicaoAtual.cabecalhos = cabecalhosCom();
+    const resultado = await renderizarLayout(() => PaginaEntrar({ searchParams: Promise.resolve({ redefinida: '1' }) }));
+    const html = 'html' in resultado ? resultado.html : '';
+    expect(html).toContain('Senha redefinida. Entre com a nova senha.');
+    expect(html).toContain('<form');
   });
 
   it('ADMAUTH-12 sem sessão, /admin/entrar mostra o formulário', async () => {

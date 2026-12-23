@@ -1,5 +1,6 @@
 import { BLOQUEIO_ADMIN_SEG, INATIVIDADE_ADMIN_SEG, TENTATIVAS_ANTES_DO_BLOQUEIO } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
+import { registrarAuditoria } from './auditoria.js';
 
 export interface UsuarioParaLogin {
   id: string;
@@ -63,6 +64,25 @@ export async function registrarLoginOk(usuarioId: string, agora: Date): Promise<
     data: { tentativas_falhas: 0, bloqueado_ate: null, ultimo_login_em: agora },
   });
   return count === 1;
+}
+
+/**
+ * Depois da troca de senha pelo link: zera a série de falhas e o bloqueio e grava a auditoria, na mesma
+ * transação (ADMAUTH-27, ADMAUTH-47). As sessões já foram apagadas pelo Better Auth.
+ */
+export async function registrarSenhaRedefinida(dados: { usuarioId: string; email: string; ip: string | null }): Promise<void> {
+  await obterPrisma().$transaction(async (tx) => {
+    await tx.usuarios.update({ where: { id: dados.usuarioId }, data: { tentativas_falhas: 0, bloqueado_ate: null } });
+    await registrarAuditoria(tx, {
+      atorId: dados.usuarioId,
+      acao: 'admin.senha_redefinida',
+      entidade: 'usuarios',
+      entidadeId: dados.usuarioId,
+      antes: null,
+      depois: { email: dados.email },
+      ip: dados.ip,
+    });
+  });
 }
 
 export async function apagarSessao(sessaoId: string): Promise<void> {

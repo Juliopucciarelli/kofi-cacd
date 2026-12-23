@@ -44,6 +44,11 @@ describe('token do convite no Sentry', () => {
     expect(requisicao.data).toEqual({ url: 'https://kofi.test/admin/convite/[token]' });
     expect(navegacao.data).toEqual({ from: '/admin/convite/[token]', to: '/admin' });
   });
+
+  it('ADMAUTH-46 tira o token do link de redefinição /api/auth/reset-password/<token>', () => {
+    const evento = limparEventoSentry({ request: { url: 'https://kofi.test/api/auth/reset-password/TOKEN-SECRETO-9?callbackURL=%2Fadmin' } });
+    expect(evento.request).toEqual({ url: 'https://kofi.test/api/auth/reset-password/[token]' });
+  });
 });
 
 describe('limparBreadcrumb', () => {

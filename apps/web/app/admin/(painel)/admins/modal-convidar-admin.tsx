@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ConvidarAdminReq, ConviteCriadoRes } from '@kofi/contracts';
 import { Botao, CampoTexto, chaveDoErro, Formulario, Modal, useFeedback } from '@kofi/ui';
-import { LoaderCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -49,8 +48,7 @@ export function ModalConvidarAdmin() {
             <Botao variante="secundario" type="button" onClick={() => mudar(false)}>
               Cancelar
             </Botao>
-            <Botao variante="primario" type="submit" disabled={enviando} aria-busy={enviando}>
-              {enviando && <LoaderCircle aria-hidden strokeWidth={1.75} className="size-5 animate-spin" />}
+            <Botao variante="primario" type="submit" carregando={enviando}>
               {enviando ? 'Enviando…' : 'Enviar convite'}
             </Botao>
           </div>

@@ -25,11 +25,11 @@ interface BreadcrumbSentry {
 // O referer da página do convite leva o token no caminho (ADMAUTH-46).
 const CABECALHOS_PROIBIDOS = new Set(['authorization', 'cookie', 'set-cookie', 'x-forwarded-for', 'x-real-ip', 'referer']);
 
-/** Tira a query string e o token do link de convite, que vem no caminho (ADMAUTH-46). */
+/** Tira a query string e o token dos links de convite e de redefinição, que vem no caminho (ADMAUTH-46). */
 function limparUrl(url: string): string {
   const indice = url.search(/[?#]/);
   const semQuery = indice === -1 ? url : url.slice(0, indice);
-  return semQuery.replace(/\/admin\/convite\/[^/]+/, '/admin/convite/[token]');
+  return semQuery.replace(/\/(admin\/convite|reset-password)\/[^/]+/, '/$1/[token]');
 }
 
 /** Tira do evento corpo, cookies, query string, cabeçalhos de credencial e IP (BASE-42). */

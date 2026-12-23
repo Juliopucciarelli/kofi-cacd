@@ -15,3 +15,6 @@ export const INATIVIDADE_ADMIN_SEG = 28_800;
 
 /** Validade do convite de admin, em segundos: 48 horas (REQ-015, ADMAUTH-17). */
 export const CONVITE_ADMIN_VALIDADE_SEG = 172_800;
+
+/** Validade do link de redefinição de senha, em segundos: 1 hora (REQ-015 Q2, ADMAUTH-25). */
+export const REDEFINICAO_SENHA_VALIDADE_SEG = 3600;

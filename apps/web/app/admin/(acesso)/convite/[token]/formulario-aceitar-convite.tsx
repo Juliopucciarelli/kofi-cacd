@@ -1,14 +1,11 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { AceitarConviteReq, ConviteAceitoRes } from '@kofi/contracts';
-import { Aviso, Botao, CampoTexto, chaveDoErro, Formulario, mensagemDoErro } from '@kofi/ui';
-import { LoaderCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Botao, CampoTexto, chaveDoErro, Formulario } from '@kofi/ui';
 import { z } from 'zod';
 import { apiCliente } from '../../../../../cliente/api-cliente';
+import { AvisoDoErro } from '../../_componentes/aviso-do-erro';
+import { useEnvioDeAcesso } from '../../_componentes/use-envio-de-acesso';
 
 const RespostaLogin = z.object({});
 
@@ -17,54 +14,29 @@ const RespostaLogin = z.object({});
  * design.md, Tech Decisions). Convite que deixou de valer no meio do caminho tira o formulário (ADMAUTH-48).
  */
 export function FormularioAceitarConvite({ token, email }: { token: string; email: string }) {
-  const router = useRouter();
-  const [erro, setErro] = useState<unknown>(null);
-  const form = useForm<AceitarConviteReq>({
-    resolver: zodResolver(AceitarConviteReq),
-    mode: 'onTouched',
-    defaultValues: { token, nome: '', senha: '', confirmacao: '' },
-  });
-
-  const aceitar = async (entrada: AceitarConviteReq) => {
-    setErro(null);
-    try {
+  const { form, erro, enviar, enviando } = useEnvioDeAcesso(
+    AceitarConviteReq,
+    { token, nome: '', senha: '', confirmacao: '' },
+    async (entrada) => {
       const aceito = await apiCliente('/api/v1/admin/convites/aceitar', { metodo: 'POST', corpo: entrada, esquema: ConviteAceitoRes });
-      await apiCliente('/api/auth/sign-in/email', {
-        metodo: 'POST',
-        corpo: { email: aceito.email, password: entrada.senha },
-        esquema: RespostaLogin,
-      });
-      router.replace('/admin');
-    } catch (falha) {
-      setErro(falha);
-    }
-  };
+      await apiCliente('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: aceito.email, password: entrada.senha }, esquema: RespostaLogin });
+      return '/admin';
+    },
+  );
 
-  if (chaveDoErro(erro) === 'convite_invalido') {
-    return (
-      <Aviso tipo="perigo" titulo={mensagemDoErro(erro).texto}>
-        {null}
-      </Aviso>
-    );
-  }
+  if (chaveDoErro(erro) === 'convite_invalido') return <AvisoDoErro erro={erro} />;
 
-  const enviando = form.formState.isSubmitting;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-corpo text-texto-secundario">
         Convite para <strong className="font-semibold text-texto">{email}</strong>
       </p>
-      {erro !== null && (
-        <Aviso tipo="perigo" titulo={mensagemDoErro(erro).texto}>
-          {null}
-        </Aviso>
-      )}
-      <Formulario form={form} aoEnviar={aceitar}>
+      {erro !== null && <AvisoDoErro erro={erro} />}
+      <Formulario form={form} aoEnviar={enviar}>
         <CampoTexto nome="nome" rotulo="Nome" autoComplete="name" />
         <CampoTexto nome="senha" rotulo="Senha" tipo="password" autoComplete="new-password" />
         <CampoTexto nome="confirmacao" rotulo="Confirme a senha" tipo="password" autoComplete="new-password" />
-        <Botao variante="primario" type="submit" disabled={enviando} aria-busy={enviando}>
-          {enviando && <LoaderCircle aria-hidden strokeWidth={1.75} className="size-5 animate-spin" />}
+        <Botao variante="primario" type="submit" carregando={enviando}>
           {enviando ? 'Criando conta…' : 'Criar conta'}
         </Botao>
       </Formulario>

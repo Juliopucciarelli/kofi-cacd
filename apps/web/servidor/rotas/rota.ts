@@ -4,6 +4,7 @@ import { consumirLimite, lerConfiguracao } from '@kofi/db';
 import { capturarErro } from '@kofi/integracoes';
 import type { ZodType } from 'zod';
 import { obterSessaoValida } from '../auth/sessao-valida';
+import { ipDaRequisicao } from '../ip';
 import { logger } from '../log';
 
 type Papel = 'aluno' | 'admin';
@@ -19,10 +20,6 @@ interface ContextoBase<E> {
 }
 
 type ContextoComSessao = { sessao: { usuarioId: string; papel: Papel } };
-
-function ipDe(requisicao: Request): string | null {
-  return requisicao.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
-}
 
 interface DefinicaoRota<E, S, X> {
   entrada?: ZodType<E>;
@@ -115,7 +112,7 @@ function criarRota<X>(identificar: Identificar<X>) {
     return async (requisicao: Request, contexto: { params: Promise<Record<string, string | string[]>> }): Promise<Response> => {
       const inicio = performance.now();
       const requestId = crypto.randomUUID();
-      const ip = ipDe(requisicao);
+      const ip = ipDaRequisicao(requisicao.headers);
       let usuarioId: string | undefined;
 
       const responder = async (): Promise<Response> => {

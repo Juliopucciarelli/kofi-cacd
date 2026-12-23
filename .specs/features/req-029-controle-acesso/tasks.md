@@ -27,5 +27,5 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e AD-0
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier (validate.md), 2026-12-23, sobre o HEAD do commit que traz esta linha, depois do `check_proofs.py`; sem screens sub-agent (nenhum critério cita captura)
 **Walked:** none

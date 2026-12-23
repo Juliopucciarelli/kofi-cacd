@@ -83,3 +83,9 @@
 - **Reason**: O dono decidiu em 2026-12-23: "Por hora, quero que todo o commit seja feito direto na main, não precisa criar novas branches para cada feature." e "Não vamos mais desenvolver em 2 desenvolvedores. Agora, tudo será desenvolvido pelo Dev A."
 - **Trade-off**: Sem PR, não há uma revisão no GitHub antes do código chegar à `main`; o Verifier da tlc e o gate `validate_verification.py` continuam sendo a revisão de cada feature. As linhas `**Aprovado por Dev B**` das features já feitas ficam como registro histórico.
 - **Status**: active
+
+### AD-012
+- **Decision**: Rota de API sem sessão usa um terceiro wrapper, `rotaPublica`, em `apps/web/servidor/rotas/rota.ts`, com o mesmo pipeline de `rotaAluno`/`rotaAdmin` (entrada Zod, `ErroDominio`, `x-request-id`, log, saída Zod) e limite por IP no lugar da sessão. Primeira rota: aceite de convite de admin (req-015).
+- **Reason**: O dono escolheu em 2026-12-23 "Criar rotaPublica (Recomendado)" no Design da req-015.
+- **Trade-off**: Toda rota pública fica exposta sem identidade; o limite por IP (`limite_login_por_minuto`) e o token na URL são a única barreira, então cada rota pública nova precisa de um motivo no design.
+- **Status**: active

@@ -20,6 +20,8 @@ export const MENSAGENS = {
   limite_excedido: daApi('limite_excedido'),
   erro_interno: daApi('erro_interno'),
   credenciais_invalidas: daApi('credenciais_invalidas'),
+  acesso_bloqueado: daApi('acesso_bloqueado'),
+  conta_desativada: daApi('conta_desativada'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;

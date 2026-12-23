@@ -32,6 +32,12 @@ function lerJson(texto: string): { ok: true; valor: unknown } | { ok: false } {
   }
 }
 
+/** Sessão perdida no Admin volta ao login do Admin (ADMAUTH-10); no resto, à página inicial com o motivo. */
+function destinoSemSessao(): string {
+  const caminho = typeof window === 'undefined' ? '' : window.location.pathname;
+  return caminho === '/admin' || caminho.startsWith('/admin/') ? '/admin/entrar' : '/?motivo=nao_autenticado';
+}
+
 /** Chama a API do próprio app com o cookie da sessão e valida a resposta com o esquema Zod do contrato. */
 export async function apiCliente<T>(caminho: string, opcoes: OpcoesApi<T>): Promise<T> {
   if (!caminho.startsWith('/') || caminho.startsWith('//')) {
@@ -56,7 +62,7 @@ export async function apiCliente<T>(caminho: string, opcoes: OpcoesApi<T>): Prom
     const erro = json.ok ? CorpoErro.safeParse(json.valor) : undefined;
     const codigo = erro?.success ? erro.data.erro.codigo : 'erro_inesperado';
     // Só a sessão perdida tira o usuário da página; um login errado (credenciais_invalidas) fica na tela (ADMAUTH-03).
-    if (resposta.status === 401 && codigo === 'nao_autenticado') navegar('/?motivo=nao_autenticado');
+    if (resposta.status === 401 && codigo === 'nao_autenticado') navegar(destinoSemSessao());
     throw new ErroApi(codigo, resposta.status);
   }
   const dados = json.ok ? esquema.safeParse(json.valor) : undefined;

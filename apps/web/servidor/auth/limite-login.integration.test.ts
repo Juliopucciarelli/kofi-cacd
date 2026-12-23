@@ -16,7 +16,8 @@ afterEach(() => {
 it('BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web', async () => {
   usarAmbienteWebDeTeste();
   await criarAdminTeste({ email: 'admin30@kofi.test', senha: 'senha-forte-do-admin-123' });
-  const tentativa = () => pedido('/sign-in/email', { corpo: { email: 'admin30@kofi.test', password: 'senha-errada-000' }, ip: '203.0.113.30' });
+  // As erradas usam um e-mail sem conta: o limite é por IP, e a 5ª senha errada de um admin já o bloquearia (ADMAUTH-04).
+  const tentativa = () => pedido('/sign-in/email', { corpo: { email: 'sem-conta30@kofi.test', password: 'senha-errada-000' }, ip: '203.0.113.30' });
   const outraInstancia = authDeTeste();
 
   const status: number[] = [];

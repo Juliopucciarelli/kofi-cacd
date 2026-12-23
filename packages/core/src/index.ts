@@ -8,7 +8,7 @@ export {
   type EntradaAcesso,
   podeAcessar,
 } from './acesso/pode-acessar.js';
-export { RESERVA_IA_SEG } from './constantes.js';
+export { BLOQUEIO_ADMIN_SEG, INATIVIDADE_ADMIN_SEG, RESERVA_IA_SEG, TENTATIVAS_ANTES_DO_BLOQUEIO } from './constantes.js';
 export {
   limiteDaCota,
   type ChaveCota,

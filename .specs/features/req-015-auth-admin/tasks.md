@@ -21,7 +21,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `packages/ui/src/componentes/{formulario,campo-texto}.tsx` e `packages/ui/src/mensagens/catalogo.ts`.
 
   Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/servidor/acesso/*.test.ts`, `apps/web/cliente/*.test.ts`, os testes da casca do Admin e `packages/ui/src/mensagens/mensagem-do-erro.test.ts`.
-- [ ] **S2** Bloqueio, conta desativada e 8 h parado - ADMAUTH-04, ADMAUTH-05, ADMAUTH-07..10
+- [x] **S2** Bloqueio, conta desativada e 8 h parado - ADMAUTH-04, ADMAUTH-05, ADMAUTH-07..10
   Where: `registrarFalhaLogin` e `registrarAtividadeAdmin`, `antesDoLogin`/`depoisDoLogin` completos e o `hooks.before` nas outras rotas do Better Auth.
 - [ ] **S3** Primeiro admin pelas variáveis de ambiente - ADMAUTH-35..39
   Where:

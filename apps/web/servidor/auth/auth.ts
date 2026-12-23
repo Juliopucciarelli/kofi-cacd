@@ -2,7 +2,6 @@ import { type AmbienteWeb, AmbienteWeb as EsquemaAmbienteWeb, lerAmbiente } from
 import { consumirLimite, lerConfiguracao, obterPrisma } from '@kofi/db';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { createAuthMiddleware } from 'better-auth/api';
 import { antesDoLogin, depoisDoLogin } from './regras-login';
 import { hashSenha, verificarSenha } from './senha';
 
@@ -95,7 +94,7 @@ export function criarAuth(ambiente: AmbienteWeb) {
       },
     },
     // Regras do login do Admin (req-015, design.md "Hooks de login").
-    hooks: { before: createAuthMiddleware(antesDoLogin), after: createAuthMiddleware(depoisDoLogin) },
+    hooks: { before: antesDoLogin, after: depoisDoLogin },
     ...(google ? { socialProviders: google } : {}),
   });
 }

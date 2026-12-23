@@ -78,6 +78,15 @@ describe('apiCliente', () => {
     expect([erro.codigo, erro.status]).toEqual(['nao_autenticado', 401]);
   });
 
+  it('ADMAUTH-10 401 nao_autenticado numa página do Admin leva a /admin/entrar', async () => {
+    vi.stubGlobal('window', { location: { pathname: '/admin/admins' } });
+    responder(JSON.stringify({ erro: { codigo: 'nao_autenticado', mensagem: 'Entre na sua conta para continuar.' } }), 401);
+    const navegar = vi.fn();
+    const erro = await erroDe(apiCliente('/api/v1/admin/admins', { esquema: Nota, navegar }));
+    expect(navegar.mock.calls).toEqual([['/admin/entrar']]);
+    expect(erro.codigo).toBe('nao_autenticado');
+  });
+
   it('ADMAUTH-03 401 de login errado (credenciais_invalidas) não navega: o usuário fica na tela', async () => {
     responder(JSON.stringify({ erro: { codigo: 'credenciais_invalidas', mensagem: 'E-mail ou senha incorretos.' } }), 401);
     const navegar = vi.fn();

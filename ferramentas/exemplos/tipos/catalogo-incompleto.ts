@@ -9,4 +9,6 @@ export const catalogo = {
   erro_inesperado: { tipo: 'erro', texto: 'a' },
   sem_acesso: { tipo: 'erro', texto: 'a' },
   credenciais_invalidas: { tipo: 'erro', texto: 'a' },
+  acesso_bloqueado: { tipo: 'erro', texto: 'a' },
+  conta_desativada: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

@@ -9,6 +9,9 @@ export const CODIGOS_ERRO = {
   erro_interno: { status: 500, mensagem: 'Algo deu errado do nosso lado. Tente novamente em instantes.' },
   // Login do Admin: não diz se o e-mail existe nem se a senha errou (ADMAUTH-03).
   credenciais_invalidas: { status: 401, mensagem: 'E-mail ou senha incorretos.' },
+  // 423, não 429: o bloqueio é da conta, não do IP (ADMAUTH-04, ADMAUTH-05).
+  acesso_bloqueado: { status: 423, mensagem: 'Acesso bloqueado após 5 tentativas erradas. Tente de novo em 15 minutos.' },
+  conta_desativada: { status: 403, mensagem: 'Sua conta de administrador está desativada. Fale com outro administrador.' },
 } as const;
 
 export type CodigoErro = keyof typeof CODIGOS_ERRO;

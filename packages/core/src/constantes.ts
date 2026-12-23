@@ -3,3 +3,12 @@ export const TESTES_NIVEL_FREE_POR_FRENTE = 1;
 
 /** Quanto tempo a reserva da cota Free segura a vaga durante a chamada de IA, em segundos (ACESSO-31). */
 export const RESERVA_IA_SEG = 120;
+
+/** Senhas erradas seguidas que bloqueiam o login de um admin (REQ-015, ADMAUTH-04). */
+export const TENTATIVAS_ANTES_DO_BLOQUEIO = 5;
+
+/** Duração do bloqueio do login do admin, em segundos: 15 minutos (REQ-015, ADMAUTH-04). */
+export const BLOQUEIO_ADMIN_SEG = 900;
+
+/** Sessão de admin parada por mais que isto expira, em segundos: 8 horas (REQ-015, ADMAUTH-10). */
+export const INATIVIDADE_ADMIN_SEG = 28_800;

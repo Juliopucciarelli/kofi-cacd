@@ -25,9 +25,9 @@ Ordem, dependências e tamanhos estão em `docs/engenharia/roteiro-onda-1.md`.
 | `req-000a-fundacao` | — | M0 | Concluída |
 | `req-000b-casca-e-design-system` | — | M0 | Concluída |
 | `req-029-controle-acesso` | REQ-029 | M1 | Concluída |
-| `req-015-auth-admin` | REQ-015 | M1 | Não iniciada |
-| `req-028a-landing-legal-faq` | REQ-028 (parte P0) | M1 | Não iniciada |
-| `req-001-login-google-lgpd` | REQ-001 | M1 | Não iniciada |
+| `req-015-auth-admin` | REQ-015 | M1 | Concluída |
+| `req-028a-landing-legal-faq` | REQ-028 (parte P0) | M1 | Adiada (AD-013) |
+| `req-001-login-google-lgpd` | REQ-001 | M1 | Concluída |
 | `req-017a-arvore-carga-edital` | REQ-017 (carga) | M1 | Não iniciada |
 | `req-018a-importacao-questoes` | REQ-018 (importação) | M1 | Não iniciada |
 | `req-019a-importacao-apostilas` | REQ-019 (apostilas) | M1 | Não iniciada |

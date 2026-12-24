@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { responderFetch as responder } from '../../../../teste/fetch-falso';
 import { ImportadorArvore } from './importador-arvore';
 
-const roteador = vi.hoisted(() => ({ replace: vi.fn() }));
+const roteador = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => roteador }));
 
 const CACD = '01900000-0000-7000-8000-000000000001';
@@ -17,7 +17,24 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   roteador.replace.mockReset();
+  roteador.refresh.mockReset();
 });
+
+const PREVIA_VAZIA = {
+  tipo: 'previa',
+  novos: 1,
+  alterados: 0,
+  iguais: 0,
+  paisDeduzidos: 0,
+  ausentes: [],
+  porFaixa: [
+    { faixa: 'A', rotulo: 'Muito Alta', total: 0 },
+    { faixa: 'B', rotulo: 'Alta', total: 0 },
+    { faixa: 'C', rotulo: 'Média', total: 0 },
+    { faixa: 'D', rotulo: 'Complementar', total: 0 },
+  ],
+  recusadas: [],
+};
 
 async function escolherEVerPrevia() {
   const usuario = userEvent.setup();
@@ -41,21 +58,7 @@ async function escolherEVerPrevia() {
 
 describe('importador da árvore', () => {
   it('ARVORE-01 manda o concurso e o CSV escolhidos para a prévia e mostra o resumo com os nomes das faixas (ARVORE-19)', async () => {
-    const espiao = responder({
-      tipo: 'previa',
-      novos: 1,
-      alterados: 0,
-      iguais: 0,
-      paisDeduzidos: 0,
-      ausentes: [],
-      porFaixa: [
-        { faixa: 'A', rotulo: 'Muito Alta', total: 0 },
-        { faixa: 'B', rotulo: 'Alta', total: 0 },
-        { faixa: 'C', rotulo: 'Média', total: 0 },
-        { faixa: 'D', rotulo: 'Complementar', total: 0 },
-      ],
-      recusadas: [],
-    });
+    const espiao = responder(PREVIA_VAZIA);
     await escolherEVerPrevia();
 
     const previa = await screen.findByRole('region', { name: 'Prévia da importação' });
@@ -90,6 +93,23 @@ describe('importador da árvore', () => {
     expect(within(previa).getByText('Continuam no banco como estão: F9, F10.')).toBeTruthy();
     const tabela = within(previa).getByRole('table', { name: 'Linhas recusadas' });
     expect(within(tabela).getAllByRole('cell').map((celula) => celula.textContent)).toEqual(['5', 'faixa_incidencia_ref', 'Subtópico sem faixa de incidência A, B, C ou D']);
+  });
+
+  it('ARVORE-04 "Confirmar importação" manda o mesmo arquivo da prévia e mostra a importação em andamento', async () => {
+    const espiao = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async (url) =>
+      Response.json(url.endsWith('/previa') ? PREVIA_VAZIA : { tipo: 'iniciada', id: '01900000-0000-7000-8000-0000000000aa' }),
+    );
+    vi.stubGlobal('fetch', espiao);
+    const usuario = await escolherEVerPrevia();
+    await usuario.click(await screen.findByRole('button', { name: 'Confirmar importação' }));
+
+    expect(await screen.findByText('Importação em andamento')).toBeTruthy();
+    const [urlConfirma, initConfirma] = espiao.mock.calls[1] ?? [];
+    expect(urlConfirma).toBe('/api/v1/admin/assuntos/importacoes');
+    expect(initConfirma?.method).toBe('POST');
+    expect(JSON.parse(String(initConfirma?.body))).toEqual({ concursoId: CACD, arquivoNome: 'arvore.csv', conteudo: CSV });
+    expect(screen.queryByRole('button', { name: 'Confirmar importação' })).toBeNull();
+    expect(roteador.refresh).toHaveBeenCalled();
   });
 
   it('ARVORE-15 mostra o motivo quando o arquivo inteiro é recusado', async () => {

@@ -8,6 +8,8 @@ interface DefinicaoJob<T> {
   retryLimit?: number;
   retryDelay?: number;
   retryBackoff?: boolean;
+  /** Tempo máximo de cada tentativa; o padrão do pg-boss é 15 minutos. */
+  expireInSeconds?: number;
 }
 
 /**
@@ -16,8 +18,8 @@ interface DefinicaoJob<T> {
  * marcar o job como falho.
  */
 export async function registrarJob<T extends object>(boss: PgBoss, definicao: DefinicaoJob<T>): Promise<void> {
-  const { fila, executar, retryLimit = 2, retryDelay = 30, retryBackoff = true } = definicao;
-  await boss.createQueue(fila, { retryLimit, retryDelay, retryBackoff });
+  const { fila, executar, retryLimit = 2, retryDelay = 30, retryBackoff = true, expireInSeconds } = definicao;
+  await boss.createQueue(fila, { retryLimit, retryDelay, retryBackoff, ...(expireInSeconds === undefined ? {} : { expireInSeconds }) });
   await boss.work<T, unknown, { includeMetadata: true }>(fila, { includeMetadata: true }, async (jobs) => {
     for (const job of jobs) {
       try {

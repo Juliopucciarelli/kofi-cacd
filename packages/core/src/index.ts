@@ -28,6 +28,7 @@ export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './arvore/faixas.js';
 export { COLUNAS_OBRIGATORIAS_ARVORE, type LeituraCsv, type LinhaCsv, lerCsvArvore } from './arvore/ler-csv.js';
 export { type AnaliseArvore, analisarCsvArvore } from './arvore/analisar-csv.js';
 export type { AssuntoDaArvore, LinhaRecusada } from './arvore/validar-linhas.js';
+export { FILA_IMPORTAR_ASSUNTOS, pacotesDaImportacao } from './arvore/pacotes.js';
 export {
   limiteDaCota,
   type ChaveCota,

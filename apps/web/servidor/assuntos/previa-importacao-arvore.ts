@@ -8,11 +8,15 @@ import { listarAssuntosDoConcurso, listarConcursos } from '@kofi/db';
  */
 export const LIMITE_CORPO_IMPORTACAO_BYTES = 3 * LIMITE_ARQUIVO_IMPORTACAO_BYTES;
 
-/** Prévia da importação: lê o CSV e compara com o banco, sem gravar nada (ARVORE-02, ARVORE-03, ARVORE-15). */
-export async function previaImportacaoArvore({ concursoId, conteudo }: Pick<ImportacaoArvoreReq, 'concursoId' | 'conteudo'>): Promise<PreviaImportacaoArvoreRes> {
+/** Recusa o concurso que não está cadastrado. */
+export async function garantirConcurso(concursoId: string): Promise<void> {
   const concursos = await listarConcursos();
   if (!concursos.some((concurso) => concurso.id === concursoId)) throw new ErroDominio('nao_encontrado');
+}
 
+/** Prévia da importação: lê o CSV e compara com o banco, sem gravar nada (ARVORE-02, ARVORE-03, ARVORE-15). */
+export async function previaImportacaoArvore({ concursoId, conteudo }: Pick<ImportacaoArvoreReq, 'concursoId' | 'conteudo'>): Promise<PreviaImportacaoArvoreRes> {
+  await garantirConcurso(concursoId);
   const leitura = lerCsvArvore(conteudo);
   if (leitura.tipo === 'recusado') return leitura;
 

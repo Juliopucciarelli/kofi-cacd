@@ -33,6 +33,13 @@ export {
 } from './consultas/admins.js';
 export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
 export { contarArvore, listarAssuntosDoConcurso, listarConcursos } from './consultas/arvore.js';
+export {
+  criarImportacao,
+  gravarImportacaoArvore,
+  iniciarProcessamento,
+  lerImportacao,
+  registrarAvancoImportacao,
+} from './consultas/importacoes.js';
 export { semear } from './seed/semear.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';
 export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './consultas/limites.js';

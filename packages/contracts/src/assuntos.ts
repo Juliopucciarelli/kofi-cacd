@@ -27,3 +27,11 @@ export const PreviaImportacaoArvoreRes = z.discriminatedUnion('tipo', [
 ]);
 
 export type PreviaImportacaoArvoreRes = z.infer<typeof PreviaImportacaoArvoreRes>;
+
+/** A confirmação: o arquivo inteiro recusado com o motivo (ARVORE-15), ou a importação criada "Em andamento" (ARVORE-04). */
+export const ConfirmacaoImportacaoArvoreRes = z.discriminatedUnion('tipo', [
+  z.object({ tipo: z.literal('recusado'), motivo: z.string() }),
+  z.object({ tipo: z.literal('iniciada'), id: z.uuid() }),
+]);
+
+export type ConfirmacaoImportacaoArvoreRes = z.infer<typeof ConfirmacaoImportacaoArvoreRes>;

@@ -79,7 +79,7 @@ As regras (validação de linha, dedução do pai, cascata de recusa, diferença
 
 - `ImportacaoArvoreReq` `{ concursoId: uuid, arquivoNome: string ≤ 260, conteudo: string }` - prévia e confirmação usam o mesmo corpo.
 - `PreviaImportacaoArvoreRes` `{ novos, alterados, iguais, paisDeduzidos: number; ausentes: string[]; porFaixa: {faixa, rotulo, total}[]; recusadas: {linha, coluna, motivo}[] }`.
-- `ImportacaoCriadaRes` `{ id }`.
+- ~~`ImportacaoCriadaRes` `{ id }`~~ - mudado na S3: `ConfirmacaoImportacaoArvoreRes` `{ tipo: 'recusado', motivo } | { tipo: 'iniciada', id }`, como a prévia. O `ErroDominio('entrada_invalida')` não leva o motivo do ARVORE-15 até a tela (o `rotaAdmin` só repassa motivo do `sem_acesso`).
 - `UltimaImportacaoArvoreReq` `{ concursoId }`; `ImportacaoArvoreRes` `{ id, status: 'em_andamento'|'concluida'|'falhou', criadaEm, admin: {nome}, pacotesProcessados, pacotesTotal, contagens: {criados, alterados, mantidos, recusados} | null, recusadas: [...] } | null`.
 - ~~`LinhaCsvArvore`: schema Zod de uma linha~~ - mudado na S1: `packages/core` não depende de `zod` e a camada não importa `contracts`, então a validação de cada linha (tipos, limites de ARVORE-12/13/17, coluna e motivo) fica em TypeScript puro em `core/arvore/analisar-csv.ts`. O contrato descreve só as respostas da API.
 
@@ -108,7 +108,7 @@ As regras (validação de linha, dedução do pai, cascata de recusa, diferença
 
 ### Fila no web (`packages/integracoes/src/fila/enviar-job.ts`)
 
-- `enviarJob(fila, dados)`: `PgBoss` único, só de envio, iniciado na primeira chamada. Nome da fila em `@kofi/core` (`FILA_IMPORTAR_ASSUNTOS`), lido pelo web e pelo worker.
+- `enviarJob(databaseUrl, fila, dados)`: `PgBoss` único, só de envio, iniciado na primeira chamada; a URL vem do `AmbienteWeb` lido pela rota, como o cliente de e-mail recebe a configuração. Nome da fila em `@kofi/core` (`FILA_IMPORTAR_ASSUNTOS`), lido pelo web e pelo worker.
 
 ### Job (`apps/worker/src/jobs/assuntos-importar.ts`)
 

@@ -1,23 +1,13 @@
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { arvoreMinima, contarTabelasDaImportacao, criarConcursoTeste, csvArvore } from '../../../../../../../teste/arvore';
+import { arvoreMinima, contarTabelasDaImportacao, criarConcursoTeste, csvArvore, postarNaRota } from '../../../../../../../teste/arvore';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../../../../teste/sessao';
 import { POST } from './route';
 
 let cookieAdmin: string;
 let concursoId: string;
 
-/** `cookie` nulo chama sem sessão. */
-function previa(corpo: unknown, cookie: string | null = cookieAdmin) {
-  return POST(
-    new Request('http://localhost:3000/api/v1/admin/assuntos/importacoes/previa', {
-      method: 'POST',
-      headers: { ...(cookie ? { cookie } : {}), 'content-type': 'application/json' },
-      body: JSON.stringify(corpo),
-    }),
-    { params: Promise.resolve({}) },
-  );
-}
+const previa = (corpo: unknown, cookie: string | null = cookieAdmin) => postarNaRota(POST, '/api/v1/admin/assuntos/importacoes/previa', corpo, cookie);
 
 const pedido = (conteudo: string) => ({ concursoId, arquivoNome: 'arvore.csv', conteudo });
 

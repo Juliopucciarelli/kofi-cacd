@@ -129,6 +129,9 @@ importers:
       '@kofi/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@kofi/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@kofi/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -191,6 +194,9 @@ importers:
 
   packages/integracoes:
     dependencies:
+      pg-boss:
+        specifier: 12.43.0
+        version: 12.43.0(@opentelemetry/api@1.10.0)
       pino:
         specifier: 10.4.0
         version: 10.4.0

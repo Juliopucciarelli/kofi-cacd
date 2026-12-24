@@ -27,6 +27,20 @@ export async function criarConcursoTeste(sigla: string): Promise<string> {
   return concurso.id;
 }
 
+type Rota = (requisicao: Request, contexto: { params: Promise<Record<string, string>> }) => Promise<Response>;
+
+/** POST com corpo JSON numa rota da importação; `cookie` nulo chama sem sessão. */
+export function postarNaRota(rota: Rota, caminho: string, corpo: unknown, cookie: string | null): Promise<Response> {
+  return rota(
+    new Request(`http://localhost:3000${caminho}`, {
+      method: 'POST',
+      headers: { ...(cookie ? { cookie } : {}), 'content-type': 'application/json' },
+      body: JSON.stringify(corpo),
+    }),
+    { params: Promise.resolve({}) },
+  );
+}
+
 /** Quantas linhas há nas tabelas que a importação poderia tocar. */
 export async function contarTabelasDaImportacao() {
   const prisma = obterPrisma();

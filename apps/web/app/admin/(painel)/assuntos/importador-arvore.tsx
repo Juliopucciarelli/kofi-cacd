@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ImportacaoArvoreReq, PreviaImportacaoArvoreRes } from '@kofi/contracts';
+import { ConfirmacaoImportacaoArvoreRes, type ImportacaoArvoreReq, PreviaImportacaoArvoreRes } from '@kofi/contracts';
 import { LIMITE_ARQUIVO_IMPORTACAO_BYTES } from '@kofi/core';
 import { Aviso, Botao, CampoArquivo, CampoSelecao, chaveDoErro, Formulario, TabelaDados, useFeedback } from '@kofi/ui';
 import { useRouter } from 'next/navigation';
@@ -33,11 +33,14 @@ type PropsImportador = {
   concursoId: string;
 };
 
-/** Escolha do concurso e do CSV, "Ver prévia" e o resumo do que a importação faria (ARVORE-01, ARVORE-02, ARVORE-15, ARVORE-19). */
+/** Escolha do concurso e do CSV, "Ver prévia", o resumo do que a importação faria e "Confirmar importação" (ARVORE-01, ARVORE-02, ARVORE-04, ARVORE-15, ARVORE-19). */
 export function ImportadorArvore({ concursos, concursoId }: PropsImportador) {
   const router = useRouter();
   const feedback = useFeedback();
-  const [resultado, setResultado] = useState<PreviaImportacaoArvoreRes | null>(null);
+  const [resultado, setResultado] = useState<PreviaImportacaoArvoreRes | ConfirmacaoImportacaoArvoreRes | null>(null);
+  // O mesmo corpo da prévia vai na confirmação: o arquivo confirmado é o que o Admin viu.
+  const [corpoDaPrevia, setCorpoDaPrevia] = useState<ImportacaoArvoreReq | null>(null);
+  const [confirmando, setConfirmando] = useState(false);
   const form = useForm<EscolhaArquivo>({ resolver: zodResolver(EscolhaArquivo), mode: 'onTouched', defaultValues: { concursoId } });
 
   const trocarConcurso = (id: string) => {
@@ -51,8 +54,22 @@ export function ImportadorArvore({ concursos, concursoId }: PropsImportador) {
     const corpo: ImportacaoArvoreReq = { concursoId: id, arquivoNome: escolhido.name, conteudo: await escolhido.text() };
     try {
       setResultado(await apiCliente('/api/v1/admin/assuntos/importacoes/previa', { metodo: 'POST', corpo, esquema: PreviaImportacaoArvoreRes }));
+      setCorpoDaPrevia(corpo);
     } catch (erro) {
       feedback.erro(chaveDoErro(erro));
+    }
+  };
+
+  const confirmar = async () => {
+    if (!corpoDaPrevia) return;
+    setConfirmando(true);
+    try {
+      setResultado(await apiCliente('/api/v1/admin/assuntos/importacoes', { metodo: 'POST', corpo: corpoDaPrevia, esquema: ConfirmacaoImportacaoArvoreRes }));
+      router.refresh();
+    } catch (erro) {
+      feedback.erro(chaveDoErro(erro));
+    } finally {
+      setConfirmando(false);
     }
   };
 
@@ -73,7 +90,21 @@ export function ImportadorArvore({ concursos, concursoId }: PropsImportador) {
           {resultado.motivo}
         </Aviso>
       )}
-      {resultado?.tipo === 'previa' && <PainelPrevia previa={resultado} />}
+      {resultado?.tipo === 'previa' && (
+        <>
+          <PainelPrevia previa={resultado} />
+          <div>
+            <Botao variante="primario" onClick={confirmar} carregando={confirmando}>
+              {confirmando ? 'Confirmando…' : 'Confirmar importação'}
+            </Botao>
+          </div>
+        </>
+      )}
+      {resultado?.tipo === 'iniciada' && (
+        <Aviso tipo="informacao" titulo="Importação em andamento">
+          Os assuntos estão sendo gravados. As linhas recusadas na prévia ficam de fora.
+        </Aviso>
+      )}
     </section>
   );
 }

@@ -21,7 +21,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `packages/db/prisma/ajustes.integration.test.ts`.
 - [x] **S2** Regras de cada linha na prévia: validação, dedução do pai, cascata e nível imutável - ARVORE-02, ARVORE-10..14, ARVORE-30
   Where: `packages/core/src/arvore/` (validação em TypeScript, ver design.md, Contratos); o painel da prévia mostra recusadas, pais deduzidos e faixas.
-- [ ] **S3** Confirmar: importação "Em andamento", job do worker e gravação - ARVORE-04..07, ARVORE-28, ARVORE-29
+- [x] **S3** Confirmar: importação "Em andamento", job do worker e gravação - ARVORE-04..07, ARVORE-28, ARVORE-29
   Where:
   - `packages/db/src/consultas/importacoes.ts` e `gravarAssuntosEmPacote`;
   - `packages/integracoes/src/fila/enviar-job.ts`; `FILA_IMPORTAR_ASSUNTOS` em `@kofi/core`;

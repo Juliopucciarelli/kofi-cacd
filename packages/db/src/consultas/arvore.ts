@@ -1,5 +1,49 @@
 import type { AssuntoDaArvore } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
+import type { Prisma } from '../gerado/prisma/client.js';
+
+type EscopoPrisma = Prisma.assuntosCreateManyInput['escopo_fase'];
+
+/** O valor do CSV (o mesmo do banco) para o nome do enum no Prisma. */
+const ESCOPO_PRISMA: Record<string, EscopoPrisma> = {
+  '1a_fase_tps': 'a_fase_tps',
+  '2a_fase_exclusiva': 'a_fase_exclusiva',
+  '1a_e_2a_fase': 'a_e_2a_fase',
+};
+
+/** Os ids dos assuntos do concurso pelo código, para ligar cada linha ao pai. */
+export async function idsDosAssuntos(tx: Prisma.TransactionClient, concursoId: string): Promise<Map<string, string>> {
+  const assuntos = await tx.assuntos.findMany({ where: { concurso_id: concursoId }, select: { id: true, codigo: true } });
+  return new Map(assuntos.map(({ id, codigo }) => [codigo, id]));
+}
+
+/**
+ * Grava um pacote: insere os códigos novos e atualiza os que mudaram, todos com o valor do arquivo
+ * (ARVORE-05). Só toca as linhas do pacote, nunca apaga nem mexe em `ativo` (N1). `idsPorCodigo`
+ * resolve o pai e recebe os ids inseridos, para o pacote seguinte achar os pais dele.
+ */
+export async function gravarAssuntosEmPacote(
+  tx: Prisma.TransactionClient,
+  concursoId: string,
+  pacote: readonly AssuntoDaArvore[],
+  idsPorCodigo: Map<string, string>,
+): Promise<void> {
+  const dados = (assunto: AssuntoDaArvore) => {
+    const paiId = assunto.pai_codigo === null ? null : idsPorCodigo.get(assunto.pai_codigo);
+    if (paiId === undefined) throw new Error(`pai ${assunto.pai_codigo} não gravado antes do filho ${assunto.codigo}`);
+    const { pai_codigo: _pai, escopo_fase, ...campos } = assunto;
+    return { ...campos, concurso_id: concursoId, pai_id: paiId, escopo_fase: ESCOPO_PRISMA[escopo_fase] };
+  };
+  const novos = pacote.filter((assunto) => !idsPorCodigo.has(assunto.codigo));
+  const inseridos = await tx.assuntos.createManyAndReturn({ data: novos.map(dados), select: { id: true, codigo: true } });
+  for (const { id, codigo } of inseridos) idsPorCodigo.set(codigo, id);
+  for (const assunto of pacote.filter((linha) => !novos.includes(linha))) {
+    await tx.assuntos.update({
+      where: { concurso_id_codigo: { concurso_id: concursoId, codigo: assunto.codigo } },
+      data: { ...dados(assunto), updated_at: new Date() },
+    });
+  }
+}
 
 /** Os assuntos do concurso com os campos que a importação compara, o pai pelo código, na ordem do edital (ARVORE-02). */
 export async function listarAssuntosDoConcurso(concursoId: string): Promise<AssuntoDaArvore[]> {

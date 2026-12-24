@@ -245,5 +245,5 @@ Quase todas as perguntas trazem uma recomendação. Se concordarem, basta respon
 
 ## 7. Próximos passos
 
-1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015` e `001` estão concluídas; a próxima é a `017a`. A `028a` está adiada (AD-013).
+1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a próxima é a `018a`. A `028a` está adiada (AD-013).
 2. Responder às demais perguntas até a feature de cada uma começar. As mais próximas são a 21 (`000b`), 23 e 24 (`015`) e 11 (`023a`).

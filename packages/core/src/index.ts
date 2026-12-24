@@ -15,6 +15,7 @@ export {
   CONVITE_ADMIN_VALIDADE_SEG,
   INATIVIDADE_ADMIN_SEG,
   LINHAS_POR_PAGINA_AUDITORIA,
+  LIMITE_ARQUIVO_IMPORTACAO_BYTES,
   REDEFINICAO_SENHA_VALIDADE_SEG,
   RESERVA_IA_SEG,
   TENTATIVAS_ANTES_DO_BLOQUEIO,
@@ -23,6 +24,9 @@ export {
   MAX_SESSOES_ALUNO,
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
+export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './arvore/faixas.js';
+export { COLUNAS_OBRIGATORIAS_ARVORE, type LeituraCsv, type LinhaCsv, lerCsvArvore } from './arvore/ler-csv.js';
+export { type AnaliseArvore, type AssuntoDaArvore, type LinhaRecusada, analisarCsvArvore } from './arvore/analisar-csv.js';
 export {
   limiteDaCota,
   type ChaveCota,

@@ -81,13 +81,13 @@ As regras (validação de linha, dedução do pai, cascata de recusa, diferença
 - `PreviaImportacaoArvoreRes` `{ novos, alterados, iguais, paisDeduzidos: number; ausentes: string[]; porFaixa: {faixa, rotulo, total}[]; recusadas: {linha, coluna, motivo}[] }`.
 - `ImportacaoCriadaRes` `{ id }`.
 - `UltimaImportacaoArvoreReq` `{ concursoId }`; `ImportacaoArvoreRes` `{ id, status: 'em_andamento'|'concluida'|'falhou', criadaEm, admin: {nome}, pacotesProcessados, pacotesTotal, contagens: {criados, alterados, mantidos, recusados} | null, recusadas: [...] } | null`.
-- `LinhaCsvArvore`: schema Zod de uma linha (tipos, limites de ARVORE-12/13/17), usado por `core/arvore` para dar coluna e motivo.
+- ~~`LinhaCsvArvore`: schema Zod de uma linha~~ - mudado na S1: `packages/core` não depende de `zod` e a camada não importa `contracts`, então a validação de cada linha (tipos, limites de ARVORE-12/13/17, coluna e motivo) fica em TypeScript puro em `core/arvore/analisar-csv.ts`. O contrato descreve só as respostas da API.
 
 ### Regras (`packages/core/src/arvore/`)
 
 - **Purpose**: tudo que decide o resultado da importação, sem banco.
 - **Interfaces**:
-  - `lerCsvArvore(texto): { cabecalhoFaltando: string[] } | { linhas: LinhaBruta[] }` - `papaparse`, BOM removido, `U+FFFD` no texto = não é UTF-8 (ARVORE-15).
+  - `lerCsvArvore(texto): { tipo: 'recusado', motivo } | { tipo: 'lido', linhas: LinhaCsv[] }` (o arquivo recusado já sai com o motivo do ARVORE-15; cada linha leva o número dela no arquivo) - `papaparse`, BOM removido, `U+FFFD` no texto = não é UTF-8 (ARVORE-15).
   - `analisarCsvArvore(linhas, existentes): AnaliseArvore` - valida cada linha (ARVORE-12/13, e ARVORE-30 contra o nível de `existentes`), deduz pais (ARVORE-10/11), recusa em cascata (ARVORE-14), aplica padrões 95/10/20 (ARVORE-06), calcula `ordem_edital` (ARVORE-05) e compara com `existentes` (novos, alterados, iguais, ausentes - ARVORE-02/08/09). `existentes` resolve `pai_codigo` que não está no arquivo.
   - `ROTULOS_FAIXA` `{A:'Muito Alta', B:'Alta', C:'Média', D:'Complementar'}` (ARVORE-19).
   - `pacotesDe<T>(itens, 500)`.

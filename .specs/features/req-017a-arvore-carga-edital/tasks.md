@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
 ## Slices
 
-- [ ] **S1** Prévia ponta a ponta: escolher o concurso, enviar o CSV e ver o resumo sem gravar nada - ARVORE-01, ARVORE-03, ARVORE-15, ARVORE-17, ARVORE-19, ARVORE-22, ARVORE-24
+- [x] **S1** Prévia ponta a ponta: escolher o concurso, enviar o CSV e ver o resumo sem gravar nada - ARVORE-01, ARVORE-03, ARVORE-15, ARVORE-17, ARVORE-19, ARVORE-22, ARVORE-24
   Where:
   - migration `4_importacao_arvore` inteira (design.md, Data Models);
   - `packages/contracts/src/assuntos.ts`; `packages/core/src/arvore/` (`lerCsvArvore`, `analisarCsvArvore` com a comparação, `ROTULOS_FAIXA`);
@@ -20,7 +20,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
   Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `packages/db/prisma/ajustes.integration.test.ts`.
 - [ ] **S2** Regras de cada linha na prévia: validação, dedução do pai, cascata e nível imutável - ARVORE-02, ARVORE-10..14, ARVORE-30
-  Where: `packages/core/src/arvore/` e o schema `LinhaCsvArvore`; o painel da prévia mostra recusadas, pais deduzidos e faixas.
+  Where: `packages/core/src/arvore/` (validação em TypeScript, ver design.md, Contratos); o painel da prévia mostra recusadas, pais deduzidos e faixas.
 - [ ] **S3** Confirmar: importação "Em andamento", job do worker e gravação - ARVORE-04..07, ARVORE-28, ARVORE-29
   Where:
   - `packages/db/src/consultas/importacoes.ts` e `gravarAssuntosEmPacote`;
@@ -45,6 +45,6 @@ Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migra
 
 ## Handoff
 
-**Settled mid-build:** S1, CASCA-17 (`apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`) passa a esperar "Administradores", "Auditoria" e "Árvore de Assuntos" no menu; o dono, à pergunta "Posso trocar a asserção do teste CASCA-17 (casca-admin.test.tsx) de ['Administradores', 'Auditoria'] para ['Administradores', 'Auditoria', 'Árvore de Assuntos'], já que o ARVORE-24 libera esse item no menu?", respondeu "Sim (Recommended)".
+**Settled mid-build:** S1, CASCA-17 (`apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`) passa a esperar "Administradores", "Auditoria" e "Árvore de Assuntos" no menu; o dono, à pergunta "Posso trocar a asserção do teste CASCA-17 (casca-admin.test.tsx) de ['Administradores', 'Auditoria'] para ['Administradores', 'Auditoria', 'Árvore de Assuntos'], já que o ARVORE-24 libera esse item no menu?", respondeu "Sim (Recommended)". S1, CASCA-08 (`apps/web/app/(aluno)/_casca/casca-aluno.test.tsx`) passa a esperar `'admin-assuntos'` na lista de `DISPONIVEIS`; o dono, à pergunta "Posso trocar essa asserção para ['inicio', 'admin-admins', 'admin-auditoria', 'admin-assuntos']? O resto do teste (o aluno só vê 'Tela Inicial') fica igual.", respondeu "Sim (Recommended)".
 **Dispatched:** none
 **Walked:** none

@@ -137,7 +137,7 @@ model assuntos {
   nivel_arvore                 Int                         @db.SmallInt
   ordem                        Int                         @default(0)
   ordem_edital                 Int                         @default(0)
-  nome                         String                      @db.VarChar(300)
+  nome                         String                      @db.VarChar(1000)
   codigo_edital_literal        String?                     @db.VarChar(120)
   escopo_fase                  escopo_fase_assunto         @default(a_fase_tps)
   descritor_analitico          String?
@@ -677,8 +677,15 @@ model importacoes {
   status             String    @default("pendente") @db.VarChar(32)
   created_at         DateTime  @default(now()) @db.Timestamptz(6)
   finalizado_em      DateTime? @db.Timestamptz(6)
+  /// O CSV confirmado, guardado para auditoria (ARVORE-29).
+  conteudo            String?
+  pacotes_total       Int       @default(0)
+  pacotes_processados Int       @default(0)
+  linhas_mantidas     Int       @default(0)
   usuarios           usuarios? @relation(fields: [admin_id], references: [id], onUpdate: NoAction)
   concursos          concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+
+  @@unique([concurso_id, tipo_ativo], map: "uq_importacoes_uma_em_andamento", where: raw("((status)::text = 'em_andamento'::text)"))
 }
 
 model midias {

@@ -58,7 +58,7 @@ reutilizado. Nunca crie componentes do catálogo antes de uma spec pedir.
 **Formulário** (ver `formularios-e-buscas.md`)
 - `Formulario`, `GrupoCampos`, `RodapeFormulario`
 - `CampoTexto`, `CampoTextoLongo`, `CampoSelecao`, `CampoBusca`, `CampoCheckbox`, `CampoRadio`,
-  `CampoInterruptor`, `CampoMoeda`, `CampoCPF`, `CampoCEP`, `CampoTelefone`
+  `CampoInterruptor`, `CampoMoeda`, `CampoCPF`, `CampoCEP`, `CampoTelefone`, `CampoArquivo`
 - `CampoData`, `CampoPeriodo`, `CampoHora`, `CampoDataHora`
 
 Se uma feature precisar de um componente genérico que não está na lista, crie-o em

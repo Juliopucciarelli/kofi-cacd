@@ -1,5 +1,7 @@
 export { Aviso } from './componentes/aviso.js';
 export { Botao } from './componentes/botao.js';
+export { CampoArquivo } from './componentes/campo-arquivo.js';
+export { CampoSelecao } from './componentes/campo-selecao.js';
 export { CampoTexto } from './componentes/campo-texto.js';
 export { Formulario } from './componentes/formulario.js';
 export { Modal } from './componentes/modal.js';

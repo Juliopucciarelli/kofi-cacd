@@ -50,12 +50,17 @@ describe('casca do Admin', () => {
     }
   });
 
-  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores e Auditoria), e nenhum item do aluno aparece', () => {
+  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores, Auditoria e Árvore de Assuntos), e nenhum item do aluno aparece', () => {
     render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
-    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores', 'Auditoria']);
+    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores', 'Auditoria', 'Árvore de Assuntos']);
     for (const { rota } of ITENS_ALUNO) {
       expect(document.querySelector(`a[href="${rota}"]`), rota).toBeNull();
     }
+  });
+
+  it('ARVORE-24 o menu do Admin mostra "Árvore de Assuntos", levando a /admin/assuntos', () => {
+    render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
+    expect(menuPrincipal().getByRole('link', { name: 'Árvore de Assuntos' }).getAttribute('href')).toBe('/admin/assuntos');
   });
 
   it('CASCA-16 o aviso "Tela pequena para o Admin" fica acima do conteúdo, escondido a partir de 1280px', () => {

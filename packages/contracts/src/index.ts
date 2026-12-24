@@ -10,6 +10,7 @@ export {
   PrimeiroAdmin,
 } from './admins.js';
 export { AmbienteWeb, AmbienteWorker, lerAmbiente } from './ambiente.js';
+export { ImportacaoArvoreReq, PreviaImportacaoArvoreRes } from './assuntos.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';
 export { EVENTOS_PRODUTO, type NomeEventoProduto } from './eventos.js';

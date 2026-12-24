@@ -23,6 +23,8 @@ type ContextoComSessao = { sessao: { usuarioId: string; papel: Papel } };
 
 interface DefinicaoRota<E, S, X> {
   entrada?: ZodType<E>;
+  /** Tamanho máximo do corpo; 1 MB quando não vem. A importação da árvore recebe CSV de até 25 MB (ARVORE-15). */
+  limiteCorpoBytes?: number;
   saida: ZodType<S>;
   executar: (contexto: ContextoBase<E> & X) => Promise<S>;
 }
@@ -84,10 +86,10 @@ function recusaDe(erro: ErroDominio): Recusa {
   return ESQUEMA_RECUSA.parse({ motivo, ponto });
 }
 
-async function lerCorpo(requisicao: Request): Promise<unknown> {
-  if (Number(requisicao.headers.get('content-length') ?? 0) > LIMITE_CORPO_BYTES) throw new EntradaInvalida([]);
+async function lerCorpo(requisicao: Request, limite: number): Promise<unknown> {
+  if (Number(requisicao.headers.get('content-length') ?? 0) > limite) throw new EntradaInvalida([]);
   const texto = await requisicao.text();
-  if (new TextEncoder().encode(texto).length > LIMITE_CORPO_BYTES) throw new EntradaInvalida([]);
+  if (new TextEncoder().encode(texto).length > limite) throw new EntradaInvalida([]);
   if (texto === '') return undefined;
   try {
     return JSON.parse(texto);
@@ -96,10 +98,10 @@ async function lerCorpo(requisicao: Request): Promise<unknown> {
   }
 }
 
-async function lerEntrada<E>(requisicao: Request, schema: ZodType<E> | undefined): Promise<E> {
+async function lerEntrada<E>(requisicao: Request, schema: ZodType<E> | undefined, limite: number): Promise<E> {
   if (!schema) return undefined as E;
   const bruta =
-    requisicao.method === 'GET' ? Object.fromEntries(new URL(requisicao.url).searchParams) : await lerCorpo(requisicao);
+    requisicao.method === 'GET' ? Object.fromEntries(new URL(requisicao.url).searchParams) : await lerCorpo(requisicao, limite);
   const resultado = schema.safeParse(bruta);
   // Só o caminho e o código do problema: a mensagem do Zod pode ecoar o valor (BASE-35).
   if (!resultado.success) {
@@ -130,7 +132,7 @@ function criarRota<X>(identificar: Identificar<X>) {
             return resposta;
           }
 
-          const entrada = await lerEntrada(requisicao, definicao.entrada);
+          const entrada = await lerEntrada(requisicao, definicao.entrada, definicao.limiteCorpoBytes ?? LIMITE_CORPO_BYTES);
           const resultado = await definicao.executar({ ...quem.extra, params: await contexto.params, entrada, requestId, ip });
           // O schema de saída tira o que ele não declara (BASE-36, N11).
           return Response.json(definicao.saida.parse(resultado));

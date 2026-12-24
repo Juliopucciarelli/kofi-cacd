@@ -19,10 +19,15 @@ const STATUS = {
 /** A chave da consulta da última importação do concurso, que a confirmação manda reler. */
 export const chaveUltimaImportacao = (concursoId: string) => ['assuntos', 'importacao', 'ultima', concursoId] as const;
 
-type PropsAcompanhamento = { concursoId: string; inicial: UltimaImportacaoArvoreRes };
+type PropsAcompanhamento = {
+  concursoId: string;
+  inicial: UltimaImportacaoArvoreRes;
+  /** Chamado quando a importação sai de "Em andamento". */
+  aoTerminar?: () => void;
+};
 
 /** A última importação do concurso: status, data, quem confirmou, pacotes processados e, quando concluída, as contagens (ARVORE-25, ARVORE-26). */
-export function AcompanhamentoImportacao({ concursoId, inicial }: PropsAcompanhamento) {
+export function AcompanhamentoImportacao({ concursoId, inicial, aoTerminar }: PropsAcompanhamento) {
   const router = useRouter();
   const { data } = useQuery({
     queryKey: chaveUltimaImportacao(concursoId),
@@ -35,9 +40,12 @@ export function AcompanhamentoImportacao({ concursoId, inicial }: PropsAcompanha
   // Quando a importação sai de "em andamento", os totais da árvore no servidor mudaram.
   const statusAnterior = useRef(importacao?.status);
   useEffect(() => {
-    if (statusAnterior.current === 'em_andamento' && importacao?.status !== 'em_andamento') router.refresh();
+    if (statusAnterior.current === 'em_andamento' && importacao?.status !== 'em_andamento') {
+      router.refresh();
+      aoTerminar?.();
+    }
     statusAnterior.current = importacao?.status;
-  }, [importacao?.status, router]);
+  }, [importacao?.status, router, aoTerminar]);
 
   return (
     <section aria-label="Última importação" className="flex flex-col gap-3 rounded-cartao border border-borda p-4">

@@ -4,14 +4,15 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { responderFetch as responder } from '../../../../teste/fetch-falso';
+import { CONCURSO_CACD, CSV_UMA_FRENTE, PREVIA_VAZIA } from '../../../../teste/tela-arvore';
 import { ImportadorArvore } from './importador-arvore';
 
 const roteador = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => roteador }));
 
-const CACD = '01900000-0000-7000-8000-000000000001';
+const CACD = CONCURSO_CACD;
 const TJSP = '01900000-0000-7000-8000-000000000002';
-const CSV = '"codigo","pai_codigo","nivel_arvore","ordem","nome","faixa_incidencia_ref"\r\n"F1","","1","1","História",""\r\n';
+const CSV = CSV_UMA_FRENTE;
 
 afterEach(() => {
   cleanup();
@@ -19,22 +20,6 @@ afterEach(() => {
   roteador.replace.mockReset();
   roteador.refresh.mockReset();
 });
-
-const PREVIA_VAZIA = {
-  tipo: 'previa',
-  novos: 1,
-  alterados: 0,
-  iguais: 0,
-  paisDeduzidos: 0,
-  ausentes: [],
-  porFaixa: [
-    { faixa: 'A', rotulo: 'Muito Alta', total: 0 },
-    { faixa: 'B', rotulo: 'Alta', total: 0 },
-    { faixa: 'C', rotulo: 'Média', total: 0 },
-    { faixa: 'D', rotulo: 'Complementar', total: 0 },
-  ],
-  recusadas: [],
-};
 
 async function escolherEVerPrevia() {
   const usuario = userEvent.setup();

@@ -39,6 +39,17 @@ const ESCOPOS = ['1a_fase_tps', '1a_e_2a_fase', '2a_fase_exclusiva'];
 const COLUNAS_INCIDENCIA = ['incidencia_2003_2018', 'incidencia_2024_2026', 'incidencia_discursivas', 'incidencia_propria_tps', 'incidencia_indice_peso_total'];
 /** Colunas inteiras sem regra própria na spec: só o tipo é conferido, para o banco não recusar a gravação. */
 const COLUNAS_INTEIRAS = ['ordem', 'min_respostas', 'janela'];
+/** O maior valor que a coluna do banco guarda (`integer`, `numeric(10,2)` e `smallint`): acima dele, a linha é recusada (ARVORE-31). */
+const MAXIMO_DA_COLUNA: Record<string, number> = {
+  ordem: 2_147_483_647,
+  incidencia_2003_2018: 2_147_483_647,
+  incidencia_2024_2026: 2_147_483_647,
+  incidencia_discursivas: 2_147_483_647,
+  incidencia_propria_tps: 99_999_999,
+  incidencia_indice_peso_total: 99_999_999,
+  min_respostas: 32_767,
+  janela: 32_767,
+};
 
 const MOTIVO_SEM_PAI = 'Pai não informado';
 const MOTIVO_SEM_FAIXA = 'Subtópico sem faixa de incidência A, B, C ou D';
@@ -93,6 +104,8 @@ function erroDosCampos(valores: LinhaCsv['valores'], assunto: AssuntoDaArvore, e
   if (!inteiroOuVazio(valores.alvo_acerto) || assunto.alvo_acerto < 1 || assunto.alvo_acerto > 100) return ['alvo_acerto', 'Alvo de acerto fora de 1 a 100'];
   const inteira = COLUNAS_INTEIRAS.find((coluna) => !inteiroOuVazio(valores[coluna]));
   if (inteira) return [inteira, 'Valor que não é inteiro maior ou igual a zero'];
+  const acima = Object.entries(MAXIMO_DA_COLUNA).find(([coluna, maximo]) => numero(valores[coluna]) > maximo);
+  if (acima) return [acima[0], `Valor acima de ${acima[1]}`];
   const faixa = assunto.faixa_incidencia_ref;
   const faixaValida = faixa !== null && (FAIXAS as readonly string[]).includes(faixa);
   if (assunto.nivel_arvore === 3 && !faixaValida) return ['faixa_incidencia_ref', MOTIVO_SEM_FAIXA];

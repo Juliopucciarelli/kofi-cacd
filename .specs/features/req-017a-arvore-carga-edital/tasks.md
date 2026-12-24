@@ -38,6 +38,9 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
   Gate also runs: `packages/core/src/erros.test.ts`, `ferramentas/*.test.ts`, `apps/worker/src/registrar-job*.test.ts`, os testes de ADMAUTH da auditoria.
 
+- [x] **S6** Fix pass da verificação: limite das colunas numéricas e o BOM no arquivo guardado - ARVORE-31
+  Where: `erroDosCampos` em `packages/core/src/arvore/validar-linhas.ts` (achado 1); leitura do arquivo em `importador-arvore.tsx` (achado 2, ARVORE-29).
+
 ## Checks
 
 **C1** - Carga real: o dono importa em `/admin/assuntos` o CSV convertido (`assuntos_arvore_kofi_cacd_2026_v2_faixas_AD.csv`) na base `kofi`, acompanha os 3 pacotes e vê "Concluída" com 654 criados e 0 recusados; a `vw_atlas` tem os 377 subtópicos da 1ª fase com a letra do arquivo (ARVORE-04, ARVORE-18)

@@ -129,6 +129,20 @@ describe('analisarCsvArvore', () => {
     expect(recusadas[0]?.motivo).not.toBe('');
   });
 
+  it.each([
+    ['janela', '32768', 32_767],
+    ['min_respostas', '40000', 32_767],
+    ['ordem', '2147483648', 2_147_483_647],
+    ['incidencia_2003_2018', '2147483648', 2_147_483_647],
+    ['incidencia_propria_tps', '100000000', 99_999_999],
+    ['incidencia_indice_peso_total', '100000000', 99_999_999],
+  ] as const)('ARVORE-31 recusa a linha com %s acima do que a coluna guarda, e aceita o próprio limite', (coluna, valor, maximo) => {
+    const acima = analisarCsvArvore(arquivo(frente('F1'), frente('F2', { [coluna]: valor })), []);
+    expect(acima.novos.map((assunto) => assunto.codigo)).toEqual(['F1']);
+    expect(acima.recusadas).toEqual([{ linha: 3, coluna, motivo: `Valor acima de ${maximo}` }]);
+    expect(recusaDe(arquivo(frente('F1', { [coluna]: String(maximo) })))).toEqual([]);
+  });
+
   it('ARVORE-12 recusa o código repetido no arquivo e aceita a primeira vez que ele aparece', () => {
     const analise = analisarCsvArvore(arquivo(frente('F1'), frente('F1', { nome: 'Outra' })), []);
     expect(analise.novos.map((assunto) => assunto.nome)).toEqual(['Frente F1']);

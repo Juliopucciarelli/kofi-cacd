@@ -222,6 +222,20 @@ describe('job assuntos.importar', () => {
     expect((await obterPrisma().auditoria.findMany({ where: { entidade_id: presa } })).map((linha) => linha.acao)).toContain('assuntos.importacao_falhou');
   });
 
+  it('ARVORE-31 os valores no limite de cada coluna gravam, e a linha acima do limite é recusada sem derrubar a importação', async () => {
+    const comValores = (linha: string[], trocas: Record<string, string>) => linha.map((valor, i) => trocas[CABECALHO[i] ?? ''] ?? valor);
+    const noLimite = comValores(FRENTE, { ordem: '2147483647', incidencia_propria_tps: '99999999', min_respostas: '32767', janela: '32767' });
+    const acima = comValores(FRENTE, { codigo: 'FRENTE_ACIMA', janela: '40000' });
+    const id = await confirmar(csv([noLimite, acima]));
+    await importarAssuntos({ importacaoId: id });
+
+    expect(await importacao(id)).toMatchObject({ status: 'concluida', linhas_inseridas: 1, linhas_erro: 1 });
+    const [gravado] = await assuntos();
+    expect(gravado).toMatchObject({ codigo: 'FRENTE_HB', ordem: 2_147_483_647, min_respostas: 32_767, janela: 32_767 });
+    expect(Number(gravado?.incidencia_propria)).toBe(99_999_999);
+    expect((await importacao(id)).log_erros_json).toEqual([{ linha: 3, coluna: 'janela', motivo: 'Valor acima de 32767' }]);
+  });
+
   it('ARVORE-04 o job não grava de novo uma importação que já não está "em andamento"', async () => {
     const id = await confirmar(csv([FRENTE]));
     await importarAssuntos({ importacaoId: id });

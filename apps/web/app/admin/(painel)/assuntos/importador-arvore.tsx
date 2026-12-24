@@ -53,7 +53,9 @@ export function ImportadorArvore({ concursos, concursoId, aoIniciar }: PropsImpo
   const verPrevia = async ({ concursoId: id, arquivo }: EscolhaArquivo) => {
     const escolhido = arquivo.item(0);
     if (!escolhido) return;
-    const corpo: ImportacaoArvoreReq = { concursoId: id, arquivoNome: escolhido.name, conteudo: await escolhido.text() };
+    // `File.text()` tira o BOM; o arquivo é guardado com o conteúdo exato (ARVORE-29), e a leitura do CSV ignora o BOM.
+    const conteudo = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await escolhido.arrayBuffer());
+    const corpo: ImportacaoArvoreReq = { concursoId: id, arquivoNome: escolhido.name, conteudo };
     try {
       setResultado(await apiCliente('/api/v1/admin/assuntos/importacoes/previa', { metodo: 'POST', corpo, esquema: PreviaImportacaoArvoreRes }));
       setCorpoDaPrevia(corpo);

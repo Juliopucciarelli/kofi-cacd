@@ -112,6 +112,19 @@ describe('importador da árvore', () => {
     expect(roteador.refresh).toHaveBeenCalled();
   });
 
+  it('ARVORE-29 manda o arquivo com o conteúdo exato, inclusive o BOM do UTF-8', async () => {
+    const espiao = responder(PREVIA_VAZIA);
+    const usuario = userEvent.setup();
+    render(<ImportadorArvore concursos={[{ valor: CACD, rotulo: 'CACD' }]} concursoId={CACD} />);
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(CSV)]);
+    await usuario.upload(screen.getByLabelText('Arquivo CSV da árvore'), new File([bytes], 'com-bom.csv', { type: 'text/csv' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ver prévia' }));
+
+    await screen.findByRole('region', { name: 'Prévia da importação' });
+    const { conteudo } = JSON.parse(String(espiao.mock.calls[0]?.[1]?.body)) as { conteudo: string };
+    expect(conteudo).toBe(`\uFEFF${CSV}`);
+  });
+
   it('ARVORE-15 mostra o motivo quando o arquivo inteiro é recusado', async () => {
     responder({ tipo: 'recusado', motivo: 'O arquivo não tem nenhuma linha.' });
     await escolherEVerPrevia();

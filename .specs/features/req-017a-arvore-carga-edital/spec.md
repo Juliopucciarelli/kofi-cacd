@@ -105,6 +105,7 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 20. **ARVORE-27** IF o Admin confirma uma importação enquanto outra do mesmo concurso está "Em andamento" THEN the system SHALL recusar a nova com a mensagem "Já existe uma importação em andamento para este concurso" e não enfileirar nada.
 21. **ARVORE-28** WHEN o job processa a importação THEN the system SHALL validar de novo o arquivo confirmado contra o banco daquele momento, e gravar o resultado dessa validação.
 22. **ARVORE-29** WHEN uma importação termina como "Concluída" ou "Falhou" THEN the system SHALL manter guardados na importação o arquivo confirmado, com o nome original e o conteúdo exato, ligados à importação registrada na auditoria.
+23. **ARVORE-31** IF uma linha traz `ordem` ou incidência inteira acima de 2147483647, `incidencia_propria_tps` ou `incidencia_indice_peso_total` acima de 99999999, ou `min_respostas` ou `janela` acima de 32767 THEN the system SHALL recusar a linha com a coluna e o motivo "Valor acima de N", onde N é o limite da coluna, e gravar as demais linhas válidas. (Acrescentado no fix pass da verificação, achado 1; aplica a resposta Q4 "Importar só as válidas" ao limite das colunas do banco.)
 
 **Independent Test**: Com o banco de teste vazio, enviar um CSV de amostra, ver a prévia, confirmar e conferir as linhas de `assuntos`; enviar de novo e ver tudo igual.
 

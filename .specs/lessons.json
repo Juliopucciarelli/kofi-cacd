@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 3,
+  "next_id": 5,
   "lessons": [
     {
       "id": "L-001",
@@ -40,6 +40,42 @@
       ],
       "created": "2026-12-23T20:27:54Z",
       "last_seen": "2026-12-23T20:27:54Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::toda validacao de linha importada confere o limite do tipo da coluna no banco smallint integer numeric p s nao so o formato um valor que a previa aceita e o banco recusa derruba a gravacao inteira",
+      "text": "Toda validação de linha importada confere o limite do tipo da coluna no banco (smallint, integer, numeric(p,s)), não só o formato: um valor que a prévia aceita e o banco recusa derruba a gravação inteira.",
+      "signal": "ac_gap",
+      "scope": "packages/core validação de importação",
+      "status": "candidate",
+      "features": [
+        "req-017a-arvore-carga-edital"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ARVORE-31 (verification.md achado 1) (packages/core validação de importação)"
+      ],
+      "created": "2026-12-24T15:22:21Z",
+      "last_seen": "2026-12-24T15:22:21Z"
+    },
+    {
+      "id": "L-004",
+      "key": "spec_precision_gap::para guardar o conteudo exato de um arquivo enviado no navegador ler os bytes com textdecoder utf 8 ignorebom true porque file text remove o bom o teste de componente envia um arquivo com bom e confere o corpo",
+      "text": "Para guardar o conteúdo exato de um arquivo enviado no navegador, ler os bytes com TextDecoder('utf-8', { ignoreBOM: true }), porque File.text() remove o BOM; o teste de componente envia um arquivo com BOM e confere o corpo.",
+      "signal": "spec_precision_gap",
+      "scope": "front upload de arquivo",
+      "status": "candidate",
+      "features": [
+        "req-017a-arvore-carga-edital"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ARVORE-29 (verification.md achado 2) (front upload de arquivo)"
+      ],
+      "created": "2026-12-24T15:22:22Z",
+      "last_seen": "2026-12-24T15:22:22Z"
     }
   ]
 }

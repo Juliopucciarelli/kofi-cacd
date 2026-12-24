@@ -13,10 +13,11 @@ export function csvArvore(linhas: LinhaTeste[]): string {
 
 /** Uma frente, um item e um subtópico de faixa A, com o prefixo dado nos códigos. */
 export function arvoreMinima(prefixo: string): LinhaTeste[] {
+  const comum = { ordem: '1', escopo_fase: '1a_fase_tps' };
   return [
-    { codigo: prefixo, pai_codigo: '', nivel_arvore: '1', ordem: '1', nome: `Frente ${prefixo}`, faixa_incidencia_ref: '' },
-    { codigo: `${prefixo}.1`, pai_codigo: prefixo, nivel_arvore: '2', ordem: '1', nome: `Item ${prefixo}.1`, faixa_incidencia_ref: '' },
-    { codigo: `${prefixo}.1.1`, pai_codigo: `${prefixo}.1`, nivel_arvore: '3', ordem: '1', nome: `Subtópico ${prefixo}.1.1`, faixa_incidencia_ref: 'A' },
+    { ...comum, codigo: prefixo, pai_codigo: '', nivel_arvore: '1', nome: `Frente ${prefixo}`, faixa_incidencia_ref: '' },
+    { ...comum, codigo: `${prefixo}.1`, pai_codigo: prefixo, nivel_arvore: '2', nome: `Item ${prefixo}.1`, faixa_incidencia_ref: '' },
+    { ...comum, codigo: `${prefixo}.1.1`, pai_codigo: `${prefixo}.1`, nivel_arvore: '3', nome: `Subtópico ${prefixo}.1.1`, faixa_incidencia_ref: 'A' },
   ];
 }
 

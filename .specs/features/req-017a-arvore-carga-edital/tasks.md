@@ -19,7 +19,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `rota.ts` com `limiteCorpoBytes`; rota `previa`; página `admin/(painel)/assuntos/` com `CampoSelecao` e `CampoArquivo`; `'admin-assuntos'` em `DISPONIVEIS`.
 
   Gate also runs: `apps/web/servidor/rotas/rota.integration.test.ts`, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `packages/db/prisma/ajustes.integration.test.ts`.
-- [ ] **S2** Regras de cada linha na prévia: validação, dedução do pai, cascata e nível imutável - ARVORE-02, ARVORE-10..14, ARVORE-30
+- [x] **S2** Regras de cada linha na prévia: validação, dedução do pai, cascata e nível imutável - ARVORE-02, ARVORE-10..14, ARVORE-30
   Where: `packages/core/src/arvore/` (validação em TypeScript, ver design.md, Contratos); o painel da prévia mostra recusadas, pais deduzidos e faixas.
 - [ ] **S3** Confirmar: importação "Em andamento", job do worker e gravação - ARVORE-04..07, ARVORE-28, ARVORE-29
   Where:

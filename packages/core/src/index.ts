@@ -26,7 +26,8 @@ export {
 export { formatarDataHora } from './formatacao/data-hora.js';
 export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './arvore/faixas.js';
 export { COLUNAS_OBRIGATORIAS_ARVORE, type LeituraCsv, type LinhaCsv, lerCsvArvore } from './arvore/ler-csv.js';
-export { type AnaliseArvore, type AssuntoDaArvore, type LinhaRecusada, analisarCsvArvore } from './arvore/analisar-csv.js';
+export { type AnaliseArvore, analisarCsvArvore } from './arvore/analisar-csv.js';
+export type { AssuntoDaArvore, LinhaRecusada } from './arvore/validar-linhas.js';
 export {
   limiteDaCota,
   type ChaveCota,

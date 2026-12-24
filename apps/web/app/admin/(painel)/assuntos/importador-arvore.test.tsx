@@ -66,6 +66,32 @@ describe('importador da árvore', () => {
     expect(within(previa).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Muito Alta: 0', 'Alta: 0', 'Média: 0', 'Complementar: 0']);
   });
 
+  it('ARVORE-02 mostra novos, alterados, iguais, pais deduzidos, os ausentes e cada linha recusada com linha, coluna e motivo', async () => {
+    responder({
+      tipo: 'previa',
+      novos: 3,
+      alterados: 2,
+      iguais: 7,
+      paisDeduzidos: 1,
+      ausentes: ['F9', 'F10'],
+      porFaixa: [
+        { faixa: 'A', rotulo: 'Muito Alta', total: 1 },
+        { faixa: 'B', rotulo: 'Alta', total: 0 },
+        { faixa: 'C', rotulo: 'Média', total: 0 },
+        { faixa: 'D', rotulo: 'Complementar', total: 0 },
+      ],
+      recusadas: [{ linha: 5, coluna: 'faixa_incidencia_ref', motivo: 'Subtópico sem faixa de incidência A, B, C ou D' }],
+    });
+    await escolherEVerPrevia();
+
+    const previa = await screen.findByRole('region', { name: 'Prévia da importação' });
+    const contagem = (rotulo: string) => within(previa).getByText(rotulo).nextElementSibling?.textContent;
+    expect([contagem('Novos'), contagem('Alterados'), contagem('Iguais'), contagem('Pais deduzidos pelo código'), contagem('Linhas recusadas')]).toEqual(['3', '2', '7', '1', '1']);
+    expect(within(previa).getByText('Continuam no banco como estão: F9, F10.')).toBeTruthy();
+    const tabela = within(previa).getByRole('table', { name: 'Linhas recusadas' });
+    expect(within(tabela).getAllByRole('cell').map((celula) => celula.textContent)).toEqual(['5', 'faixa_incidencia_ref', 'Subtópico sem faixa de incidência A, B, C ou D']);
+  });
+
   it('ARVORE-15 mostra o motivo quando o arquivo inteiro é recusado', async () => {
     responder({ tipo: 'recusado', motivo: 'O arquivo não tem nenhuma linha.' });
     await escolherEVerPrevia();

@@ -70,6 +70,26 @@ describe('POST /api/v1/admin/assuntos/importacoes/previa', () => {
     expect(await contarTabelasDaImportacao()).toEqual(antes);
   });
 
+  it('ARVORE-02 compara com o banco do concurso: novos, alterados, iguais, ausentes e recusadas com linha, coluna e motivo', async () => {
+    const outro = await criarConcursoTeste('PREVIA02');
+    const prisma = obterPrisma();
+    // No banco: a frente igual à do arquivo, o item com outro nome e uma frente que o arquivo não traz.
+    const frente = await prisma.assuntos.create({ data: { concurso_id: outro, codigo: 'F1', nivel_arvore: 1, ordem: 1, ordem_edital: 1, nome: 'Frente F1' } });
+    await prisma.assuntos.create({ data: { concurso_id: outro, pai_id: frente.id, codigo: 'F1.1', nivel_arvore: 2, ordem: 1, ordem_edital: 2, nome: 'Nome antigo' } });
+    await prisma.assuntos.create({ data: { concurso_id: outro, codigo: 'F9', nivel_arvore: 1, ordem: 9, ordem_edital: 9, nome: 'Frente F9' } });
+    const linhas = [...arvoreMinima('F1'), { ...arvoreMinima('F1')[2], codigo: 'F1.1.2', faixa_incidencia_ref: '' }];
+
+    const resposta = await previa({ concursoId: outro, arquivoNome: 'arvore.csv', conteudo: csvArvore(linhas) });
+    expect(await resposta.json()).toMatchObject({
+      tipo: 'previa',
+      novos: 1,
+      alterados: 1,
+      iguais: 1,
+      ausentes: ['F9'],
+      recusadas: [{ linha: 5, coluna: 'faixa_incidencia_ref', motivo: 'Subtópico sem faixa de incidência A, B, C ou D' }],
+    });
+  });
+
   it('ARVORE-15 recusa o arquivo inteiro com o motivo e não grava nada', async () => {
     const antes = await contarTabelasDaImportacao();
     const semColunas = await previa(pedido('\uFEFF"codigo","nome"\r\n"F1","História"\r\n'));

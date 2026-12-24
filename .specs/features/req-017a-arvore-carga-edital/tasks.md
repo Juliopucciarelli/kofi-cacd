@@ -46,5 +46,5 @@ Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migra
 ## Handoff
 
 **Settled mid-build:** S1, CASCA-17 (`apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`) passa a esperar "Administradores", "Auditoria" e "Árvore de Assuntos" no menu; o dono, à pergunta "Posso trocar a asserção do teste CASCA-17 (casca-admin.test.tsx) de ['Administradores', 'Auditoria'] para ['Administradores', 'Auditoria', 'Árvore de Assuntos'], já que o ARVORE-24 libera esse item no menu?", respondeu "Sim (Recommended)". S1, CASCA-08 (`apps/web/app/(aluno)/_casca/casca-aluno.test.tsx`) passa a esperar `'admin-assuntos'` na lista de `DISPONIVEIS`; o dono, à pergunta "Posso trocar essa asserção para ['inicio', 'admin-admins', 'admin-auditoria', 'admin-assuntos']? O resto do teste (o aluno só vê 'Tela Inicial') fica igual.", respondeu "Sim (Recommended)".
-**Dispatched:** none
+**Dispatched:** Verifier (validate.md), 2026-12-24, sobre o HEAD do commit que traz esta linha, depois do `check_proofs.py` em f887da0, diff 54698c2..HEAD; sem screens sub-agent (nenhum critério cita captura)
 **Walked:** none

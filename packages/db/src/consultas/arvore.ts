@@ -61,6 +61,18 @@ export async function listarAssuntosDoConcurso(concursoId: string): Promise<Assu
      ORDER BY a.ordem_edital, a.codigo`;
 }
 
+/**
+ * Recalcula a `vw_atlas` com a faixa gravada de cada subtópico (ARVORE-18, ARVORE-21). A view nasce
+ * vazia (`WITH NO DATA`) e o Postgres recusa o `CONCURRENTLY` nela; depois da primeira carga, o
+ * `CONCURRENTLY` deixa o Atlas legível durante o recálculo.
+ */
+export async function atualizarAtlas(): Promise<void> {
+  const prisma = obterPrisma();
+  const [view] = await prisma.$queryRaw<{ populada: boolean }[]>`SELECT ispopulated AS populada FROM pg_matviews WHERE matviewname = 'vw_atlas'`;
+  if (view?.populada) await prisma.$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY vw_atlas`;
+  else await prisma.$executeRaw`REFRESH MATERIALIZED VIEW vw_atlas`;
+}
+
 /** Totais da árvore do concurso por nível: frentes (1), itens (2) e subtópicos (3) (ARVORE-01). */
 export async function contarArvore(concursoId: string): Promise<{ frentes: number; itens: number; subtopicos: number }> {
   const grupos = await obterPrisma().assuntos.groupBy({ by: ['nivel_arvore'], where: { concurso_id: concursoId }, _count: true });

@@ -32,7 +32,7 @@ export {
   type TransacaoAdmins,
 } from './consultas/admins.js';
 export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
-export { contarArvore, listarAssuntosDoConcurso, listarConcursos } from './consultas/arvore.js';
+export { atualizarAtlas, contarArvore, listarAssuntosDoConcurso, listarConcursos } from './consultas/arvore.js';
 export {
   criarImportacao,
   gravarImportacaoArvore,

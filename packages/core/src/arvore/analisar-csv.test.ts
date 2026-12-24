@@ -52,6 +52,18 @@ describe('analisarCsvArvore', () => {
     expect(analise.recusadas).toEqual([{ linha: 7, coluna: 'faixa_incidencia_ref', motivo: 'Subtópico sem faixa de incidência A, B, C ou D' }]);
   });
 
+  it('ARVORE-08 lista como ausente o código do banco que não vem no arquivo, e não o grava nem o altera', () => {
+    const noBanco = doBanco(arquivo(frente('F1'), frente('F2')));
+    const analise = analisarCsvArvore(arquivo(frente('F1')), noBanco);
+    expect(analise.ausentes).toEqual(['F2']);
+    expect([...analise.novos, ...analise.alterados]).toEqual([]);
+  });
+
+  it('ARVORE-09 o arquivo igual ao banco sai com todos iguais e nada a gravar', () => {
+    const linhas = arquivo(frente('F1'), item('F1.1', 'F1'), subtopico('F1.1.1', 'F1.1'));
+    expect(analisarCsvArvore(linhas, doBanco(linhas))).toMatchObject({ novos: [], alterados: [], iguais: 3, ausentes: [], recusadas: [] });
+  });
+
   it('ARVORE-10 liga o item sem pai à frente cujo código do edital, sem espaços, é o prefixo dos filhos, e conta o pai deduzido', () => {
     const analise = analisarCsvArvore(
       arquivo(

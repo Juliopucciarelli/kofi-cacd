@@ -28,7 +28,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `apps/worker/src/jobs/assuntos-importar.ts` e o registro em `fila.ts`; serviço e rota de confirmação.
 
   Gate also runs: `apps/worker/src/fila.integration.test.ts`.
-- [ ] **S4** Reimportação segura e o Atlas com a faixa do CSV - ARVORE-08, ARVORE-09, ARVORE-18, ARVORE-21
+- [x] **S4** Reimportação segura e o Atlas com a faixa do CSV - ARVORE-08, ARVORE-09, ARVORE-18, ARVORE-21
   Where: `atualizarAtlas` em `arvore.ts`, chamado pelo job.
 - [ ] **S5** Acompanhamento, falha, concorrência e auditoria - ARVORE-16, ARVORE-20, ARVORE-23, ARVORE-25..27
   Where:

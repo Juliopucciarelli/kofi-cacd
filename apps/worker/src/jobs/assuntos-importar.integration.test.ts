@@ -143,6 +143,53 @@ describe('job assuntos.importar', () => {
     expect(await importacao(id)).toMatchObject({ status: 'concluida', arquivo_nome: 'Árvore CACD 2026 (v2).csv', conteudo });
   });
 
+  it('ARVORE-08 o assunto que está no banco e não vem no arquivo fica sem nenhuma alteração, inclusive ativo', async () => {
+    const ausente = await obterPrisma().assuntos.create({
+      data: { concurso_id: concursoId, codigo: 'FRENTE_ANTIGA', nivel_arvore: 1, nome: 'Frente antiga', ativo: false, updated_at: new Date('2026-01-01T00:00:00Z') },
+    });
+    await importarAssuntos({ importacaoId: await confirmar(csv([FRENTE, ITEM, SUBTOPICO])) });
+    expect(await obterPrisma().assuntos.findUniqueOrThrow({ where: { id: ausente.id } })).toEqual(ausente);
+  });
+
+  it('ARVORE-09 importar de novo o mesmo arquivo deixa tudo igual, sem tocar nenhuma linha nem o updated_at', async () => {
+    const conteudo = csv([FRENTE, ITEM, SUBTOPICO]);
+    await importarAssuntos({ importacaoId: await confirmar(conteudo) });
+    const antes = await assuntos();
+    const segunda = await confirmar(conteudo);
+    await importarAssuntos({ importacaoId: segunda });
+    expect(await importacao(segunda)).toMatchObject({ status: 'concluida', linhas_inseridas: 0, linhas_atualizadas: 0, linhas_mantidas: 3, linhas_erro: 0, pacotes_total: 0 });
+    expect(await assuntos()).toEqual(antes);
+  });
+
+  it('ARVORE-18 a vw_atlas mostra a faixa gravada de cada subtópico ativo que não é da 2ª fase exclusiva', async () => {
+    const segundaFase = ['HB1-1.B', 'ED_HB_1', '3', '2', 'Só na 2ª fase', '', '2a_fase_exclusiva', '0', '0', '5', '0', '0', 'D', '', '', '', '', '', '', ''];
+    const outraFaixa = ['HB1-1.C', 'ED_HB_1', '3', '3', 'Outro subtópico', '', '1a_e_2a_fase', '0', '4', '0', '1', '1', 'A', '', '', '', '', '', '', ''];
+    await importarAssuntos({ importacaoId: await confirmar(csv([FRENTE, ITEM, SUBTOPICO, segundaFase, outraFaixa])) });
+    const atlas = await obterPrisma().$queryRaw<{ codigo: string; faixa_incidencia: string }[]>`
+      SELECT codigo, faixa_incidencia FROM vw_atlas WHERE concurso_id = ${concursoId}::uuid ORDER BY codigo`;
+    expect(atlas).toEqual([
+      { codigo: 'HB1-1.A', faixa_incidencia: 'B' },
+      { codigo: 'HB1-1.C', faixa_incidencia: 'A' },
+    ]);
+  });
+
+  it('ARVORE-21 o job atualiza a vw_atlas ao concluir, de novo numa segunda carga e na retentativa de uma importação já concluída', async () => {
+    const lerFaixa = async () =>
+      (await obterPrisma().$queryRaw<{ faixa: string }[]>`SELECT faixa_incidencia AS faixa FROM vw_atlas WHERE concurso_id = ${concursoId}::uuid`).map((linha) => linha.faixa);
+    const primeira = await confirmar(csv([FRENTE, ITEM, SUBTOPICO]));
+    await importarAssuntos({ importacaoId: primeira });
+    expect(await lerFaixa()).toEqual(['B']);
+
+    // A view já populada é recalculada com CONCURRENTLY.
+    await importarAssuntos({ importacaoId: await confirmar(csv([FRENTE, ITEM, [...SUBTOPICO.slice(0, 12), 'C', ...SUBTOPICO.slice(13)]])) });
+    expect(await lerFaixa()).toEqual(['C']);
+
+    // Commit feito e o recálculo perdido: a retentativa da importação concluída só refaz o Atlas.
+    await obterPrisma().assuntos.updateMany({ where: { concurso_id: concursoId, nivel_arvore: 3 }, data: { faixa_incidencia_ref: 'D' } });
+    await importarAssuntos({ importacaoId: primeira });
+    expect(await lerFaixa()).toEqual(['D']);
+  });
+
   it('ARVORE-04 o job não grava de novo uma importação que já não está "em andamento"', async () => {
     const id = await confirmar(csv([FRENTE]));
     await importarAssuntos({ importacaoId: id });

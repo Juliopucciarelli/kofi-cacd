@@ -1,7 +1,7 @@
 import { encerrarPrisma } from '@kofi/db';
 import { PgBoss } from 'pg-boss';
-import { registrarImportacaoDeAssuntos } from './jobs/assuntos-importar.js';
 import { agendarLimpezaDeLimites } from './jobs/limites-limpar.js';
+import { registrarImportacaoDoRaioX } from './jobs/raiox-importar.js';
 import { logger } from './log.js';
 
 const ESPERA_DESLIGAMENTO_MS = 30_000;
@@ -18,7 +18,7 @@ export async function iniciarFila(databaseUrl: string): Promise<Fila> {
   boss.on('error', (erro) => logger.error({ err: erro }, 'erro no pg-boss'));
   await boss.start();
   await agendarLimpezaDeLimites(boss);
-  await registrarImportacaoDeAssuntos(boss);
+  await registrarImportacaoDoRaioX(boss);
   return {
     boss,
     parar: async () => {

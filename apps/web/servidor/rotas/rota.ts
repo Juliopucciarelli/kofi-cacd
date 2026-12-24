@@ -23,7 +23,7 @@ type ContextoComSessao = { sessao: { usuarioId: string; papel: Papel } };
 
 interface DefinicaoRota<E, S, X> {
   entrada?: ZodType<E>;
-  /** Tamanho máximo do corpo; 1 MB quando não vem. A importação da árvore recebe CSV de até 25 MB (ARVORE-15). */
+  /** Tamanho máximo do corpo; 1 MB quando não vem. A importação do Raio X recebe CSV de até 25 MB (ARVORE-15). */
   limiteCorpoBytes?: number;
   saida: ZodType<S>;
   executar: (contexto: ContextoBase<E> & X) => Promise<S>;

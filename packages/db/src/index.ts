@@ -32,10 +32,10 @@ export {
   type TransacaoAdmins,
 } from './consultas/admins.js';
 export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
-export { atualizarAtlas, contarArvore, listarAssuntosDoConcurso, listarConcursos } from './consultas/arvore.js';
+export { atualizarAtlas, contarRaioX, listarAssuntosDoConcurso, listarConcursos } from './consultas/raiox.js';
 export {
   criarImportacao,
-  gravarImportacaoArvore,
+  gravarImportacaoRaioX,
   iniciarProcessamento,
   lerImportacao,
   marcarImportacaoFalhou,

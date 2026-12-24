@@ -140,7 +140,7 @@ O design system novo (AD-005) existe só no papel. O prazo é 15/01/2027.
 **Acceptance Criteria**:
 
 1. **CASCA-16** WHEN an admin with a valid session opens `/admin` THEN the system SHALL render the Admin casca with the heading "Painel administrativo", and below 1280px SHALL show the `Aviso` with title "Tela pequena para o Admin" and text "O painel administrativo foi feito para telas a partir de 1280px." above the content, without hiding it.
-2. **CASCA-17** The Admin side menu SHALL hold these 16 items, in this order, each hidden while unavailable in the availability list (all of them in this feature): Administradores, Concursos, Árvore de Assuntos, Questões, Conteúdos, Atualidades, Simulados, Alertas, Alunos, Pedidos LGPD, Planos e Vouchers, NPS, Métricas, Configurações, Bancas e Editais, Feriados; it SHALL NOT show any student item.
+2. **CASCA-17** The Admin side menu SHALL hold these 16 items, in this order, each hidden while unavailable in the availability list (all of them in this feature): Administradores, Concursos, Raio X (renomeado de "Árvore de Assuntos" pela AD-015), Questões, Conteúdos, Atualidades, Simulados, Alertas, Alunos, Pedidos LGPD, Planos e Vouchers, NPS, Métricas, Configurações, Bancas e Editais, Feriados; it SHALL NOT show any student item.
 
 **Independent Test**: entrar como admin de teste, abrir `/admin` e ver a casca do Admin.
 

@@ -1,11 +1,12 @@
-import { type AnaliseArvore, gerarId, pacotesDaImportacao } from '@kofi/core';
+import { type AnaliseRaioX, gerarId, pacotesDaImportacao } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
 import type { Prisma } from '../gerado/prisma/client.js';
-import { gravarAssuntosEmPacote, idsDosAssuntos } from './arvore.js';
 import { registrarAuditoria } from './auditoria.js';
+import { gravarAssuntosEmPacote, idsDosAssuntos } from './raiox.js';
 
+/** O tipo gravado em `importacoes.tipo_ativo`: a tabela que a importação do Raio X grava. */
 const TIPO_ASSUNTOS = 'assuntos';
-/** A transação do job grava a árvore inteira; o padrão de 5 s do Prisma não basta. */
+/** A transação do job grava o Raio X inteiro; o padrão de 5 s do Prisma não basta. */
 const TEMPO_TRANSACAO_MS = 10 * 60 * 1000;
 /** Mais que as 3 tentativas de 15 min do job e as esperas entre elas: passado isso, ninguém está gravando. */
 const PRESA_APOS_MS = 60 * 60 * 1000;
@@ -102,7 +103,7 @@ export interface ResumoImportacao {
   recusadas: { linha: number; coluna: string; motivo: string }[];
 }
 
-/** A última importação da árvore do concurso, para a tela (ARVORE-25, ARVORE-26). */
+/** A última importação do Raio X do concurso, para a tela (ARVORE-25, ARVORE-26). */
 export async function ultimaImportacao(concursoId: string): Promise<ResumoImportacao | null> {
   const linha = await obterPrisma().importacoes.findFirst({
     where: { concurso_id: concursoId, tipo_ativo: TIPO_ASSUNTOS },
@@ -148,7 +149,7 @@ export async function registrarAvancoImportacao(id: string, pacotesProcessados: 
  * Fecha a importação dentro da transação dos assuntos: contagens, recusadas, "concluída" e a auditoria
  * saem juntas com as linhas (ARVORE-04, ARVORE-07, ARVORE-23).
  */
-async function concluirImportacao(tx: Prisma.TransactionClient, id: string, analise: AnaliseArvore): Promise<void> {
+async function concluirImportacao(tx: Prisma.TransactionClient, id: string, analise: AnaliseRaioX): Promise<void> {
   const contagens = { criados: analise.novos.length, alterados: analise.alterados.length, mantidos: analise.iguais, recusados: analise.recusadas.length };
   const { count } = await tx.importacoes.updateMany({
     where: { id, status: 'em_andamento' },
@@ -184,9 +185,9 @@ async function concluirImportacao(tx: Prisma.TransactionClient, id: string, anal
  * (`pg_advisory_xact_lock`), não da linha, porque `aoAvancar` atualiza a linha da importação por outra conexão. A segunda, ao
  * entrar, já encontra a importação fora de "em andamento" e não grava nada.
  */
-export async function gravarImportacaoArvore(
+export async function gravarImportacaoRaioX(
   importacao: { id: string; concursoId: string },
-  analise: AnaliseArvore,
+  analise: AnaliseRaioX,
   aoAvancar: (pacotesProcessados: number) => Promise<void>,
 ): Promise<void> {
   const pacotes = pacotesDaImportacao(analise);

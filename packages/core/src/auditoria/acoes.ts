@@ -6,10 +6,10 @@ const ROTULOS_ACAO_AUDITORIA = {
   'admin.senha_redefinida': 'Senha redefinida',
   'admin.desativado': 'Administrador desativado',
   'admin.reativado': 'Administrador reativado',
-  // Importação da árvore do edital (ARVORE-23).
-  'assuntos.importacao_iniciada': 'Importação da árvore iniciada',
-  'assuntos.importacao_concluida': 'Importação da árvore concluída',
-  'assuntos.importacao_falhou': 'Importação da árvore falhou',
+  // Importação do Raio X (ARVORE-23). Os códigos seguem os já gravados; só o rótulo é do Raio X.
+  'assuntos.importacao_iniciada': 'Importação do Raio X iniciada',
+  'assuntos.importacao_concluida': 'Importação do Raio X concluída',
+  'assuntos.importacao_falhou': 'Importação do Raio X falhou',
 } as const;
 
 export type AcaoAuditoria = keyof typeof ROTULOS_ACAO_AUDITORIA;

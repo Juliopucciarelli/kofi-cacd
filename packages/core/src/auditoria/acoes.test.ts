@@ -22,11 +22,11 @@ describe('rotuloDaAcao', () => {
     ]);
   });
 
-  it('ARVORE-23 as ações da importação da árvore têm os rótulos da tela de auditoria', () => {
+  it('ARVORE-23 as ações da importação do Raio X têm os rótulos da tela de auditoria', () => {
     expect(['assuntos.importacao_iniciada', 'assuntos.importacao_concluida', 'assuntos.importacao_falhou'].map(rotuloDaAcao)).toEqual([
-      'Importação da árvore iniciada',
-      'Importação da árvore concluída',
-      'Importação da árvore falhou',
+      'Importação do Raio X iniciada',
+      'Importação do Raio X concluída',
+      'Importação do Raio X falhou',
     ]);
   });
 

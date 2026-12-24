@@ -21,7 +21,7 @@ export const CODIGOS_ERRO = {
   // Gestão de admins (ADMAUTH-33, ADMAUTH-34).
   ultimo_admin_ativo: { status: 409, mensagem: 'Não é possível desativar o último administrador ativo.' },
   nao_encontrado: { status: 404, mensagem: 'Não encontramos o que você procurou.' },
-  // Uma importação da árvore por concurso de cada vez (ARVORE-27).
+  // Uma importação do Raio X por concurso de cada vez (ARVORE-27).
   importacao_em_andamento: { status: 409, mensagem: 'Já existe uma importação em andamento para este concurso' },
   // Sessão encerrada pelo limite de 2 sessões do aluno; texto literal da PRD (REQ-001, AUTH-14).
   sessao_outro_dispositivo: { status: 401, mensagem: 'Sua conta foi acessada em outro dispositivo' },

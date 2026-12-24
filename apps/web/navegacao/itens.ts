@@ -49,7 +49,7 @@ export const ITENS_ADMIN = [
   // "Auditoria" logo abaixo de "Administradores" (REQ-015 Q12).
   { chave: 'admin-auditoria', rotulo: 'Auditoria', rota: '/admin/auditoria', icone: History },
   { chave: 'admin-concursos', rotulo: 'Concursos', rota: '/admin/concursos', icone: Landmark },
-  { chave: 'admin-assuntos', rotulo: 'Árvore de Assuntos', rota: '/admin/assuntos', icone: ListTree },
+  { chave: 'admin-raiox', rotulo: 'Raio X', rota: '/admin/raiox', icone: ListTree },
   { chave: 'admin-questoes', rotulo: 'Questões', rota: '/admin/questoes', icone: ListChecks },
   { chave: 'admin-conteudos', rotulo: 'Conteúdos', rota: '/admin/conteudos', icone: BookOpen },
   { chave: 'admin-atualidades', rotulo: 'Atualidades', rota: '/admin/atualidades', icone: Newspaper },

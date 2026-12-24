@@ -8,7 +8,7 @@ A árvore do edital (14 frentes, 251 itens oficiais e 389 subtópicos, com front
 
 ## Goals
 
-- [ ] O Admin carrega o CSV da árvore em `/admin/assuntos`, vê a prévia sem nada gravado e confirma; os 654 registros do CSV convertido para A–D entram na base.
+- [ ] O Admin carrega o CSV do Raio X em `/admin/raiox`, vê a prévia sem nada gravado e confirma; os 654 registros do CSV convertido para A–D entram na base.
 - [ ] Reimportar o mesmo arquivo não muda nada, e nenhuma importação apaga ou desativa um assunto que já existe.
 - [ ] Todo subtópico gravado tem faixa A–D vinda do CSV, e a `vw_atlas` mostra essa faixa depois da carga.
 
@@ -71,18 +71,19 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 - Q16 Prévia no job: "Não, prévia na hora (Recommended)" - criteria ARVORE-02, ARVORE-03, ARVORE-28
 - Q17 Arquivo depois do job (proposta: apagar ao terminar): "Guardar o arquivo importado para auditoria." - criterion ARVORE-29
 - Q18 Mudança de nível de assunto existente (revisão do plano, R5): "Recusar qualquer mudança de nível" - criterion ARVORE-30; Out of Scope (mudar nível fica na edição, `017b`)
+- Q19 Nome da ferramenta (depois da C1): "Troque alguns termos da ferramenta no projeto todo: /assuntos = /raiox / assuntos = raio x / árvore de assuntos = raio x / arquivo CSV da árvore = CSV do Raio X / Importação da árvore falhou/iniciada/concluída = Importação do raio x falhou/iniciada/concluída"; alcance: "Tudo, inclusive código"; grafia: "\"Raio X\" sempre (Recommended)" - criteria ARVORE-01, ARVORE-22, ARVORE-23, ARVORE-24, ARVORE-26; AD-015
 
 ## User Stories
 
 ### P1: Carregar a árvore com prévia ⭐ MVP
 
-**User Story**: Como Admin, quero enviar o CSV da árvore e ver o que vai mudar antes de gravar, para carregar o edital sem estragar o que já existe.
+**User Story**: Como Admin, quero enviar o CSV do Raio X e ver o que vai mudar antes de gravar, para carregar o edital sem estragar o que já existe.
 
 **Why P1**: Sem a árvore no banco, nenhuma feature de estudo começa.
 
 **Acceptance Criteria**:
 
-1. **ARVORE-01** WHEN um Admin abre `/admin/assuntos` THEN the system SHALL mostrar a escolha do concurso (os concursos cadastrados, com o CACD selecionado), o campo do arquivo CSV e os totais da árvore do concurso escolhido: frentes (nível 1), itens (nível 2) e subtópicos (nível 3).
+1. **ARVORE-01** WHEN um Admin abre `/admin/raiox` THEN the system SHALL mostrar o título "Raio X", a escolha do concurso (os concursos cadastrados, com o CACD selecionado), o campo "CSV do Raio X" e os totais do Raio X do concurso escolhido: frentes (nível 1), itens (nível 2) e subtópicos (nível 3).
 2. **ARVORE-02** WHEN o Admin envia um CSV válido e pede a prévia THEN the system SHALL mostrar, para o concurso escolhido: quantos assuntos são novos, quantos mudam, quantos ficam iguais, os códigos que estão no banco e não vieram no arquivo, quantos pais foram deduzidos, os subtópicos por faixa com os nomes "Muito Alta", "Alta", "Média" e "Complementar", e cada linha recusada com número da linha, coluna e motivo.
 3. **ARVORE-03** WHEN a prévia é gerada THEN the system SHALL não gravar nada em `assuntos`, `auditoria` ou qualquer outra tabela.
 4. **ARVORE-04** WHEN o Admin confirma a importação THEN the system SHALL criar a importação com status "Em andamento", enfileirar o job que grava os assuntos novos e os alterados do concurso escolhido, e, quando o job termina, mostrar o status "Concluída" e quantos foram criados, alterados, mantidos e recusados.
@@ -101,7 +102,7 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 16. **ARVORE-16** IF a gravação falha em qualquer pacote e as tentativas automáticas do job se esgotam THEN the system SHALL não deixar nenhuma linha daquela importação gravada e mostrar a importação com o status "Falhou".
 17. **ARVORE-17** WHEN uma linha traz `nome` com até 1000 caracteres THEN the system SHALL gravar o nome inteiro.
 18. **ARVORE-25** WHILE a importação está "Em andamento" the system SHALL mostrar na tela, sem o Admin recarregar a página, quantos pacotes de 500 linhas já foram processados do total.
-19. **ARVORE-26** WHEN o Admin abre `/admin/assuntos` THEN the system SHALL mostrar a última importação do concurso escolhido, com status, data, Admin que confirmou e, quando "Concluída", as contagens.
+19. **ARVORE-26** WHEN o Admin abre `/admin/raiox` THEN the system SHALL mostrar a última importação do concurso escolhido, com status, data, Admin que confirmou e, quando "Concluída", as contagens.
 20. **ARVORE-27** IF o Admin confirma uma importação enquanto outra do mesmo concurso está "Em andamento" THEN the system SHALL recusar a nova com a mensagem "Já existe uma importação em andamento para este concurso" e não enfileirar nada.
 21. **ARVORE-28** WHEN o job processa a importação THEN the system SHALL validar de novo o arquivo confirmado contra o banco daquele momento, e gravar o resultado dessa validação.
 22. **ARVORE-29** WHEN uma importação termina como "Concluída" ou "Falhou" THEN the system SHALL manter guardados na importação o arquivo confirmado, com o nome original e o conteúdo exato, ligados à importação registrada na auditoria.
@@ -134,9 +135,9 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 
 **Acceptance Criteria**:
 
-1. **ARVORE-22** IF um aluno ou um visitante sem sessão abre `/admin/assuntos` ou chama a API de prévia ou de confirmação THEN the system SHALL negar o acesso como as demais telas e rotas do Admin (página: volta para `/admin/entrar` ou `/inicio`; API: 401 sem sessão, 403 para aluno) e não ler nem gravar nada.
-2. **ARVORE-23** WHEN uma importação é confirmada, termina como "Concluída" ou termina como "Falhou" THEN the system SHALL gravar na auditoria, em nome do Admin que confirmou e com o concurso, a ação `assuntos.importacao_iniciada`, `assuntos.importacao_concluida` (com as contagens de criados, alterados, mantidos e recusados) ou `assuntos.importacao_falhou`, mostradas em `/admin/auditoria` como "Importação da árvore iniciada", "Importação da árvore concluída" e "Importação da árvore falhou".
-3. **ARVORE-24** WHEN um Admin entra no painel THEN the system SHALL mostrar "Árvore de Assuntos" no menu lateral, levando a `/admin/assuntos`.
+1. **ARVORE-22** IF um aluno ou um visitante sem sessão abre `/admin/raiox` ou chama a API de prévia ou de confirmação THEN the system SHALL negar o acesso como as demais telas e rotas do Admin (página: volta para `/admin/entrar` ou `/inicio`; API: 401 sem sessão, 403 para aluno) e não ler nem gravar nada.
+2. **ARVORE-23** WHEN uma importação é confirmada, termina como "Concluída" ou termina como "Falhou" THEN the system SHALL gravar na auditoria, em nome do Admin que confirmou e com o concurso, a ação `assuntos.importacao_iniciada`, `assuntos.importacao_concluida` (com as contagens de criados, alterados, mantidos e recusados) ou `assuntos.importacao_falhou`, mostradas em `/admin/auditoria` como "Importação do Raio X iniciada", "Importação do Raio X concluída" e "Importação do Raio X falhou".
+3. **ARVORE-24** WHEN um Admin entra no painel THEN the system SHALL mostrar "Raio X" no menu lateral, levando a `/admin/raiox`.
 
 **Independent Test**: Chamar as rotas com sessão de aluno e sem sessão (403 e 401) e conferir a linha de auditoria depois de uma confirmação.
 
@@ -162,6 +163,7 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 | --- | --- | --- |
 | REQ-017: Faixas `A–D` calculadas pelo recálculo da `vw_atlas` (`A 40%`, `B 60%`, `C 75%`, `D restante`) | A faixa de cada subtópico vem do CSV (A, B, C ou D) e a `vw_atlas` só a expõe | y - AD-014 |
 | CSV da carga: `faixa_incidencia_ref` com rótulos de texto ("Muito Alta (Top 45)" etc.) | O importador aceita só a letra A, B, C ou D | y - AD-014 |
+| REQ-017: "Árvore de Assuntos" | A ferramenta do Admin se chama "Raio X", em `/admin/raiox` | y - AD-015 |
 
 ## Sources
 

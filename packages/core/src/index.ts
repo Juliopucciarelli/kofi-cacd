@@ -24,11 +24,11 @@ export {
   MAX_SESSOES_ALUNO,
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
-export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './arvore/faixas.js';
-export { COLUNAS_OBRIGATORIAS_ARVORE, type LeituraCsv, type LinhaCsv, lerCsvArvore } from './arvore/ler-csv.js';
-export { type AnaliseArvore, analisarCsvArvore } from './arvore/analisar-csv.js';
-export type { AssuntoDaArvore, LinhaRecusada } from './arvore/validar-linhas.js';
-export { FILA_IMPORTAR_ASSUNTOS, pacotesDaImportacao } from './arvore/pacotes.js';
+export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './raiox/faixas.js';
+export { COLUNAS_OBRIGATORIAS_RAIOX, type LeituraCsv, type LinhaCsv, lerCsvRaioX } from './raiox/ler-csv.js';
+export { type AnaliseRaioX, analisarCsvRaioX } from './raiox/analisar-csv.js';
+export type { AssuntoDoRaioX, LinhaRecusada } from './raiox/validar-linhas.js';
+export { FILA_IMPORTAR_RAIOX, pacotesDaImportacao } from './raiox/pacotes.js';
 export {
   limiteDaCota,
   type ChaveCota,

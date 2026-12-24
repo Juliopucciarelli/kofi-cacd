@@ -4,6 +4,8 @@
 **Status**: Draft
 **Reviewed**: review.md
 
+> **Renomeado depois da C1 (AD-015).** Os caminhos abaixo são os do build. Hoje: `/admin/assuntos` é `/admin/raiox`; `apps/web/app/admin/(painel)/assuntos/` é `.../raiox/` (`importador-raiox.tsx`, `tela-raiox.tsx`); `apps/web/app/api/v1/admin/assuntos/` é `.../admin/raiox/`; `apps/web/servidor/assuntos/` é `servidor/raiox/` (`*-raiox.ts`); `packages/core/src/arvore/` é `core/src/raiox/`; `packages/contracts/src/assuntos.ts` é `raiox.ts`; `packages/db/src/consultas/arvore.ts` é `raiox.ts`; `apps/worker/src/jobs/assuntos-importar.ts` é `raiox-importar.ts`; a fila `assuntos.importar` é `raiox.importar`; `Arvore` nos identificadores é `RaioX` (`analisarCsvRaioX`, `gravarImportacaoRaioX`, `contarRaioX`). A tabela `assuntos`, o `tipo_ativo` e os códigos de auditoria não mudaram.
+
 ---
 
 ## Architecture Overview

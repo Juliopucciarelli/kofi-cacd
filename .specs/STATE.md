@@ -95,3 +95,9 @@
 - **Reason**: No Specify da req-028a, em 2026-12-23, o dono respondeu "Pular requisito de FAQ por agora.", "Pular o site por enquanto, vamos focar no sistema.", "Esconder até a REQ-002 (Recommended)" e, sobre o jurídico, "Entram na req-001 (Recommended)". O aviso legal do login (REQ-001) precisa de páginas para onde apontar.
 - **Trade-off**: Até a landing existir, `/` continua sendo o placeholder e ninguém chega à plataforma por um site público. A `028b` continua dependendo da `028a`.
 - **Status**: active
+
+### AD-014
+- **Decision**: A faixa de incidência A–D de cada subtópico vem pronta do CSV da árvore (`faixa_incidencia_ref`, só as letras `A`, `B`, `C` ou `D`) e não é calculada. Subtópico sem faixa não é importado. A `vw_atlas` passa a expor a faixa gravada no subtópico, no lugar do cálculo por incidência acumulada (A 40%, B 60%, C 75%, D restante) da REQ-017. A questão sempre usa a faixa do subtópico a que está ligada. Na tela, A é "Muito Alta", B "Alta", C "Média" e D "Complementar".
+- **Reason**: No Specify da req-017a, em 2026-12-24, o dono respondeu "As faixas dos sub-tópicos devem ser definidas no CSV de importação, a a faixa das questões também. Nao permitir importar sub tópicos sem faixa de incidência. Sempre usar a faixa do sub-tópico na faixa da questão." e, sobre o formato, "Usar A, B, C ou D, porém no front usar os nomes \"Muito Alta\", \"Alta\", \"Média\" e \"Complementar\"". Antes, à pergunta sobre onde mora a faixa, escolheu "No subtópico; a questão herda (Recommended)".
+- **Trade-off**: A faixa deixa de acompanhar a incidência sozinha: uma prova nova só muda as faixas quando o CSV for reimportado com as letras revistas. O CSV atual traz rótulos de texto na coluna e precisa ser convertido para A–D antes da carga.
+- **Status**: active

@@ -1,6 +1,6 @@
 # req-001-login-google-lgpd proofs
 
-**HEAD**: e512d2a
+**HEAD**: 8d1a09c
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 31 pass, 0 fail
@@ -44,19 +44,19 @@
 `Run unidade` - exit 0
 
 ```
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com valor-arbitrario.tsx em apps/web/app/exemplo.tsx, citando a linha 36ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-hexadecimal.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 28ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com cor-rgb.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 13ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 falha com valor-arbitrario.tsx em packages/ui/src/componentes/exemplo.tsx, citando a linha 10ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em apps/web/app/exemplo.tsx 39ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 aceita tokens, variante data-[...]: , variável (--x) e âncora #conteudo em packages/ui/src/componentes/exemplo.tsx 8ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > CASCA-03 cor solta em .tsx de apps/web e packages/ui > CASCA-03 pnpm lint imprime arquivo:linha do erro 25ms
- ✓ |unidade| ferramentas/lint.test.ts > pnpm lint > BASE-14 falha quando apps/web/app importa @kofi/core/cripto 5ms
+ ✓ |unidade| apps/web/app/_publico/pagina-entrada.test.tsx > página de entrada / > AUTH-01 mostra o título, o texto, o botão do Google e, abaixo dele, o aviso legal com os links de Termos e Privacidade 138ms
+ ✓ |unidade| apps/web/app/_publico/pagina-entrada.test.tsx > página de entrada / > AUTH-02 clicar no botão pede o login social do Google e deixa o botão carregando 18ms
+ ✓ |unidade| apps/web/app/layout.test.tsx > BASE-52 a página raiz sai com <html lang="pt-BR"> 30ms
+ ✓ |unidade| apps/web/app/layout.test.tsx > CASCA-04 o layout raiz carrega Source Sans 3 e Source Serif 4 e aplica font-sans e text-texto sobre fundo no body 5ms
+ ✓ |unidade| apps/web/app/layout.test.tsx > CASCA-49 o layout raiz põe o script do tema no <head>, antes do <body> 4ms
+ ✓ |unidade| apps/web/app/layout.test.tsx > CASCA-43 o layout raiz declara o manifest e o apple-touch-icon de 180px para toda página 1ms
+ ✓ |unidade| apps/web/navegacao/termos-proibidos.test.ts > termos proibidos > CASCA-34 a busca acha o termo como palavra inteira e ignora palavras que só o contêm 6ms
+ ✓ |unidade| apps/web/navegacao/termos-proibidos.test.ts > termos proibidos > CASCA-34 nenhum texto do catálogo nem rótulo do menu traz "Alice", "Elora", "nós", "folhas", "Atlas" ou "Âncoras" 5ms
 
  Test Files  49 passed (49)
       Tests  374 passed (374)
-   Start at  00:36:04
-   Duration  51.06s (import 53%, tests 34%, environment 11%, transform 1%)
+   Start at  08:45:27
+   Duration  60.23s (import 61%, environment 26%, tests 11%, transform 1%)
 
 Not implemented: navigation to another Document
 ```
@@ -65,18 +65,18 @@ Not implemented: navigation to another Document
 
 ```
 
-stderr | apps/web/servidor/auth/auth.integration.test.ts > Better Auth > BASE-24 senha errada não cria sessão
-2026-12-24T03:38:07.333Z WARN [Better Auth]: Invalid password
+stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
+2026-12-24T11:48:28.043Z WARN [Better Auth]: User not found
 
-stderr | apps/web/servidor/auth/auth.integration.test.ts > Better Auth > BASE-26 recusa o login Google com o e-mail de um admin, sem criar conta nem vínculo
-2026-12-24T03:38:07.404Z ERROR [Better Auth]: account_not_linked
+stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
+2026-12-24T11:48:28.086Z WARN [Better Auth]: User not found
 
-stderr | apps/web/servidor/auth/auth.integration.test.ts > Better Auth > BASE-26 recusa o vínculo Google pedido pelo admin logado, e o login Google seguinte não entra na conta admin
-2026-12-24T03:38:07.500Z ERROR [Better Auth]: Unable to link account - untrusted provider
+stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
+2026-12-24T11:48:28.128Z WARN [Better Auth]: User not found
 
-stderr | apps/web/servidor/auth/auth.integration.test.ts > Better Auth > BASE-26 recusa o vínculo Google pedido pelo admin logado, e o login Google seguinte não entra na conta admin
-2026-12-24T03:38:07.511Z ERROR [Better Auth]: account_not_linked
+stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
+2026-12-24T11:48:28.163Z WARN [Better Auth]: User not found
 
-stderr | apps/web/servidor/auth/auth.integration.test.ts > Better Auth > BASE-29 sem as chaves do Google, o provedor google não existe
-2026-12-24T03:38:07.619Z ERROR [Better Auth]: Provider not found. Make sure to add the provider in your auth config { provider: 'google' }
+stderr | apps/web/servidor/auth/limite-login.integration.test.ts > BASE-30 a 11ª tentativa de login do mesmo IP em 1 minuto recebe 429, contando em duas instâncias do web
+2026-12-24T11:48:28.195Z WARN [Better Auth]: User not found
 ```

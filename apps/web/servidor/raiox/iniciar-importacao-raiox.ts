@@ -1,8 +1,8 @@
 import { ErroDominio, FILA_IMPORTAR_RAIOX, lerCsvRaioX } from '@kofi/core';
-import type { ConfirmacaoImportacaoRaioXRes, ImportacaoRaioXReq } from '@kofi/contracts';
+import type { ConfirmacaoImportacaoRes, ImportacaoReq } from '@kofi/contracts';
 import { criarImportacao, marcarImportacaoFalhou } from '@kofi/db';
 import { enviarJob } from '@kofi/integracoes';
-import { garantirConcurso } from './previa-importacao-raiox';
+import { garantirConcurso } from '../importacao/concursos';
 
 /**
  * Confirmação da importação: confere o arquivo inteiro (ARVORE-15), guarda o arquivo numa importação
@@ -11,9 +11,9 @@ import { garantirConcurso } from './previa-importacao-raiox';
  * job não sai, a importação fecha como "falhou" (ARVORE-16).
  */
 export async function iniciarImportacaoRaioX(
-  pedido: ImportacaoRaioXReq & { adminId: string; ip: string | null },
+  pedido: ImportacaoReq & { adminId: string; ip: string | null },
   databaseUrl: string,
-): Promise<ConfirmacaoImportacaoRaioXRes> {
+): Promise<ConfirmacaoImportacaoRes> {
   await garantirConcurso(pedido.concursoId);
   const leitura = lerCsvRaioX(pedido.conteudo);
   if (leitura.tipo === 'recusado') return leitura;

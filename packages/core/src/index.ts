@@ -25,7 +25,10 @@ export {
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
 export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './raiox/faixas.js';
-export { COLUNAS_OBRIGATORIAS_RAIOX, type LeituraCsv, type LinhaCsv, lerCsvRaioX } from './raiox/ler-csv.js';
+export type { LeituraCsv, LinhaCsv } from './importacao/ler-csv.js';
+export { COLUNAS_OBRIGATORIAS_RAIOX, lerCsvRaioX } from './raiox/ler-csv.js';
+export { lerCsvQuestoes } from './questoes/ler-csv.js';
+export { type AnaliseQuestoes, analisarCsvQuestoes } from './questoes/analisar-csv.js';
 export { type AnaliseRaioX, analisarCsvRaioX } from './raiox/analisar-csv.js';
 export type { AssuntoDoRaioX, LinhaRecusada } from './raiox/validar-linhas.js';
 export { FILA_IMPORTAR_RAIOX, pacotesDaImportacao } from './raiox/pacotes.js';

@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
 
 ## Slices
 
-- [ ] **S1** Extração do importador comum e a prévia de questões ponta a ponta: escolher o concurso, enviar o CSV e ver o resumo sem gravar nada - IMPQ-01, IMPQ-03, IMPQ-15, IMPQ-17, IMPQ-22, IMPQ-26
+- [x] **S1** Extração do importador comum e a prévia de questões ponta a ponta: escolher o concurso, enviar o CSV e ver o resumo sem gravar nada - IMPQ-01, IMPQ-03, IMPQ-15, IMPQ-17, IMPQ-22, IMPQ-26
   Where:
   - extração (design.md, Code Reuse Analysis): `core/importacao/` (`lerCsv`, `LinhaRecusada`, `emPacotes`), `contracts/importacao.ts`, `servidor/importacao/` (`garantirConcurso`, `LIMITE_CORPO_IMPORTACAO_BYTES`, `escolherConcurso`), `_importacao/` (`ImportadorCsv`, `TelaImportacao`, `AcompanhamentoImportacao`); o Raio X passa a usar essas peças;
   - `core/questoes/` (`lerCsvQuestoes`, `LIMITE_LINHAS_IMPORTACAO_QUESTOES` em `constantes.ts`, `analisarCsvQuestoes` com a contagem de novas), `db/consultas/questoes.ts` (`lerReferenciasImportacao`, `listarQuestoesDoConcurso`, `contarQuestoesPorTipo`);
@@ -46,6 +46,9 @@ Proof: o relatório gerado pelo script de conversão fora do repositório, lido 
 
 ## Handoff
 
-**Settled mid-build:** none yet
+**Settled mid-build:**
+- S1: o dono aprovou trocar as asserções de CASCA-08 (`DISPONIVEIS` com `admin-questoes`) e CASCA-17 (links com "Questões"): "Pode trocar (Recommended)".
+- S1: `emPacotes`, `LinhaRecusada` comum, `AcompanhamentoImportacao` e `TelaImportacao` saem do Raio X na slice que primeiro os usa em questões (S2, S3, S5), não na S1: nada da S1 os chama.
+- Depois da S1: o dono incluiu as discursivas como novo tipo em `questoes`, com as 447 oficiais e `padrao_resposta` (spec.md Q15 a Q19). Spec, design e tasks voltam para aprovação antes da S2.
 **Dispatched:** none yet
 **Walked:** none yet

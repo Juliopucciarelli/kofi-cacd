@@ -50,9 +50,9 @@ describe('casca do Admin', () => {
     }
   });
 
-  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores, Auditoria e Raio X), e nenhum item do aluno aparece', () => {
+  it('CASCA-17 do Admin só os itens disponíveis aparecem (Administradores, Auditoria, Raio X e Questões), e nenhum item do aluno aparece', () => {
     render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
-    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores', 'Auditoria', 'Raio X']);
+    expect(menuPrincipal().queryAllByRole('link').map((link) => link.textContent)).toEqual(['Administradores', 'Auditoria', 'Raio X', 'Questões']);
     for (const { rota } of ITENS_ALUNO) {
       expect(document.querySelector(`a[href="${rota}"]`), rota).toBeNull();
     }
@@ -61,6 +61,11 @@ describe('casca do Admin', () => {
   it('ARVORE-24 o menu do Admin mostra "Raio X", levando a /admin/raiox', () => {
     render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
     expect(menuPrincipal().getByRole('link', { name: 'Raio X' }).getAttribute('href')).toBe('/admin/raiox');
+  });
+
+  it('IMPQ-26 o menu do Admin mostra "Questões", levando a /admin/questoes', () => {
+    render(<CascaAdmin usuario={USUARIO}>conteúdo</CascaAdmin>);
+    expect(menuPrincipal().getByRole('link', { name: 'Questões' }).getAttribute('href')).toBe('/admin/questoes');
   });
 
   it('CASCA-16 o aviso "Tela pequena para o Admin" fica acima do conteúdo, escondido a partir de 1280px', () => {

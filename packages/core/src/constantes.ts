@@ -36,3 +36,6 @@ export const LINHAS_POR_PAGINA_AUDITORIA = 50;
 
 /** Tamanho máximo do CSV de importação, em bytes: 25 MB (req-017a Q10, ARVORE-15). */
 export const LIMITE_ARQUIVO_IMPORTACAO_BYTES = 25 * 1024 * 1024;
+
+/** Linhas de dados que o CSV de questões pode ter: 20.000 (REQ-018, IMPQ-15). */
+export const LIMITE_LINHAS_IMPORTACAO_QUESTOES = 20_000;

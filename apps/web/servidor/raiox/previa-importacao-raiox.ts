@@ -1,21 +1,10 @@
-import { analisarCsvRaioX, ErroDominio, LIMITE_ARQUIVO_IMPORTACAO_BYTES, lerCsvRaioX } from '@kofi/core';
-import type { ImportacaoRaioXReq, PreviaImportacaoRaioXRes } from '@kofi/contracts';
-import { listarAssuntosDoConcurso, listarConcursos } from '@kofi/db';
-
-/**
- * Corpo aceito pelas rotas da importação: o CSV de até 25 MB vai dentro de um JSON, e o escape das aspas
- * de um CSV todo entre aspas quase dobra o tamanho. O limite de 25 MB do arquivo é conferido na leitura (ARVORE-15).
- */
-export const LIMITE_CORPO_IMPORTACAO_BYTES = 3 * LIMITE_ARQUIVO_IMPORTACAO_BYTES;
-
-/** Recusa o concurso que não está cadastrado. */
-export async function garantirConcurso(concursoId: string): Promise<void> {
-  const concursos = await listarConcursos();
-  if (!concursos.some((concurso) => concurso.id === concursoId)) throw new ErroDominio('nao_encontrado');
-}
+import { analisarCsvRaioX, lerCsvRaioX } from '@kofi/core';
+import type { ImportacaoReq, PreviaImportacaoRaioXRes } from '@kofi/contracts';
+import { listarAssuntosDoConcurso } from '@kofi/db';
+import { garantirConcurso } from '../importacao/concursos';
 
 /** Prévia da importação: lê o CSV e compara com o banco, sem gravar nada (ARVORE-02, ARVORE-03, ARVORE-15). */
-export async function previaImportacaoRaioX({ concursoId, conteudo }: Pick<ImportacaoRaioXReq, 'concursoId' | 'conteudo'>): Promise<PreviaImportacaoRaioXRes> {
+export async function previaImportacaoRaioX({ concursoId, conteudo }: Pick<ImportacaoReq, 'concursoId' | 'conteudo'>): Promise<PreviaImportacaoRaioXRes> {
   await garantirConcurso(concursoId);
   const leitura = lerCsvRaioX(conteudo);
   if (leitura.tipo === 'recusado') return leitura;

@@ -1,4 +1,5 @@
 import { obterPrisma } from '@kofi/db';
+import { csvDaCarga } from './csv';
 
 const COLUNAS = ['codigo', 'pai_codigo', 'nivel_arvore', 'ordem', 'nome', 'faixa_incidencia_ref'] as const;
 
@@ -6,9 +7,7 @@ type LinhaTeste = Partial<Record<(typeof COLUNAS)[number], string>> & Record<str
 
 /** CSV no formato do arquivo da carga (BOM, tudo entre aspas, CRLF) com as linhas dadas. */
 export function csvRaioX(linhas: LinhaTeste[]): string {
-  const colunas = [...new Set([...COLUNAS, ...linhas.flatMap((linha) => Object.keys(linha))])];
-  const campo = (valor: string) => `"${valor.replaceAll('"', '""')}"`;
-  return `\uFEFF${[colunas, ...linhas.map((linha) => colunas.map((coluna) => linha[coluna] ?? ''))].map((valores) => valores.map(campo).join(',')).join('\r\n')}\r\n`;
+  return csvDaCarga(COLUNAS, linhas);
 }
 
 /** Uma frente, um item e um subtópico de faixa A, com o prefixo dado nos códigos. */

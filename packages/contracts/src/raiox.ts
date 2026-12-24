@@ -1,14 +1,5 @@
 import { z } from 'zod';
 
-/** Prévia e confirmação da importação do Raio X recebem o mesmo corpo: o concurso e o CSV como texto (ARVORE-02, ARVORE-04). */
-export const ImportacaoRaioXReq = z.object({
-  concursoId: z.uuid(),
-  arquivoNome: z.string().trim().min(1).max(260),
-  conteudo: z.string(),
-});
-
-export type ImportacaoRaioXReq = z.infer<typeof ImportacaoRaioXReq>;
-
 const LinhaRecusada = z.object({ linha: z.number().int(), coluna: z.string(), motivo: z.string() });
 
 export const UltimaImportacaoRaioXReq = z.object({ concursoId: z.uuid() });
@@ -50,11 +41,3 @@ export const PreviaImportacaoRaioXRes = z.discriminatedUnion('tipo', [
 ]);
 
 export type PreviaImportacaoRaioXRes = z.infer<typeof PreviaImportacaoRaioXRes>;
-
-/** A confirmação: o arquivo inteiro recusado com o motivo (ARVORE-15), ou a importação criada "Em andamento" (ARVORE-04). */
-export const ConfirmacaoImportacaoRaioXRes = z.discriminatedUnion('tipo', [
-  z.object({ tipo: z.literal('recusado'), motivo: z.string() }),
-  z.object({ tipo: z.literal('iniciada'), id: z.uuid() }),
-]);
-
-export type ConfirmacaoImportacaoRaioXRes = z.infer<typeof ConfirmacaoImportacaoRaioXRes>;

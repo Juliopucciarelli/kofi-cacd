@@ -52,4 +52,4 @@ Proof: walk feito pelo dono com `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` pree
 
 **Settled mid-build:** S1, BASE-52 (`app/layout.test.tsx`) trocou o placeholder `<h1>Kofi CACD</h1>` pelo título de AUTH-01; o dono, à pergunta "Posso trocar essa asserção do BASE-52 de "Kofi CACD" para "Entre na sua conta"?", respondeu "Sim". Antes da S1, o teste ADMAUTH-39 passou a limpar as variáveis ADMIN_* (dono: "sim e sim").
 **Dispatched:** Verifier (validate.md), 2026-12-23, sobre o HEAD do commit das provas que segue o commit desta linha, diff 5b36f1c..HEAD; sem screens sub-agent (nenhum critério cita captura)
-**Walked:** none
+**Walked:** C1, 2026-12-24, Chromium (Playwright) contra o servidor de desenvolvimento em `localhost:3000`, sem sessão: `/`, `/termos`, `/privacidade` e `/reembolso` a 360x780 e 1440x900, temas claro e escuro (`data-tema` conferido). Nas 16 combinações, `scrollWidth` igual a `clientWidth` (sem rolagem horizontal), e todos os links e botões visíveis com pelo menos 44x44px. Capturas olhadas: a tabela da Privacidade cabe nos 360px. C2 pendente (login real do dono)

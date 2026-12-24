@@ -1,7 +1,15 @@
 import { analisarCsvArvore, FILA_IMPORTAR_ASSUNTOS, lerCsvArvore, pacotesDaImportacao } from '@kofi/core';
-import { atualizarAtlas, gravarImportacaoArvore, iniciarProcessamento, lerImportacao, listarAssuntosDoConcurso, registrarAvancoImportacao } from '@kofi/db';
+import {
+  atualizarAtlas,
+  gravarImportacaoArvore,
+  iniciarProcessamento,
+  lerImportacao,
+  listarAssuntosDoConcurso,
+  marcarImportacaoFalhou,
+  registrarAvancoImportacao,
+} from '@kofi/db';
 import type { PgBoss } from 'pg-boss';
-import { registrarJob } from '../registrar-job.js';
+import { type DefinicaoJob, registrarJob } from '../registrar-job.js';
 
 export interface DadosImportarAssuntos {
   importacaoId: string;
@@ -26,14 +34,20 @@ export async function importarAssuntos({ importacaoId }: DadosImportarAssuntos):
   await atualizarAtlas();
 }
 
-/** Fila assuntos.importar: 3 tentativas (a 1ª e 2 retentativas, com espera crescente a partir de 30 s), 15 min cada. */
+/**
+ * Fila assuntos.importar: 3 tentativas (a 1ª e 2 retentativas, com espera crescente a partir de 30 s),
+ * 15 min cada. Esgotadas, a importação fecha como "falhou" sem nenhuma linha gravada (ARVORE-16).
+ */
+export const JOB_IMPORTAR_ASSUNTOS = {
+  fila: FILA_IMPORTAR_ASSUNTOS,
+  executar: importarAssuntos,
+  aoEsgotar: ({ importacaoId }) => marcarImportacaoFalhou(importacaoId),
+  retryLimit: 2,
+  retryDelay: 30,
+  retryBackoff: true,
+  expireInSeconds: 15 * 60,
+} satisfies DefinicaoJob<DadosImportarAssuntos>;
+
 export async function registrarImportacaoDeAssuntos(boss: PgBoss): Promise<void> {
-  await registrarJob<DadosImportarAssuntos>(boss, {
-    fila: FILA_IMPORTAR_ASSUNTOS,
-    executar: importarAssuntos,
-    retryLimit: 2,
-    retryDelay: 30,
-    retryBackoff: true,
-    expireInSeconds: 15 * 60,
-  });
+  await registrarJob(boss, JOB_IMPORTAR_ASSUNTOS);
 }

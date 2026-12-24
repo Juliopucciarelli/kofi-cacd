@@ -1,5 +1,6 @@
 import { criarImportacao, obterPrisma } from '@kofi/db';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { criarConcursoEAdmin } from '../../teste/importacao.ts';
 import { importarAssuntos } from './assuntos-importar.ts';
 
 const CABECALHO = [
@@ -40,18 +41,17 @@ const SUBTOPICO = [
 let concursoId: string;
 let adminId: string;
 
-async function confirmar(conteudo: string, arquivoNome = 'arvore.csv') {
-  return criarImportacao({ concursoId, adminId, arquivoNome, conteudo, totalLinhas: 0 });
+async function confirmar(conteudo: string, arquivoNome = 'arvore.csv'): Promise<string> {
+  const id = await criarImportacao({ concursoId, adminId, arquivoNome, conteudo, totalLinhas: 0 });
+  if (id === null) throw new Error('já havia uma importação em andamento');
+  return id;
 }
 
 const importacao = (id: string) => obterPrisma().importacoes.findUniqueOrThrow({ where: { id } });
 const assuntos = () => obterPrisma().assuntos.findMany({ where: { concurso_id: concursoId }, orderBy: { ordem_edital: 'asc' } });
 
 beforeEach(async () => {
-  const prisma = obterPrisma();
-  const sufixo = Math.random().toString(36).slice(2, 8);
-  concursoId = (await prisma.concursos.create({ data: { sigla: `JOB${sufixo}`, nome: `Concurso ${sufixo}` } })).id;
-  adminId = (await prisma.usuarios.create({ data: { email: `admin-${sufixo}@kofi.test`, nome: 'Admin', papel: 'admin' } })).id;
+  ({ concursoId, adminId } = await criarConcursoEAdmin('JOB'));
 });
 
 describe('job assuntos.importar', () => {
@@ -188,6 +188,38 @@ describe('job assuntos.importar', () => {
     await obterPrisma().assuntos.updateMany({ where: { concurso_id: concursoId, nivel_arvore: 3 }, data: { faixa_incidencia_ref: 'D' } });
     await importarAssuntos({ importacaoId: primeira });
     expect(await lerFaixa()).toEqual(['D']);
+  });
+
+  it('ARVORE-23 a confirmação e a conclusão ficam na auditoria em nome do Admin, com o concurso e as contagens', async () => {
+    const id = await confirmar(csv([FRENTE, ITEM, [...SUBTOPICO.slice(0, 12), '', ...SUBTOPICO.slice(13)]]), 'arvore.csv');
+    await importarAssuntos({ importacaoId: id });
+    const auditoria = await obterPrisma().auditoria.findMany({ where: { entidade_id: id }, orderBy: { created_at: 'asc' } });
+    expect(auditoria.map((linha) => [linha.acao, linha.ator_id, linha.entidade, linha.depois_json])).toEqual([
+      ['assuntos.importacao_iniciada', adminId, 'importacoes', { concursoId, arquivoNome: 'arvore.csv', totalLinhas: 0 }],
+      ['assuntos.importacao_concluida', adminId, 'importacoes', { concursoId, criados: 2, alterados: 0, mantidos: 0, recusados: 1 }],
+    ]);
+  });
+
+  it('ARVORE-20 duas confirmações ao mesmo tempo criam uma importação só, e cada código fica uma única vez no concurso', async () => {
+    const conteudo = csv([FRENTE, ITEM, SUBTOPICO]);
+    const ids = await Promise.all([0, 1].map(() => criarImportacao({ concursoId, adminId, arquivoNome: 'arvore.csv', conteudo, totalLinhas: 3 })));
+    const criadas = ids.filter((id): id is string => id !== null);
+    expect(criadas).toHaveLength(1);
+    expect(await obterPrisma().importacoes.count({ where: { concurso_id: concursoId } })).toBe(1);
+
+    await Promise.all([importarAssuntos({ importacaoId: criadas[0] ?? '' }), importarAssuntos({ importacaoId: criadas[0] ?? '' })]);
+    const codigos = (await assuntos()).map((assunto) => assunto.codigo);
+    expect(codigos).toEqual(['FRENTE_HB', 'ED_HB_1', 'HB1-1.A']);
+  });
+
+  it('ARVORE-27 a importação presa "em andamento" há mais de 1 hora fecha como "falhou" e não trava a seguinte', async () => {
+    const presa = await confirmar(csv([FRENTE]));
+    expect(await criarImportacao({ concursoId, adminId, arquivoNome: 'outra.csv', conteudo: csv([FRENTE]), totalLinhas: 1 })).toBeNull();
+    await obterPrisma().importacoes.update({ where: { id: presa }, data: { created_at: new Date(Date.now() - 61 * 60 * 1000) } });
+    const nova = await confirmar(csv([FRENTE]));
+    expect((await importacao(presa)).status).toBe('falhou');
+    expect((await importacao(nova)).status).toBe('em_andamento');
+    expect((await obterPrisma().auditoria.findMany({ where: { entidade_id: presa } })).map((linha) => linha.acao)).toContain('assuntos.importacao_falhou');
   });
 
   it('ARVORE-04 o job não grava de novo uma importação que já não está "em andamento"', async () => {

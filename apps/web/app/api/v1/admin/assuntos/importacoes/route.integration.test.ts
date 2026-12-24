@@ -58,6 +58,41 @@ describe('POST /api/v1/admin/assuntos/importacoes', () => {
     expect(envio.enviarJob).not.toHaveBeenCalled();
   });
 
+  it('ARVORE-27 com uma importação em andamento no concurso responde 409, sem criar outra nem enfileirar', async () => {
+    const concurso = await criarConcursoTeste('ANDAMENTO');
+    const pedido = { concursoId: concurso, arquivoNome: 'arvore.csv', conteudo: csvArvore(arvoreMinima('F1')) };
+    expect((await confirmar(pedido)).status).toBe(200);
+    envio.enviarJob.mockClear();
+
+    const resposta = await confirmar(pedido);
+    expect(resposta.status).toBe(409);
+    expect(await resposta.json()).toEqual({
+      erro: { codigo: 'importacao_em_andamento', mensagem: 'Já existe uma importação em andamento para este concurso' },
+    });
+    expect(await obterPrisma().importacoes.count({ where: { concurso_id: concurso } })).toBe(1);
+    expect(envio.enviarJob).not.toHaveBeenCalled();
+  });
+
+  it('ARVORE-20 duas confirmações simultâneas no mesmo concurso: uma inicia, a outra recebe 409', async () => {
+    const concurso = await criarConcursoTeste('SIMULTANEA');
+    const pedido = { concursoId: concurso, arquivoNome: 'arvore.csv', conteudo: csvArvore(arvoreMinima('F1')) };
+    const respostas = await Promise.all([confirmar(pedido), confirmar(pedido)]);
+    expect(respostas.map((resposta) => resposta.status).sort()).toEqual([200, 409]);
+    expect(await obterPrisma().importacoes.count({ where: { concurso_id: concurso } })).toBe(1);
+    expect(envio.enviarJob).toHaveBeenCalledTimes(1);
+  });
+
+  it('ARVORE-16 se o job não entra na fila, a importação fecha como "falhou" e a rota responde 500', async () => {
+    const concurso = await criarConcursoTeste('SEMFILA');
+    envio.enviarJob.mockRejectedValueOnce(new Error('fila fora do ar'));
+    const resposta = await confirmar({ concursoId: concurso, arquivoNome: 'arvore.csv', conteudo: csvArvore(arvoreMinima('F1')) });
+    expect(resposta.status).toBe(500);
+    const importacoes = await obterPrisma().importacoes.findMany({ where: { concurso_id: concurso } });
+    expect(importacoes.map((importacao) => importacao.status)).toEqual(['falhou']);
+    // Fechada, ela não trava a próxima confirmação.
+    expect((await confirmar({ concursoId: concurso, arquivoNome: 'arvore.csv', conteudo: csvArvore(arvoreMinima('F1')) })).status).toBe(200);
+  });
+
   it('ARVORE-22 sem sessão responde 401 e com sessão de aluno responde 403, sem gravar nem enfileirar', async () => {
     const { cookie: cookieAluno } = await entrarComo('aluno', 'aluno-confirma@kofi.test');
     const antes = await contarTabelasDaImportacao();

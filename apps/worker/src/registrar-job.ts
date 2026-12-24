@@ -2,9 +2,11 @@ import { capturarErro } from '@kofi/integracoes';
 import type { PgBoss } from 'pg-boss';
 import { logger } from './log.js';
 
-interface DefinicaoJob<T> {
+export interface DefinicaoJob<T> {
   fila: string;
   executar: (dados: T) => Promise<void>;
+  /** Chamado uma vez, quando a última tentativa falha, antes de o job ficar como falho. */
+  aoEsgotar?: (dados: T) => Promise<void>;
   retryLimit?: number;
   retryDelay?: number;
   retryBackoff?: boolean;
@@ -18,7 +20,7 @@ interface DefinicaoJob<T> {
  * marcar o job como falho.
  */
 export async function registrarJob<T extends object>(boss: PgBoss, definicao: DefinicaoJob<T>): Promise<void> {
-  const { fila, executar, retryLimit = 2, retryDelay = 30, retryBackoff = true, expireInSeconds } = definicao;
+  const { fila, executar, aoEsgotar, retryLimit = 2, retryDelay = 30, retryBackoff = true, expireInSeconds } = definicao;
   await boss.createQueue(fila, { retryLimit, retryDelay, retryBackoff, ...(expireInSeconds === undefined ? {} : { expireInSeconds }) });
   await boss.work<T, unknown, { includeMetadata: true }>(fila, { includeMetadata: true }, async (jobs) => {
     for (const job of jobs) {
@@ -28,6 +30,7 @@ export async function registrarJob<T extends object>(boss: PgBoss, definicao: De
         if (job.retryCount >= job.retryLimit) {
           capturarErro(erro, { fila, jobId: job.id });
           logger.error({ fila, jobId: job.id }, 'job falhou depois das retentativas');
+          await aoEsgotar?.(job.data);
         }
         throw erro;
       }

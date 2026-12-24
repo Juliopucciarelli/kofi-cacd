@@ -22,6 +22,14 @@ describe('rotuloDaAcao', () => {
     ]);
   });
 
+  it('ARVORE-23 as ações da importação da árvore têm os rótulos da tela de auditoria', () => {
+    expect(['assuntos.importacao_iniciada', 'assuntos.importacao_concluida', 'assuntos.importacao_falhou'].map(rotuloDaAcao)).toEqual([
+      'Importação da árvore iniciada',
+      'Importação da árvore concluída',
+      'Importação da árvore falhou',
+    ]);
+  });
+
   it('ADMAUTH-43 uma ação fora da lista aparece como foi gravada', () => {
     expect(rotuloDaAcao('outra.acao')).toBe('outra.acao');
   });

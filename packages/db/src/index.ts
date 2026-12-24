@@ -38,7 +38,10 @@ export {
   gravarImportacaoArvore,
   iniciarProcessamento,
   lerImportacao,
+  marcarImportacaoFalhou,
   registrarAvancoImportacao,
+  type ResumoImportacao,
+  ultimaImportacao,
 } from './consultas/importacoes.js';
 export { semear } from './seed/semear.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';

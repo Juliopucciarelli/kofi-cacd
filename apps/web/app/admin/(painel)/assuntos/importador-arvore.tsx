@@ -31,10 +31,12 @@ const COLUNAS_RECUSADAS = [
 type PropsImportador = {
   concursos: { valor: string; rotulo: string }[];
   concursoId: string;
+  /** Chamado quando a confirmação cria a importação. */
+  aoIniciar?: () => void;
 };
 
 /** Escolha do concurso e do CSV, "Ver prévia", o resumo do que a importação faria e "Confirmar importação" (ARVORE-01, ARVORE-02, ARVORE-04, ARVORE-15, ARVORE-19). */
-export function ImportadorArvore({ concursos, concursoId }: PropsImportador) {
+export function ImportadorArvore({ concursos, concursoId, aoIniciar }: PropsImportador) {
   const router = useRouter();
   const feedback = useFeedback();
   const [resultado, setResultado] = useState<PreviaImportacaoArvoreRes | ConfirmacaoImportacaoArvoreRes | null>(null);
@@ -64,7 +66,9 @@ export function ImportadorArvore({ concursos, concursoId }: PropsImportador) {
     if (!corpoDaPrevia) return;
     setConfirmando(true);
     try {
-      setResultado(await apiCliente('/api/v1/admin/assuntos/importacoes', { metodo: 'POST', corpo: corpoDaPrevia, esquema: ConfirmacaoImportacaoArvoreRes }));
+      const confirmacao = await apiCliente('/api/v1/admin/assuntos/importacoes', { metodo: 'POST', corpo: corpoDaPrevia, esquema: ConfirmacaoImportacaoArvoreRes });
+      setResultado(confirmacao);
+      if (confirmacao.tipo === 'iniciada') aoIniciar?.();
       router.refresh();
     } catch (erro) {
       feedback.erro(chaveDoErro(erro));

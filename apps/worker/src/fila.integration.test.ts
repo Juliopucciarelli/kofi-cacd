@@ -82,6 +82,27 @@ describe('worker', () => {
     expect(JSON.stringify(registrarErro.mock.calls)).not.toContain('12345678909');
   }, 60_000);
 
+  it('ARVORE-16 aoEsgotar roda uma vez, com os dados do job, só quando a última tentativa falha', async () => {
+    const fila = await subirFila();
+    const tentativas: number[] = [];
+    const aoEsgotar = vi.fn(async () => undefined);
+    await registrarJob<{ importacaoId: string }>(fila.boss, {
+      fila: 'teste.esgota',
+      executar: async () => {
+        tentativas.push(Date.now());
+        throw new Error('pacote caiu');
+      },
+      aoEsgotar,
+      retryLimit: 1,
+      retryDelay: 1,
+      retryBackoff: false,
+    });
+    const id = (await fila.boss.send('teste.esgota', { importacaoId: 'imp-1' })) ?? '';
+    expect(await esperarEstado(fila.boss, 'teste.esgota', id, ['failed'], 40_000)).toBe('failed');
+    expect(tentativas).toHaveLength(2);
+    expect(aoEsgotar.mock.calls).toEqual([[{ importacaoId: 'imp-1' }]]);
+  }, 60_000);
+
   it('BASE-50 parar espera o job ativo terminar antes de fechar', async () => {
     const fila = await subirFila();
     abertas.pop();

@@ -1,5 +1,6 @@
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { ProvedorDados } from '../../../../cliente/provedor-dados';
 import { idDoCacd } from '../../../../teste/acesso';
 import { criarConcursoTeste } from '../../../../teste/arvore';
 import { usarCabecalhos } from '../../../../teste/cabecalhos-falsos';
@@ -10,10 +11,10 @@ import PaginaAssuntos from './page';
 vi.mock('next/headers', () => import('../../../../teste/cabecalhos-falsos'));
 vi.mock('next/navigation', async (original) => (await import('../../../../teste/navegacao')).semRoteador(original));
 
-/** Abre a página com o cookie dado (sem cookie, como visitante). */
+/** Abre a página com o cookie dado (sem cookie, como visitante), dentro do provedor de dados que o app põe em toda página. */
 function abrir(cookie?: string, busca: Record<string, string> = {}) {
   usarCabecalhos(cabecalhosCom(cookie));
-  return renderizarLayout(() => PaginaAssuntos({ searchParams: Promise.resolve(busca) }));
+  return renderizarLayout(async () => <ProvedorDados>{await PaginaAssuntos({ searchParams: Promise.resolve(busca) })}</ProvedorDados>);
 }
 
 /** O total mostrado ao lado do rótulo, na lista de totais. */
@@ -52,6 +53,28 @@ describe('página "Árvore de Assuntos"', () => {
     const htmlOutro = 'html' in escolhido ? escolhido.html : '';
     expect(htmlOutro).toMatch(new RegExp(`<option value="${outro}" selected="">`));
     expect([total(htmlOutro, 'Frentes'), total(htmlOutro, 'Itens'), total(htmlOutro, 'Subtópicos')]).toEqual(['1', '1', '2']);
+  });
+
+  it('ARVORE-26 mostra a última importação do concurso escolhido com status, data, Admin e as contagens quando concluída', async () => {
+    const { cookie, usuarioId } = await entrarComo('admin', 'admin-ultima@kofi.test');
+    const concurso = await criarConcursoTeste('ARVORE26');
+    const vazio = await abrir(cookie, { concurso });
+    expect('html' in vazio ? vazio.html : '').toContain('Nenhuma importação feita para este concurso.');
+
+    const prisma = obterPrisma();
+    const comum = { concurso_id: concurso, admin_id: usuarioId, tipo_ativo: 'assuntos', arquivo_nome: 'arvore.csv', total_linhas: 3 };
+    await prisma.importacoes.create({ data: { ...comum, status: 'falhou', created_at: new Date('2026-12-01T12:00:00Z') } });
+    await prisma.importacoes.create({
+      data: { ...comum, status: 'concluida', created_at: new Date('2026-12-02T13:05:00Z'), linhas_inseridas: 4, linhas_atualizadas: 3, linhas_mantidas: 2, linhas_erro: 1 },
+    });
+    const { nome } = await prisma.usuarios.findUniqueOrThrow({ where: { id: usuarioId }, select: { nome: true } });
+
+    const pagina = await abrir(cookie, { concurso });
+    const html = 'html' in pagina ? pagina.html : '';
+    expect(html).toContain('Concluída');
+    expect(html).not.toContain('Falhou');
+    expect(html).toContain(`Confirmada em 02/12/2026 às 10:05 por ${nome}`);
+    expect([total(html, 'Criados'), total(html, 'Alterados'), total(html, 'Mantidos'), total(html, 'Recusados')]).toEqual(['4', '3', '2', '1']);
   });
 
   it('ARVORE-22 aluno volta para /inicio e visitante sem sessão para /admin/entrar', async () => {

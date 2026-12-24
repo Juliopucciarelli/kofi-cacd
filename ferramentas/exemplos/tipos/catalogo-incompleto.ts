@@ -19,4 +19,5 @@ export const catalogo = {
   ultimo_admin_ativo: { tipo: 'erro', texto: 'a' },
   nao_encontrado: { tipo: 'erro', texto: 'a' },
   sessao_outro_dispositivo: { tipo: 'erro', texto: 'a' },
+  importacao_em_andamento: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

@@ -1,4 +1,5 @@
 export { Aviso } from './componentes/aviso.js';
+export { BarraProgresso } from './componentes/barra-progresso.js';
 export { Botao } from './componentes/botao.js';
 export { CampoArquivo } from './componentes/campo-arquivo.js';
 export { CampoSelecao } from './componentes/campo-selecao.js';

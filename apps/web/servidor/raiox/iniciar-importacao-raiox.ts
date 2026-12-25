@@ -1,37 +1,8 @@
-import { ErroDominio, FILA_IMPORTAR_RAIOX, lerCsvRaioX } from '@kofi/core';
+import { FILA_IMPORTAR_RAIOX, lerCsvRaioX } from '@kofi/core';
 import type { ConfirmacaoImportacaoRes, ImportacaoReq } from '@kofi/contracts';
-import { criarImportacao, marcarImportacaoFalhou } from '@kofi/db';
-import { enviarJob } from '@kofi/integracoes';
-import { garantirConcurso } from '../importacao/concursos';
+import { iniciarImportacao } from '../importacao/iniciar-importacao';
 
-/**
- * Confirmação da importação: confere o arquivo inteiro (ARVORE-15), guarda o arquivo numa importação
- * "Em andamento" e põe o job na fila do worker, que valida de novo e grava (ARVORE-04, ARVORE-28,
- * ARVORE-29). Com outra em andamento no concurso, recusa sem enfileirar (ARVORE-20, ARVORE-27); se o
- * job não sai, a importação fecha como "falhou" (ARVORE-16).
- */
-export async function iniciarImportacaoRaioX(
-  pedido: ImportacaoReq & { adminId: string; ip: string | null },
-  databaseUrl: string,
-): Promise<ConfirmacaoImportacaoRes> {
-  await garantirConcurso(pedido.concursoId);
-  const leitura = lerCsvRaioX(pedido.conteudo);
-  if (leitura.tipo === 'recusado') return leitura;
-
-  const id = await criarImportacao({
-    concursoId: pedido.concursoId,
-    adminId: pedido.adminId,
-    arquivoNome: pedido.arquivoNome,
-    conteudo: pedido.conteudo,
-    totalLinhas: leitura.linhas.length,
-    ip: pedido.ip,
-  });
-  if (id === null) throw new ErroDominio('importacao_em_andamento');
-  try {
-    await enviarJob(databaseUrl, FILA_IMPORTAR_RAIOX, { importacaoId: id });
-  } catch (erro) {
-    await marcarImportacaoFalhou(id);
-    throw erro;
-  }
-  return { tipo: 'iniciada', id };
+/** Confirmação da importação do Raio X (ARVORE-04, ARVORE-15, ARVORE-16, ARVORE-20, ARVORE-27 a ARVORE-29). */
+export function iniciarImportacaoRaioX(pedido: ImportacaoReq & { adminId: string; ip: string | null }, databaseUrl: string): Promise<ConfirmacaoImportacaoRes> {
+  return iniciarImportacao({ tipo: 'assuntos', fila: FILA_IMPORTAR_RAIOX, ler: lerCsvRaioX }, pedido, databaseUrl);
 }

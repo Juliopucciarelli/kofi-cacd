@@ -1,5 +1,113 @@
-import type { QuestaoDaImportacao, ReferenciasImportacao } from '@kofi/core';
+import { type AnaliseQuestoes, pacotesDeQuestoes, type QuestaoDaImportacao, type ReferenciasImportacao } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
+import { Prisma } from '../gerado/prisma/client.js';
+import { gravarImportacao } from './importacoes.js';
+
+/** O que a gravação lê dentro da transação, depois da trava (R1, R2): os ids pelos códigos do arquivo. */
+interface ContextoGravacao {
+  subtopicoIdPorCodigo: Map<string, string>;
+  questaoIdPorCodigo: Map<string, string>;
+  bancaIdPorSigla: Map<string, string>;
+  editalIdPorNumero: Map<string, string>;
+}
+
+async function lerContextoGravacao(tx: Prisma.TransactionClient, concursoId: string): Promise<ContextoGravacao> {
+  const [subtopicos, questoes, bancas, editais] = await Promise.all([
+    tx.assuntos.findMany({ where: { concurso_id: concursoId, nivel_arvore: 3 }, select: { id: true, codigo: true } }),
+    tx.questoes.findMany({ where: { concurso_id: concursoId }, select: { id: true, codigo: true } }),
+    tx.bancas.findMany({ select: { id: true, sigla: true } }),
+    tx.editais.findMany({ where: { concurso_id: concursoId }, select: { id: true, numero: true } }),
+  ]);
+  return {
+    subtopicoIdPorCodigo: new Map(subtopicos.map(({ id, codigo }) => [codigo, id])),
+    questaoIdPorCodigo: new Map(questoes.map(({ id, codigo }) => [codigo, id])),
+    bancaIdPorSigla: new Map(bancas.map(({ id, sigla }) => [sigla, id])),
+    editalIdPorNumero: new Map(editais.map(({ id, numero }) => [numero, id])),
+  };
+}
+
+/** A JSON da discursiva; `NULL` no banco quando vazia (a objetiva). */
+const json = (valor: unknown): Prisma.InputJsonValue | typeof Prisma.DbNull => (valor === null || valor === undefined ? Prisma.DbNull : (valor as Prisma.InputJsonValue));
+
+/** Os ids de um código que a validação já conferiu; faltar um aqui é o banco ter mudado depois da análise. */
+function idDe(mapa: ReadonlyMap<string, string>, codigo: string | null, oQue: string): string | null {
+  if (codigo === null) return null;
+  const id = mapa.get(codigo);
+  if (id === undefined) throw new Error(`${oQue} ${codigo} não existe mais no concurso`);
+  return id;
+}
+
+/** A linha com os nomes e tipos de `questoes`; toda coluna vai explícita, inclusive os nulos (IMPQ-05, IMPQ-27). */
+function dadosDaQuestao(questao: QuestaoDaImportacao, concursoId: string, contexto: ContextoGravacao) {
+  const { banca_sigla, edital_numero, assuntos_codigos: _subtopicos, data_avaliacao_vigencia, alternativas_me, ...campos } = questao;
+  return {
+    ...campos,
+    concurso_id: concursoId,
+    banca_id: idDe(contexto.bancaIdPorSigla, banca_sigla, 'banca'),
+    edital_id: idDe(contexto.editalIdPorNumero, edital_numero, 'edital'),
+    data_avaliacao_vigencia: data_avaliacao_vigencia === null ? null : new Date(`${data_avaliacao_vigencia}T00:00:00Z`),
+    alternativas_me: json(alternativas_me),
+    rubrica_analitica_nc: json(questao.rubrica_analitica_nc),
+    avaliacao_linguistica_banca: json(questao.avaliacao_linguistica_banca),
+    cinco_versoes_ancora: json(questao.cinco_versoes_ancora),
+  };
+}
+
+/**
+ * Grava um pacote: insere as questões novas, atualiza as que mudaram com o valor do arquivo e troca os
+ * subtópicos de cada uma pelos do arquivo, o primeiro como principal (IMPQ-05, IMPQ-11, IMPQ-27). Só toca
+ * as questões do pacote; nunca apaga questão nem mexe nas ausentes (N1). Um subtópico que sumiu do Raio X
+ * depois da análise desfaz a transação inteira (N2).
+ */
+async function gravarQuestoesEmPacote(tx: Prisma.TransactionClient, concursoId: string, pacote: readonly QuestaoDaImportacao[], contexto: ContextoGravacao): Promise<void> {
+  const vinculos = pacote.map((questao) => questao.assuntos_codigos.map((codigo) => idDe(contexto.subtopicoIdPorCodigo, codigo, 'subtópico') ?? ''));
+  const novas = pacote.filter((questao) => !contexto.questaoIdPorCodigo.has(questao.codigo));
+  const inseridas = await tx.questoes.createManyAndReturn({ data: novas.map((questao) => dadosDaQuestao(questao, concursoId, contexto)), select: { id: true, codigo: true } });
+  for (const { id, codigo } of inseridas) contexto.questaoIdPorCodigo.set(codigo, id);
+  for (const questao of pacote.filter((linha) => !novas.includes(linha))) {
+    await tx.questoes.update({
+      where: { id: contexto.questaoIdPorCodigo.get(questao.codigo) ?? '' },
+      data: { ...dadosDaQuestao(questao, concursoId, contexto), updated_at: new Date() },
+    });
+  }
+  const ids = pacote.map((questao) => contexto.questaoIdPorCodigo.get(questao.codigo) ?? '');
+  await tx.questao_assuntos.deleteMany({ where: { questao_id: { in: ids } } });
+  await tx.questao_assuntos.createMany({
+    data: ids.flatMap((questaoId, i) => (vinculos[i] ?? []).map((assuntoId, posicao) => ({ questao_id: questaoId, assunto_id: assuntoId, principal: posicao === 0 }))),
+  });
+}
+
+/**
+ * Grava a importação de questões numa transação só (IMPQ-04). O erro do banco sai só com o código, sem
+ * `meta` nem `detail`, que trazem a linha recusada e com ela o padrão de resposta (R13, N6).
+ */
+export async function gravarImportacaoQuestoes(
+  importacao: { id: string; concursoId: string },
+  analise: AnaliseQuestoes,
+  aoAvancar: (pacotesProcessados: number) => Promise<void>,
+): Promise<void> {
+  try {
+    await gravarImportacao({
+      importacao,
+      tipo: 'questoes',
+      pacotes: pacotesDeQuestoes(analise),
+      contagens: { criados: analise.novas.length, alterados: analise.alteradas.length, mantidos: analise.iguais, recusados: analise.recusadas.length },
+      recusadas: analise.recusadas,
+      abrirGravacao: async (tx) => {
+        const contexto = await lerContextoGravacao(tx, importacao.concursoId);
+        return (pacote) => gravarQuestoesEmPacote(tx, importacao.concursoId, pacote, contexto);
+      },
+      aoAvancar,
+    });
+  } catch (erro) {
+    // As mensagens desta camada (subtópico que sumiu, importação fora de andamento) não trazem texto de questão.
+    if (erro instanceof Error && erro.constructor === Error) throw erro;
+    const codigo = (erro as { code?: unknown }).code;
+    // O erro original fica de fora de propósito: o Sentry enviaria a `cause` com o meta do Prisma (IMPQ-30).
+    // eslint-disable-next-line preserve-caught-error -- IMPQ-30: sem o padrão de resposta no log
+    throw new Error(`gravação das questões falhou (${typeof codigo === 'string' ? codigo : 'sem código'})`);
+  }
+}
 
 /** O que a validação da importação confere no banco: a sigla do concurso, os subtópicos (nível 3), as bancas e os editais do concurso (IMPQ-12). */
 export async function lerReferenciasImportacao(concursoId: string): Promise<ReferenciasImportacao> {

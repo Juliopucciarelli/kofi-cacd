@@ -1,19 +1,10 @@
 import { analisarCsvRaioX, FILA_IMPORTAR_RAIOX, lerCsvRaioX, pacotesDaImportacao } from '@kofi/core';
-import {
-  atualizarAtlas,
-  gravarImportacaoRaioX,
-  iniciarProcessamento,
-  lerImportacao,
-  listarAssuntosDoConcurso,
-  marcarImportacaoFalhou,
-  registrarAvancoImportacao,
-} from '@kofi/db';
+import { atualizarAtlas, gravarImportacaoRaioX, listarAssuntosDoConcurso } from '@kofi/db';
 import type { PgBoss } from 'pg-boss';
 import { type DefinicaoJob, registrarJob } from '../registrar-job.js';
+import { type DadosImportacao, processarImportacao, TENTATIVAS_IMPORTACAO } from './importacao.js';
 
-export interface DadosImportarRaioX {
-  importacaoId: string;
-}
+export type DadosImportarRaioX = DadosImportacao;
 
 /**
  * Grava a importação confirmada: valida o arquivo guardado de novo contra o banco de agora (ARVORE-28)
@@ -22,30 +13,20 @@ export interface DadosImportarRaioX {
  * gravada de novo: a retentativa de uma "concluída" só refaz o Atlas.
  */
 export async function importarRaioX({ importacaoId }: DadosImportarRaioX): Promise<void> {
-  const importacao = await lerImportacao(importacaoId);
-  if (importacao?.status === 'concluida') return atualizarAtlas();
-  if (importacao?.status !== 'em_andamento') return;
-  const leitura = lerCsvRaioX(importacao.conteudo);
-  if (leitura.tipo === 'recusado') throw new Error(`arquivo da importação ${importacaoId} recusado: ${leitura.motivo}`);
-
-  const analise = analisarCsvRaioX(leitura.linhas, await listarAssuntosDoConcurso(importacao.concursoId));
-  await iniciarProcessamento(importacao.id, pacotesDaImportacao(analise).length);
-  await gravarImportacaoRaioX(importacao, analise, (processados) => registrarAvancoImportacao(importacao.id, processados));
-  await atualizarAtlas();
+  const resultado = await processarImportacao(importacaoId, {
+    ler: lerCsvRaioX,
+    analisar: async (linhas, concursoId) => analisarCsvRaioX(linhas, await listarAssuntosDoConcurso(concursoId)),
+    contarPacotes: (analise) => pacotesDaImportacao(analise).length,
+    gravar: gravarImportacaoRaioX,
+  });
+  if (resultado !== 'ignorada') await atualizarAtlas();
 }
 
-/**
- * Fila raiox.importar: 3 tentativas (a 1ª e 2 retentativas, com espera crescente a partir de 30 s),
- * 15 min cada. Esgotadas, a importação fecha como "falhou" sem nenhuma linha gravada (ARVORE-16).
- */
+/** Fila raiox.importar, com as tentativas de toda importação (ARVORE-16). */
 export const JOB_IMPORTAR_RAIOX = {
   fila: FILA_IMPORTAR_RAIOX,
   executar: importarRaioX,
-  aoEsgotar: ({ importacaoId }) => marcarImportacaoFalhou(importacaoId),
-  retryLimit: 2,
-  retryDelay: 30,
-  retryBackoff: true,
-  expireInSeconds: 15 * 60,
+  ...TENTATIVAS_IMPORTACAO,
 } satisfies DefinicaoJob<DadosImportarRaioX>;
 
 export async function registrarImportacaoDoRaioX(boss: PgBoss): Promise<void> {

@@ -26,7 +26,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   - `painel-previa-questoes.tsx` com contagens, por tipo, por origem, gabaritos trocados e recusadas.
 
   Gate also runs: `packages/db/prisma/ajustes.integration.test.ts`, `packages/db/prisma/schema.integration.test.ts`.
-- [ ] **S3** Confirmar: importação "Em andamento", job do worker e gravação com os subtópicos e as colunas da discursiva - IMPQ-04, IMPQ-05, IMPQ-07, IMPQ-11, IMPQ-21, IMPQ-27
+- [x] **S3** Confirmar: importação "Em andamento", job do worker e gravação com os subtópicos e as colunas da discursiva - IMPQ-04, IMPQ-05, IMPQ-07, IMPQ-11, IMPQ-21, IMPQ-27
   Where:
   - `db/consultas/importacoes.ts` com `tipo` e `gravarImportacao` (trava por concurso, design.md, Error Handling); `lerContextoGravacao` e `gravarQuestoesEmPacote` em `questoes.ts`;
   - `FILA_IMPORTAR_QUESTOES`; `apps/worker/src/jobs/importacao.ts` (`processarImportacao`) e `questoes-importar.ts`, registro em `fila.ts`;
@@ -60,5 +60,6 @@ Proof: o relatório gerado pelo script de conversão fora do repositório, lido 
 - S2: `ck_questoes_por_tipo` vai dentro de `COALESCE(…, false)`: um CHECK que dá NULL aceita a linha, e o teste IMPQ-31 pegou a objetiva sem gabarito passando. As migrations 5 e 6 rodaram nas bases `kofi_test` e `kofi` em 2026-12-25.
 - S2: o teste IMPQ-03 da S1 passou a usar um concurso com subtópicos e a sigla dele no CSV, porque a validação de IMPQ-12 recusaria as linhas; a asserção (`novas: 2`, nada gravado) não mudou.
 - S2: `LinhaRecusada` comum (core e contracts) e o painel da prévia (`_importacao/painel-previa.tsx`, contagens, grupos de totais e recusadas) saem do Raio X; `Totais` fica só com três colunas, que as duas páginas usam.
+- S3: `gravarImportacao` recebe `abrirGravacao(tx)`, que lê o contexto dentro da transação depois da trava e devolve quem grava cada pacote; o Raio X passa por ela sem mudar o comportamento (ARVORE-* verdes). As ações `questoes.importacao_*` entram em `acoes.ts` já na S3, porque a confirmação e o fechamento as gravam; o teste IMPQ-23 fica na S5. O erro da gravação de questões sai sem `cause`, com uma supressão justificada do lint `preserve-caught-error`: o Sentry mandaria a `cause` com o meta do Prisma.
 **Dispatched:** none yet
 **Walked:** none yet

@@ -1,6 +1,7 @@
 import { encerrarPrisma } from '@kofi/db';
 import { PgBoss } from 'pg-boss';
 import { agendarLimpezaDeLimites } from './jobs/limites-limpar.js';
+import { registrarImportacaoDeQuestoes } from './jobs/questoes-importar.js';
 import { registrarImportacaoDoRaioX } from './jobs/raiox-importar.js';
 import { logger } from './log.js';
 
@@ -19,6 +20,7 @@ export async function iniciarFila(databaseUrl: string): Promise<Fila> {
   await boss.start();
   await agendarLimpezaDeLimites(boss);
   await registrarImportacaoDoRaioX(boss);
+  await registrarImportacaoDeQuestoes(boss);
   return {
     boss,
     parar: async () => {

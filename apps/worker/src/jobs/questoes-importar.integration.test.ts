@@ -1,0 +1,252 @@
+import { criarImportacao, obterPrisma } from '@kofi/db';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { criarConcursoEAdmin } from '../../teste/importacao.ts';
+import { importarQuestoes } from './questoes-importar.ts';
+
+const RUBRICA = [{ quesito_id: 'Q1', titulo_quesito: 'Contexto', peso_percentual: 100 }];
+const AVALIACAO = { estrutura: 'Introdução, desenvolvimento e conclusão', correcao: { peso: 20 } };
+const ANCORAS = [1, 2, 3, 4, 5].map((ancora_id) => ({ ancora_id, texto_resposta_integral: `Âncora ${ancora_id}` }));
+
+let concursoId: string;
+let adminId: string;
+let sigla: string;
+let subtopicoIds: Record<string, string>;
+
+type Linha = Record<string, string>;
+
+/** CSV como o da carga: BOM, tudo entre aspas, CRLF; as colunas são as que as linhas trazem. */
+function csv(linhas: Linha[]): string {
+  const colunas = [...new Set(linhas.flatMap((linha) => Object.keys(linha)))];
+  const campo = (valor: string) => `"${valor.replaceAll('"', '""')}"`;
+  return `\uFEFF${[colunas, ...linhas.map((linha) => colunas.map((coluna) => linha[coluna] ?? ''))].map((valores) => valores.map(campo).join(',')).join('\r\n')}\r\n`;
+}
+
+const certoErrado = (codigo: string, extra: Linha = {}): Linha => ({
+  codigo,
+  concurso_sigla: sigla,
+  banca_sigla: '',
+  assuntos_codigos: 'S1',
+  categoria_origem: 'cacd_oficial',
+  tipo: 'certo_errado',
+  enunciado: `Enunciado ${codigo}`,
+  gabarito: 'C',
+  classificacao: 'nuclear_direta',
+  ...extra,
+});
+
+const discursiva = (codigo: string, extra: Linha = {}): Linha =>
+  certoErrado(codigo, {
+    tipo: 'discursiva',
+    gabarito: '',
+    padrao_resposta: 'Padrão de resposta\ncom duas linhas',
+    disciplina: 'HB',
+    tipo_tarefa: 'Dissertação',
+    idioma_resposta: '',
+    limite_oficial: '60 linhas',
+    valor_pontos: '30.5',
+    nota_atualizacao_2026: 'Sem mudança',
+    rubrica_analitica_nc: JSON.stringify(RUBRICA),
+    avaliacao_linguistica_banca: JSON.stringify(AVALIACAO),
+    cinco_versoes_ancora: JSON.stringify(ANCORAS),
+    ...extra,
+  });
+
+async function confirmar(conteudo: string, arquivoNome = 'questoes.csv'): Promise<string> {
+  const id = await criarImportacao({ concursoId, adminId, arquivoNome, conteudo, totalLinhas: 0, tipo: 'questoes' });
+  if (id === null) throw new Error('já havia uma importação em andamento');
+  return id;
+}
+
+const importacao = (id: string) => obterPrisma().importacoes.findUniqueOrThrow({ where: { id } });
+const questao = (codigo: string) =>
+  obterPrisma().questoes.findUniqueOrThrow({ where: { concurso_id_codigo: { concurso_id: concursoId, codigo } }, include: { questao_assuntos: true } });
+
+async function criarSubtopico(codigo: string): Promise<void> {
+  const prisma = obterPrisma();
+  const item = await prisma.assuntos.findFirstOrThrow({ where: { concurso_id: concursoId, nivel_arvore: 2 } });
+  const criado = await prisma.assuntos.create({ data: { concurso_id: concursoId, codigo, nivel_arvore: 3, nome: codigo, pai_id: item.id, faixa_incidencia_ref: 'A' } });
+  subtopicoIds[codigo] = criado.id;
+}
+
+beforeEach(async () => {
+  ({ concursoId, adminId } = await criarConcursoEAdmin('QJOB'));
+  sigla = (await obterPrisma().concursos.findUniqueOrThrow({ where: { id: concursoId } })).sigla;
+  const prisma = obterPrisma();
+  const frente = await prisma.assuntos.create({ data: { concurso_id: concursoId, codigo: 'F', nivel_arvore: 1, nome: 'Frente' } });
+  await prisma.assuntos.create({ data: { concurso_id: concursoId, codigo: 'I', nivel_arvore: 2, nome: 'Item', pai_id: frente.id } });
+  subtopicoIds = {};
+  for (const codigo of ['S1', 'S2', 'S3']) await criarSubtopico(codigo);
+});
+
+describe('job questoes.importar', () => {
+  it('IMPQ-04 grava as questões da importação "em andamento" em pacotes de 500 e termina "concluída" com criadas, alteradas, mantidas e recusadas', async () => {
+    const linhas = Array.from({ length: 501 }, (_, i) => certoErrado(`Q${String(i).padStart(3, '0')}`));
+    const primeira = await confirmar(csv(linhas));
+    await importarQuestoes({ importacaoId: primeira });
+    expect(await importacao(primeira)).toMatchObject({
+      status: 'concluida',
+      linhas_inseridas: 501,
+      linhas_atualizadas: 0,
+      linhas_mantidas: 0,
+      linhas_erro: 0,
+      pacotes_total: 2,
+      pacotes_processados: 2,
+    });
+    expect((await importacao(primeira)).finalizado_em).toBeInstanceOf(Date);
+    expect(await obterPrisma().questoes.count({ where: { concurso_id: concursoId } })).toBe(501);
+  });
+
+  it('IMPQ-05 guarda cada coluna do arquivo, a banca e o edital do concurso, e os padrões de exclusiva_simulado, anulada e ativo', async () => {
+    const prisma = obterPrisma();
+    const banca = await prisma.bancas.create({ data: { sigla: `B${sigla}`.slice(0, 40), nome: 'Banca do teste' } });
+    const edital = await prisma.editais.create({ data: { concurso_id: concursoId, numero: '2026', titulo: 'Edital 2026' } });
+    await importarQuestoes({
+      importacaoId: await confirmar(
+        csv([
+          certoErrado('Q1', {
+            banca_sigla: banca.sigla,
+            edital_numero: '2026',
+            grupo_tronco: 'T1',
+            ano: '2024',
+            fase: '1ª fase',
+            caderno: 'Caderno A',
+            questao_fonte: '12',
+            numero_item: '3',
+            texto_base: '  Texto base\ncom quebra  ',
+            referencia_texto_base: 'Fonte',
+            comando: 'Julgue o item.',
+            enunciado: 'Enunciado com "aspas"',
+            imagens_media: 'media_questoes/q1.png',
+            gabarito: 'E',
+            comentario_legado: 'Legado',
+            comentario_cirurgico: 'Cirúrgico',
+            ancoragem_obra_ou_norma: 'CF/88',
+            dificuldade: '4',
+            classificacao: 'aprofundamento',
+            nivel: 'avancado',
+            status_triagem: 'OK',
+            status_vigencia: 'VIGENTE_2026',
+            data_avaliacao_vigencia: '2026-03-01',
+          }),
+          certoErrado('Q2', { exclusiva_simulado: 'sim', anulada: 'sim', ativo: 'não', categoria_origem: 'inedita' }),
+          certoErrado('ME1', { tipo: 'multipla_escolha', alternativas_me: 'A) Um\nB) Dois\nC) Três\nD) Quatro', gabarito: 'D' }),
+        ]),
+      ),
+    });
+    expect(await questao('Q1')).toMatchObject({
+      banca_id: banca.id,
+      edital_id: edital.id,
+      grupo_tronco: 'T1',
+      categoria_origem: 'cacd_oficial',
+      ano: 2024,
+      fase: '1ª fase',
+      caderno: 'Caderno A',
+      questao_fonte: '12',
+      numero_item: '3',
+      tipo: 'certo_errado',
+      texto_base: '  Texto base\ncom quebra  ',
+      referencia_texto_base: 'Fonte',
+      comando: 'Julgue o item.',
+      enunciado: 'Enunciado com "aspas"',
+      alternativas_me: null,
+      imagens_media: 'media_questoes/q1.png',
+      gabarito: 'E',
+      comentario_legado: 'Legado',
+      comentario_cirurgico: 'Cirúrgico',
+      ancoragem_obra_ou_norma: 'CF/88',
+      dificuldade: 4,
+      classificacao: 'aprofundamento',
+      nivel: 'avancado',
+      exclusiva_simulado: false,
+      status_triagem: 'OK',
+      status_vigencia: 'VIGENTE_2026',
+      data_avaliacao_vigencia: new Date('2026-03-01T00:00:00Z'),
+      anulada: false,
+      ativo: true,
+      versao: 1,
+    });
+    expect(await questao('Q2')).toMatchObject({ categoria_origem: 'inedita', exclusiva_simulado: true, anulada: true, ativo: false, status_vigencia: null, nivel: null });
+    expect(await questao('ME1')).toMatchObject({
+      tipo: 'multipla_escolha',
+      gabarito: 'D',
+      alternativas_me: [
+        { letra: 'A', texto: 'Um' },
+        { letra: 'B', texto: 'Dois' },
+        { letra: 'C', texto: 'Três' },
+        { letra: 'D', texto: 'Quatro' },
+      ],
+    });
+  });
+
+  it('IMPQ-07 grava só as linhas válidas e guarda as recusadas no resultado', async () => {
+    const id = await confirmar(csv([certoErrado('Q1'), certoErrado('Q2', { gabarito: 'A' }), certoErrado('Q3')]));
+    await importarQuestoes({ importacaoId: id });
+    expect((await obterPrisma().questoes.findMany({ where: { concurso_id: concursoId }, orderBy: { codigo: 'asc' } })).map(({ codigo }) => codigo)).toEqual(['Q1', 'Q3']);
+    expect(await importacao(id)).toMatchObject({
+      status: 'concluida',
+      linhas_inseridas: 2,
+      linhas_erro: 1,
+      log_erros_json: [{ linha: 3, coluna: 'gabarito', motivo: 'Gabarito de certo/errado fora de C e E' }],
+    });
+  });
+
+  it('IMPQ-11 liga a questão aos subtópicos do arquivo, o primeiro como principal, e numa questão existente deixa só os do arquivo', async () => {
+    await importarQuestoes({ importacaoId: await confirmar(csv([certoErrado('Q1', { assuntos_codigos: 'S2;S1' })])) });
+    const vinculos = async () =>
+      (await questao('Q1')).questao_assuntos.map(({ assunto_id, principal }) => ({ assunto_id, principal })).sort((a, b) => Number(b.principal) - Number(a.principal));
+    expect(await vinculos()).toEqual([
+      { assunto_id: subtopicoIds.S2, principal: true },
+      { assunto_id: subtopicoIds.S1, principal: false },
+    ]);
+
+    await importarQuestoes({ importacaoId: await confirmar(csv([certoErrado('Q1', { assuntos_codigos: 'S3' })])) });
+    expect(await vinculos()).toEqual([{ assunto_id: subtopicoIds.S3, principal: true }]);
+  });
+
+  it('IMPQ-21 valida de novo contra o banco do momento em que o job roda e guarda o nome original e o conteúdo exato', async () => {
+    const conteudo = csv([certoErrado('Q1', { assuntos_codigos: 'S9' }), certoErrado('Q2')]);
+    const id = await confirmar(conteudo, 'Questões CACD 2026 (v2).csv');
+    // Entre a confirmação e o job, o subtópico S9 entra no Raio X do concurso.
+    await criarSubtopico('S9');
+    await importarQuestoes({ importacaoId: id });
+    expect(await importacao(id)).toMatchObject({
+      status: 'concluida',
+      linhas_inseridas: 2,
+      linhas_erro: 0,
+      arquivo_nome: 'Questões CACD 2026 (v2).csv',
+      conteudo,
+    });
+    expect((await questao('Q1')).questao_assuntos.map(({ assunto_id }) => assunto_id)).toEqual([subtopicoIds.S9]);
+  });
+
+  it('IMPQ-27 guarda a discursiva sem gabarito nem alternativas, com as colunas dela, pt-BR no idioma vazio e as JSON com o valor do arquivo', async () => {
+    await importarQuestoes({ importacaoId: await confirmar(csv([discursiva('D1'), discursiva('D2', { idioma_resposta: 'fr-FR', valor_pontos: '' })])) });
+    const d1 = await questao('D1');
+    expect(d1).toMatchObject({
+      tipo: 'discursiva',
+      gabarito: null,
+      alternativas_me: null,
+      padrao_resposta: 'Padrão de resposta\ncom duas linhas',
+      disciplina: 'HB',
+      tipo_tarefa: 'Dissertação',
+      idioma_resposta: 'pt-BR',
+      limite_oficial: '60 linhas',
+      nota_atualizacao_2026: 'Sem mudança',
+      rubrica_analitica_nc: RUBRICA,
+      avaliacao_linguistica_banca: AVALIACAO,
+      cinco_versoes_ancora: ANCORAS,
+      versao: 1,
+    });
+    expect(Number(d1.valor_pontos)).toBe(30.5);
+    expect(await questao('D2')).toMatchObject({ idioma_resposta: 'fr-FR', valor_pontos: null });
+  });
+
+  it('IMPQ-27 a discursiva reimportada com outros valores é atualizada sem mudar a versao', async () => {
+    await importarQuestoes({ importacaoId: await confirmar(csv([discursiva('D1')])) });
+    const id = await confirmar(csv([discursiva('D1', { padrao_resposta: 'Novo padrão', valor_pontos: '40' })]));
+    await importarQuestoes({ importacaoId: id });
+    expect(await importacao(id)).toMatchObject({ linhas_atualizadas: 1 });
+    const d1 = await questao('D1');
+    expect([d1.padrao_resposta, Number(d1.valor_pontos), d1.versao]).toEqual(['Novo padrão', 40, 1]);
+  });
+});

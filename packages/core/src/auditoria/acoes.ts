@@ -10,6 +10,10 @@ const ROTULOS_ACAO_AUDITORIA = {
   'assuntos.importacao_iniciada': 'Importação do Raio X iniciada',
   'assuntos.importacao_concluida': 'Importação do Raio X concluída',
   'assuntos.importacao_falhou': 'Importação do Raio X falhou',
+  // Importação de questões (IMPQ-23).
+  'questoes.importacao_iniciada': 'Importação de questões iniciada',
+  'questoes.importacao_concluida': 'Importação de questões concluída',
+  'questoes.importacao_falhou': 'Importação de questões falhou',
 } as const;
 
 export type AcaoAuditoria = keyof typeof ROTULOS_ACAO_AUDITORIA;

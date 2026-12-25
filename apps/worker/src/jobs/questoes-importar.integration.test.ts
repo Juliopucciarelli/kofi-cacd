@@ -241,6 +241,85 @@ describe('job questoes.importar', () => {
     expect(await questao('D2')).toMatchObject({ idioma_resposta: 'fr-FR', valor_pontos: null });
   });
 
+  it('IMPQ-08 a questão que está no banco e não vem no arquivo fica sem nenhuma alteração, inclusive ativo e os subtópicos', async () => {
+    await importarQuestoes({ importacaoId: await confirmar(csv([certoErrado('AUSENTE', { ativo: 'não', assuntos_codigos: 'S1;S2' }), certoErrado('Q1')])) });
+    await obterPrisma().questoes.updateMany({ where: { concurso_id: concursoId, codigo: 'AUSENTE' }, data: { updated_at: new Date('2026-01-01T00:00:00Z') } });
+    const antes = await questao('AUSENTE');
+
+    const id = await confirmar(csv([certoErrado('Q1', { gabarito: 'E' }), certoErrado('Q2')]));
+    await importarQuestoes({ importacaoId: id });
+    expect(await importacao(id)).toMatchObject({ status: 'concluida', linhas_inseridas: 1, linhas_atualizadas: 1 });
+    expect(await questao('AUSENTE')).toEqual(antes);
+  });
+
+  it('IMPQ-09 importar de novo o mesmo arquivo deixa tudo igual, sem tocar nenhuma linha nem o updated_at', async () => {
+    await obterPrisma().editais.create({ data: { concurso_id: concursoId, numero: '2026', titulo: 'Edital 2026' } });
+    const conteudo = csv([
+      certoErrado('CE', {
+        edital_numero: '2026',
+        assuntos_codigos: 'S3;S1;S2',
+        ano: '2024',
+        texto_base: 'Texto\r\ncom quebra ',
+        dificuldade: '3',
+        nivel: 'intermediario',
+        data_avaliacao_vigencia: '2026-03-01',
+        imagens_media: 'media_questoes/a.png;media_questoes/b.jpeg',
+        status_vigencia: 'VIGENTE_2026',
+      }),
+      certoErrado('ME', { tipo: 'multipla_escolha', alternativas_me: 'A) Um\nB) Dois\nC) Três\nD) Quatro\nE) Cinco', gabarito: 'A', nivel: 'iniciante' }),
+      discursiva('D1', { valor_pontos: '100', categoria_origem: 'inedita' }),
+      discursiva('D2', { valor_pontos: '', limite_oficial: '', nota_atualizacao_2026: '' }),
+    ]);
+    await importarQuestoes({ importacaoId: await confirmar(conteudo) });
+    const lerTudo = () => obterPrisma().questoes.findMany({ where: { concurso_id: concursoId }, orderBy: { codigo: 'asc' }, include: { questao_assuntos: true } });
+    const antes = await lerTudo();
+
+    const segunda = await confirmar(conteudo);
+    await importarQuestoes({ importacaoId: segunda });
+    expect(await importacao(segunda)).toMatchObject({ status: 'concluida', linhas_inseridas: 0, linhas_atualizadas: 0, linhas_mantidas: 4, linhas_erro: 0, pacotes_total: 0 });
+    expect(await lerTudo()).toEqual(antes);
+  });
+
+  it('IMPQ-10 o gabarito trocado soma 1 à versao, inclusive quando o tipo muda e a discursiva fica sem gabarito', async () => {
+    await importarQuestoes({ importacaoId: await confirmar(csv([certoErrado('TROCA'), certoErrado('VIRA_D'), discursiva('VIRA_CE'), certoErrado('IGUAL_GAB')])) });
+    await importarQuestoes({
+      importacaoId: await confirmar(
+        csv([
+          certoErrado('TROCA', { gabarito: 'E' }),
+          discursiva('VIRA_D'),
+          certoErrado('VIRA_CE', { gabarito: 'E' }),
+          certoErrado('IGUAL_GAB', { enunciado: 'Outro enunciado' }),
+        ]),
+      ),
+    });
+    expect(await questao('TROCA')).toMatchObject({ gabarito: 'E', versao: 2 });
+    expect(await questao('VIRA_D')).toMatchObject({ tipo: 'discursiva', gabarito: null, padrao_resposta: 'Padrão de resposta\ncom duas linhas', versao: 2 });
+    expect(await questao('VIRA_CE')).toMatchObject({
+      tipo: 'certo_errado',
+      gabarito: 'E',
+      versao: 2,
+      padrao_resposta: null,
+      disciplina: null,
+      rubrica_analitica_nc: null,
+      cinco_versoes_ancora: null,
+      valor_pontos: null,
+    });
+    expect(await questao('IGUAL_GAB')).toMatchObject({ enunciado: 'Outro enunciado', versao: 1 });
+  });
+
+  it('IMPQ-24 cada gabarito trocado vai à auditoria em nome do Admin, com o código, o anterior, o novo e a nova versao', async () => {
+    await importarQuestoes({ importacaoId: await confirmar(csv([certoErrado('TROCA'), discursiva('VIRA_CE'), certoErrado('MESMO')])) });
+    await importarQuestoes({
+      importacaoId: await confirmar(csv([certoErrado('TROCA', { gabarito: 'E' }), certoErrado('VIRA_CE', { gabarito: 'C' }), certoErrado('MESMO', { enunciado: 'Mudou' })])),
+    });
+    const auditoria = await obterPrisma().auditoria.findMany({ where: { acao: 'questoes.gabarito_alterado', ator_id: adminId }, orderBy: { created_at: 'asc' } });
+    const ids = { TROCA: (await questao('TROCA')).id, VIRA_CE: (await questao('VIRA_CE')).id };
+    expect(auditoria.map((linha) => [linha.entidade, linha.entidade_id, linha.antes_json, linha.depois_json])).toEqual([
+      ['questoes', ids.TROCA, { codigo: 'TROCA', gabarito: 'C', versao: 1 }, { codigo: 'TROCA', gabarito: 'E', versao: 2 }],
+      ['questoes', ids.VIRA_CE, { codigo: 'VIRA_CE', gabarito: null, versao: 1 }, { codigo: 'VIRA_CE', gabarito: 'C', versao: 2 }],
+    ]);
+  });
+
   it('IMPQ-27 a discursiva reimportada com outros valores é atualizada sem mudar a versao', async () => {
     await importarQuestoes({ importacaoId: await confirmar(csv([discursiva('D1')])) });
     const id = await confirmar(csv([discursiva('D1', { padrao_resposta: 'Novo padrão', valor_pontos: '40' })]));

@@ -34,7 +34,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   - o erro do job relançado só com o código (design.md, Discursivas → Erro no job).
 
   Gate also runs: `apps/worker/src/fila.integration.test.ts`.
-- [ ] **S4** Reimportação segura e a troca de gabarito auditada - IMPQ-08, IMPQ-09, IMPQ-10, IMPQ-24
+- [x] **S4** Reimportação segura e a troca de gabarito auditada - IMPQ-08, IMPQ-09, IMPQ-10, IMPQ-24
   Where: a comparação de `analisarCsvQuestoes` (alternativas, subtópicos, JSON da discursiva e `valor_pontos`, design.md, Error Handling e Discursivas); a troca de tipo (Q28); `versao + 1` e `GabaritoTrocado` em `gravarQuestoesEmPacote`; `antesDeConcluir` com `questoes.gabarito_alterado`; rótulo em `core/auditoria/acoes.ts`.
 
   Gate also runs: `packages/core/src/auditoria/acoes.test.ts`.

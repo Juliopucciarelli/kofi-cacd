@@ -1,12 +1,14 @@
 import { type AnaliseQuestoes, pacotesDeQuestoes, type QuestaoDaImportacao, type ReferenciasImportacao } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
+import { registrarAuditoria } from './auditoria.js';
 import { gravarImportacao } from './importacoes.js';
 
 /** O que a gravação lê dentro da transação, depois da trava (R1, R2): os ids pelos códigos do arquivo. */
 interface ContextoGravacao {
   subtopicoIdPorCodigo: Map<string, string>;
-  questaoIdPorCodigo: Map<string, string>;
+  /** A discursiva tem gabarito nulo; trocar o tipo conta como trocar o gabarito (Q28). */
+  questaoPorCodigo: Map<string, { id: string; versao: number; gabarito: string | null }>;
   bancaIdPorSigla: Map<string, string>;
   editalIdPorNumero: Map<string, string>;
 }
@@ -14,13 +16,13 @@ interface ContextoGravacao {
 async function lerContextoGravacao(tx: Prisma.TransactionClient, concursoId: string): Promise<ContextoGravacao> {
   const [subtopicos, questoes, bancas, editais] = await Promise.all([
     tx.assuntos.findMany({ where: { concurso_id: concursoId, nivel_arvore: 3 }, select: { id: true, codigo: true } }),
-    tx.questoes.findMany({ where: { concurso_id: concursoId }, select: { id: true, codigo: true } }),
+    tx.questoes.findMany({ where: { concurso_id: concursoId }, select: { id: true, codigo: true, versao: true, gabarito: true } }),
     tx.bancas.findMany({ select: { id: true, sigla: true } }),
     tx.editais.findMany({ where: { concurso_id: concursoId }, select: { id: true, numero: true } }),
   ]);
   return {
     subtopicoIdPorCodigo: new Map(subtopicos.map(({ id, codigo }) => [codigo, id])),
-    questaoIdPorCodigo: new Map(questoes.map(({ id, codigo }) => [codigo, id])),
+    questaoPorCodigo: new Map(questoes.map(({ id, codigo, versao, gabarito }) => [codigo, { id, versao, gabarito }])),
     bancaIdPorSigla: new Map(bancas.map(({ id, sigla }) => [sigla, id])),
     editalIdPorNumero: new Map(editais.map(({ id, numero }) => [numero, id])),
   };
@@ -53,28 +55,65 @@ function dadosDaQuestao(questao: QuestaoDaImportacao, concursoId: string, contex
   };
 }
 
+/** Um gabarito trocado por uma questão existente, para a auditoria (IMPQ-24). */
+interface GabaritoTrocadoGravado {
+  codigo: string;
+  questaoId: string;
+  anterior: string | null;
+  novo: string | null;
+  versao: number;
+}
+
 /**
- * Grava um pacote: insere as questões novas, atualiza as que mudaram com o valor do arquivo e troca os
- * subtópicos de cada uma pelos do arquivo, o primeiro como principal (IMPQ-05, IMPQ-11, IMPQ-27). Só toca
- * as questões do pacote; nunca apaga questão nem mexe nas ausentes (N1). Um subtópico que sumiu do Raio X
- * depois da análise desfaz a transação inteira (N2).
+ * Grava um pacote: insere as questões novas, atualiza as que mudaram com o valor do arquivo, inclusive o
+ * tipo (Q28), e troca os subtópicos de cada uma pelos do arquivo, o primeiro como principal (IMPQ-05,
+ * IMPQ-11, IMPQ-27). A questão existente cujo gabarito muda ganha `versao + 1` (IMPQ-10); a discursiva
+ * não tem gabarito, então duas discursivas não mudam a versão. Só toca as questões do pacote; nunca
+ * apaga questão nem mexe nas ausentes (N1). Um subtópico que sumiu do Raio X depois da análise desfaz a
+ * transação inteira (N2).
  */
-async function gravarQuestoesEmPacote(tx: Prisma.TransactionClient, concursoId: string, pacote: readonly QuestaoDaImportacao[], contexto: ContextoGravacao): Promise<void> {
+async function gravarQuestoesEmPacote(
+  tx: Prisma.TransactionClient,
+  concursoId: string,
+  pacote: readonly QuestaoDaImportacao[],
+  contexto: ContextoGravacao,
+): Promise<GabaritoTrocadoGravado[]> {
   const vinculos = pacote.map((questao) => questao.assuntos_codigos.map((codigo) => idDe(contexto.subtopicoIdPorCodigo, codigo, 'subtópico') ?? ''));
-  const novas = pacote.filter((questao) => !contexto.questaoIdPorCodigo.has(questao.codigo));
+  const novas = pacote.filter((questao) => !contexto.questaoPorCodigo.has(questao.codigo));
   const inseridas = await tx.questoes.createManyAndReturn({ data: novas.map((questao) => dadosDaQuestao(questao, concursoId, contexto)), select: { id: true, codigo: true } });
-  for (const { id, codigo } of inseridas) contexto.questaoIdPorCodigo.set(codigo, id);
+  for (const { id, codigo } of inseridas) contexto.questaoPorCodigo.set(codigo, { id, versao: 1, gabarito: null });
+  const trocados: GabaritoTrocadoGravado[] = [];
   for (const questao of pacote.filter((linha) => !novas.includes(linha))) {
-    await tx.questoes.update({
-      where: { id: contexto.questaoIdPorCodigo.get(questao.codigo) ?? '' },
-      data: { ...dadosDaQuestao(questao, concursoId, contexto), updated_at: new Date() },
-    });
+    const atual = contexto.questaoPorCodigo.get(questao.codigo);
+    if (!atual) continue;
+    const trocou = atual.gabarito !== questao.gabarito;
+    const versao = trocou ? atual.versao + 1 : atual.versao;
+    await tx.questoes.update({ where: { id: atual.id }, data: { ...dadosDaQuestao(questao, concursoId, contexto), versao, updated_at: new Date() } });
+    if (trocou) trocados.push({ codigo: questao.codigo, questaoId: atual.id, anterior: atual.gabarito, novo: questao.gabarito, versao });
   }
-  const ids = pacote.map((questao) => contexto.questaoIdPorCodigo.get(questao.codigo) ?? '');
+  const ids = pacote.map((questao) => contexto.questaoPorCodigo.get(questao.codigo)?.id ?? '');
   await tx.questao_assuntos.deleteMany({ where: { questao_id: { in: ids } } });
   await tx.questao_assuntos.createMany({
     data: ids.flatMap((questaoId, i) => (vinculos[i] ?? []).map((assuntoId, posicao) => ({ questao_id: questaoId, assunto_id: assuntoId, principal: posicao === 0 }))),
   });
+  return trocados;
+}
+
+/** Uma linha `questoes.gabarito_alterado` por gabarito trocado, em nome do Admin que confirmou, na transação da gravação (IMPQ-24). */
+async function auditarGabaritosTrocados(tx: Prisma.TransactionClient, importacaoId: string, trocados: readonly GabaritoTrocadoGravado[]): Promise<void> {
+  if (trocados.length === 0) return;
+  const { admin_id: atorId } = await tx.importacoes.findUniqueOrThrow({ where: { id: importacaoId }, select: { admin_id: true } });
+  for (const trocado of trocados) {
+    await registrarAuditoria(tx, {
+      atorId,
+      acao: 'questoes.gabarito_alterado',
+      entidade: 'questoes',
+      entidadeId: trocado.questaoId,
+      antes: { codigo: trocado.codigo, gabarito: trocado.anterior, versao: trocado.versao - 1 },
+      depois: { codigo: trocado.codigo, gabarito: trocado.novo, versao: trocado.versao },
+      ip: null,
+    });
+  }
 }
 
 /**
@@ -86,6 +125,7 @@ export async function gravarImportacaoQuestoes(
   analise: AnaliseQuestoes,
   aoAvancar: (pacotesProcessados: number) => Promise<void>,
 ): Promise<void> {
+  const trocados: GabaritoTrocadoGravado[] = [];
   try {
     await gravarImportacao({
       importacao,
@@ -95,8 +135,11 @@ export async function gravarImportacaoQuestoes(
       recusadas: analise.recusadas,
       abrirGravacao: async (tx) => {
         const contexto = await lerContextoGravacao(tx, importacao.concursoId);
-        return (pacote) => gravarQuestoesEmPacote(tx, importacao.concursoId, pacote, contexto);
+        return async (pacote) => {
+          trocados.push(...(await gravarQuestoesEmPacote(tx, importacao.concursoId, pacote, contexto)));
+        };
       },
+      antesDeConcluir: (tx) => auditarGabaritosTrocados(tx, importacao.id, trocados),
       aoAvancar,
     });
   } catch (erro) {

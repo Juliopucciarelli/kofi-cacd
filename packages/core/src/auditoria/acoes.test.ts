@@ -30,6 +30,10 @@ describe('rotuloDaAcao', () => {
     ]);
   });
 
+  it('IMPQ-24 o gabarito trocado pela importação aparece como "Gabarito alterado por importação"', () => {
+    expect(rotuloDaAcao('questoes.gabarito_alterado')).toBe('Gabarito alterado por importação');
+  });
+
   it('ADMAUTH-43 uma ação fora da lista aparece como foi gravada', () => {
     expect(rotuloDaAcao('outra.acao')).toBe('outra.acao');
   });

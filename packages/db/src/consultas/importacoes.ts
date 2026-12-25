@@ -206,6 +206,8 @@ export interface GravacaoImportacao<T> {
   recusadas: readonly LinhaRecusada[];
   /** Lê, dentro da transação e depois da trava, o que a gravação precisa, e devolve quem grava cada pacote. */
   abrirGravacao: (tx: Prisma.TransactionClient) => Promise<(pacote: readonly T[]) => Promise<void>>;
+  /** Depois dos pacotes e antes do fechamento, na mesma transação: a auditoria dos gabaritos trocados (IMPQ-24). */
+  antesDeConcluir?: (tx: Prisma.TransactionClient) => Promise<void>;
   /** O avanço de cada pacote, gravado fora da transação. */
   aoAvancar: (pacotesProcessados: number) => Promise<void>;
 }
@@ -231,6 +233,7 @@ export async function gravarImportacao<T>(gravacao: GravacaoImportacao<T>): Prom
         await gravarPacote(pacote);
         await gravacao.aoAvancar(indice + 1);
       }
+      await gravacao.antesDeConcluir?.(tx);
       await concluirImportacao(tx, { id: importacao.id, tipo: gravacao.tipo, contagens: gravacao.contagens, recusadas: gravacao.recusadas });
     },
     { timeout: TEMPO_TRANSACAO_MS, maxWait: TEMPO_TRANSACAO_MS },

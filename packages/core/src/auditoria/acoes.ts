@@ -14,6 +14,8 @@ const ROTULOS_ACAO_AUDITORIA = {
   'questoes.importacao_iniciada': 'Importação de questões iniciada',
   'questoes.importacao_concluida': 'Importação de questões concluída',
   'questoes.importacao_falhou': 'Importação de questões falhou',
+  // Gabarito trocado por uma reimportação (IMPQ-24).
+  'questoes.gabarito_alterado': 'Gabarito alterado por importação',
 } as const;
 
 export type AcaoAuditoria = keyof typeof ROTULOS_ACAO_AUDITORIA;

@@ -1,16 +1,28 @@
 'use client';
 
 import { PreviaImportacaoQuestoesRes } from '@kofi/contracts';
+import { TabelaDados } from '@kofi/ui';
 import { ImportadorCsv } from '../_importacao/importador-csv';
+import { GrupoDeTotais, PainelPrevia } from '../_importacao/painel-previa';
 
 type Previa = Extract<PreviaImportacaoQuestoesRes, { tipo: 'previa' }>;
+type GabaritoTrocado = Previa['gabaritosTrocados'][number];
+
+/** Gabarito vazio é o da discursiva. */
+const gabarito = (valor: string | null) => valor ?? 'Sem gabarito (discursiva)';
+
+const COLUNAS_GABARITOS = [
+  { id: 'codigo', titulo: 'Código', celula: (linha: GabaritoTrocado) => linha.codigo },
+  { id: 'anterior', titulo: 'Gabarito anterior', celula: (linha: GabaritoTrocado) => gabarito(linha.anterior) },
+  { id: 'novo', titulo: 'Gabarito novo', celula: (linha: GabaritoTrocado) => gabarito(linha.novo) },
+];
 
 type PropsImportador = {
   concursos: { valor: string; rotulo: string }[];
   concursoId: string;
 };
 
-/** Escolha do concurso e do CSV de questões, "Ver prévia" e o resumo do que a importação faria (IMPQ-01, IMPQ-03, IMPQ-15). */
+/** Escolha do concurso e do CSV de questões, "Ver prévia" e o resumo do que a importação faria (IMPQ-01, IMPQ-02, IMPQ-03, IMPQ-15). */
 export function ImportadorQuestoes({ concursos, concursoId }: PropsImportador) {
   return (
     <ImportadorCsv
@@ -28,15 +40,39 @@ export function ImportadorQuestoes({ concursos, concursoId }: PropsImportador) {
 }
 
 function PainelPreviaQuestoes({ previa }: { previa: Previa }) {
+  const contagens: [string, number][] = [
+    ['Novas', previa.novas],
+    ['Alteradas', previa.alteradas],
+    ['Iguais', previa.iguais],
+    ['No banco e fora do arquivo', previa.ausentes],
+    ['Linhas recusadas', previa.recusadas.length],
+  ];
   return (
-    <div className="flex flex-col gap-6" aria-label="Prévia da importação" role="region">
-      <h2 className="text-secao font-semibold text-texto">Prévia da importação</h2>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-        <div className="flex flex-col gap-1">
-          <dt className="text-meta text-texto-secundario">Novas</dt>
-          <dd className="text-cartao font-semibold text-texto">{previa.novas}</dd>
-        </div>
-      </dl>
-    </div>
+    <PainelPrevia contagens={contagens} recusadas={previa.recusadas}>
+      <GrupoDeTotais
+        titulo="Válidas por tipo"
+        itens={[
+          { rotulo: 'Certo/errado', total: previa.porTipo.certo_errado },
+          { rotulo: 'Múltipla escolha', total: previa.porTipo.multipla_escolha },
+          { rotulo: 'Discursiva', total: previa.porTipo.discursiva },
+        ]}
+      />
+      <GrupoDeTotais
+        titulo="Válidas por origem"
+        itens={[
+          { rotulo: 'CACD oficial', total: previa.porOrigem.cacd_oficial },
+          { rotulo: 'Mesma banca', total: previa.porOrigem.mesma_banca },
+          { rotulo: 'Inédita', total: previa.porOrigem.inedita },
+        ]}
+      />
+      {previa.gabaritosTrocados.length > 0 && (
+        <TabelaDados
+          rotulo="Gabaritos trocados"
+          colunas={COLUNAS_GABARITOS}
+          linhas={previa.gabaritosTrocados}
+          chaveDaLinha={(linha) => linha.codigo}
+        />
+      )}
+    </PainelPrevia>
   );
 }

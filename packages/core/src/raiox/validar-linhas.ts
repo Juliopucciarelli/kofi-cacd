@@ -1,5 +1,8 @@
+import type { LinhaRecusada } from '../importacao/linha-recusada.js';
 import { FAIXAS } from './faixas.js';
 import type { LinhaCsv } from './ler-csv.js';
+
+export type { LinhaRecusada };
 
 /** Um assunto como a importação o compara e grava: os campos de `assuntos`, com o pai pelo código. */
 export interface AssuntoDoRaioX {
@@ -24,13 +27,6 @@ export interface AssuntoDoRaioX {
   fronteira_entra: string | null;
   fronteira_exclui: string | null;
   bibliografia_primaria_md: string | null;
-}
-
-/** Uma linha recusada: o número da linha no arquivo, a coluna e o motivo (ARVORE-02). */
-export interface LinhaRecusada {
-  linha: number;
-  coluna: string;
-  motivo: string;
 }
 
 /** Padrões da tabela quando a coluna vem vazia (ARVORE-06). */

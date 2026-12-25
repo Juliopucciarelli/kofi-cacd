@@ -10,11 +10,21 @@ export function csvQuestoes(linhas: LinhaTeste[]): string {
   return csvDaCarga(COLUNAS, linhas);
 }
 
-/** Uma questão certo/errado com o código dado. */
-export function questaoCertoErrado(codigo: string): LinhaTeste {
+/** Concurso só do teste com um Raio X de uma frente, um item e os subtópicos (nível 3) dados. */
+export async function criarConcursoComSubtopicos(sigla: string, subtopicos: readonly string[] = ['S1']): Promise<string> {
+  const prisma = obterPrisma();
+  const { id } = await prisma.concursos.create({ data: { sigla, nome: `Concurso ${sigla}` }, select: { id: true } });
+  const frente = await prisma.assuntos.create({ data: { concurso_id: id, codigo: `${sigla}-F`, nivel_arvore: 1, nome: 'Frente' } });
+  const item = await prisma.assuntos.create({ data: { concurso_id: id, codigo: `${sigla}-I`, nivel_arvore: 2, nome: 'Item', pai_id: frente.id } });
+  await prisma.assuntos.createMany({ data: subtopicos.map((codigo) => ({ concurso_id: id, codigo, nivel_arvore: 3, nome: codigo, pai_id: item.id, faixa_incidencia_ref: 'A' })) });
+  return id;
+}
+
+/** Uma questão certo/errado com o código dado, do concurso da sigla dada. */
+export function questaoCertoErrado(codigo: string, sigla = 'CACD'): LinhaTeste {
   return {
     codigo,
-    concurso_sigla: 'CACD',
+    concurso_sigla: sigla,
     banca_sigla: 'CEBRASPE',
     assuntos_codigos: 'S1',
     categoria_origem: 'cacd_oficial',

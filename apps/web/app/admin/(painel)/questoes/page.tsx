@@ -15,6 +15,7 @@ export default async function PaginaQuestoes({ searchParams }: { searchParams: P
         itens={[
           ['Certo/errado', totais.certoErrado],
           ['Múltipla escolha', totais.multiplaEscolha],
+          ['Discursiva', totais.discursiva],
         ]}
       />
       <ImportadorQuestoes concursos={concursos.map(({ id, nome }) => ({ valor: id, rotulo: nome }))} concursoId={concursoId} />

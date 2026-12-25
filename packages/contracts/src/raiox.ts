@@ -1,6 +1,5 @@
 import { z } from 'zod';
-
-const LinhaRecusada = z.object({ linha: z.number().int(), coluna: z.string(), motivo: z.string() });
+import { LinhaRecusadaRes as LinhaRecusada } from './importacao.js';
 
 export const UltimaImportacaoRaioXReq = z.object({ concursoId: z.uuid() });
 

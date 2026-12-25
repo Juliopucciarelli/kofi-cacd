@@ -30,6 +30,17 @@ describe('página "Questões"', () => {
         { ...comum, codigo: 'Q1', tipo: 'certo_errado', gabarito: 'C' },
         { ...comum, codigo: 'Q2', tipo: 'certo_errado', gabarito: 'E' },
         { ...comum, codigo: 'Q3', tipo: 'multipla_escolha', gabarito: 'A', alternativas_me: [{ letra: 'A', texto: 'Um' }] },
+        {
+          ...comum,
+          codigo: 'D1',
+          tipo: 'discursiva',
+          padrao_resposta: 'Resposta modelo',
+          disciplina: 'HB',
+          tipo_tarefa: 'Dissertação',
+          rubrica_analitica_nc: [{ quesito_id: 'Q1' }],
+          avaliacao_linguistica_banca: { criterio: 'clareza' },
+          cinco_versoes_ancora: [1, 2, 3, 4, 5],
+        },
       ],
     });
 
@@ -42,7 +53,7 @@ describe('página "Questões"', () => {
 
     const htmlOutro = await htmlDaPagina(cookie, { concurso: outro });
     expect(htmlOutro).toMatch(new RegExp(`<option value="${outro}" selected="">`));
-    expect([totalNaPagina(htmlOutro, 'Certo/errado'), totalNaPagina(htmlOutro, 'Múltipla escolha')]).toEqual(['2', '1']);
+    expect([totalNaPagina(htmlOutro, 'Certo/errado'), totalNaPagina(htmlOutro, 'Múltipla escolha'), totalNaPagina(htmlOutro, 'Discursiva')]).toEqual(['2', '1', '1']);
   });
 
   it('IMPQ-22 aluno volta para /inicio e visitante sem sessão para /admin/entrar', async () => {

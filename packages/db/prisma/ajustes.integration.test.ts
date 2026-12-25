@@ -5,6 +5,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const sqlLinhaDeBase = readFileSync(new URL('./migrations/0_init/migration.sql', import.meta.url), 'utf8');
 const nomes = (regex: RegExp) => [...sqlLinhaDeBase.matchAll(regex)].map((achado) => achado[1] ?? '');
 
+// O que a migration 6_discursivas_em_questoes remove da linha de base (req-018a, Q27).
+const REMOVIDOS_PELAS_DISCURSIVAS = [
+  'discursivas_questoes',
+  'set_updated_at_discursivas_questoes',
+  'idx_discursivas_concurso_disc_ano',
+  'ck_questoes_me_alternativas',
+  'questoes_gabarito_check',
+];
+const vigentes = (regex: RegExp) => nomes(regex).filter((nome) => !REMOVIDOS_PELAS_DISCURSIVAS.includes(nome));
+
 let cliente: pg.Client;
 
 beforeAll(async () => {
@@ -38,7 +48,9 @@ describe('migrations numa base vazia', () => {
     ).map((linha) => linha.nome);
     const daKofi = nomes(/^CREATE TABLE public\.(\w+) \(/gm);
     expect(daKofi).toHaveLength(64);
-    expect(tabelas.sort()).toEqual([...daKofi, 'limites_requisicao', 'notificacoes', 'convites_admin'].sort());
+    expect(tabelas.sort()).toEqual(
+      [...vigentes(/^CREATE TABLE public\.(\w+) \(/gm), 'limites_requisicao', 'notificacoes', 'convites_admin'].sort(),
+    );
   });
 
   it('BASE-12 cria a view materializada vw_atlas e a função f_unaccent', async () => {
@@ -51,9 +63,9 @@ describe('migrations numa base vazia', () => {
     const gatilhos = (await linhas<{ nome: string }>('SELECT tgname AS nome FROM pg_trigger WHERE NOT tgisinternal')).map((l) => l.nome);
     const checks = (await linhas<{ nome: string }>("SELECT conname AS nome FROM pg_constraint WHERE contype = 'c'")).map((l) => l.nome);
     const indices = (await linhas<{ nome: string }>("SELECT indexname AS nome FROM pg_indexes WHERE schemaname = 'public'")).map((l) => l.nome);
-    expect(gatilhos).toEqual(expect.arrayContaining(nomes(/^CREATE TRIGGER (\w+) /gm)));
-    expect(checks).toEqual(expect.arrayContaining(nomes(/CONSTRAINT (\w+) CHECK/g)));
-    expect(indices).toEqual(expect.arrayContaining(nomes(/^CREATE (?:UNIQUE )?INDEX (\w+) /gm)));
+    expect(gatilhos).toEqual(expect.arrayContaining(vigentes(/^CREATE TRIGGER (\w+) /gm)));
+    expect(checks).toEqual(expect.arrayContaining([...vigentes(/CONSTRAINT (\w+) CHECK/g), 'ck_questoes_por_tipo']));
+    expect(indices).toEqual(expect.arrayContaining(vigentes(/^CREATE (?:UNIQUE )?INDEX (\w+) /gm)));
     expect(nomes(/^CREATE TRIGGER (\w+) /gm).length).toBeGreaterThan(0);
   });
 
@@ -100,5 +112,97 @@ describe('migrations numa base vazia', () => {
     expect(await inserir('0193f6a0-0000-7000-8000-0000000000b1', concursos[0] ?? '')).toBe('aceito');
     expect(await inserir('0193f6a0-0000-7000-8000-0000000000b2', concursos[0] ?? '')).toBe('23505');
     expect(await inserir('0193f6a0-0000-7000-8000-0000000000b3', concursos[1] ?? '')).toBe('aceito');
+  });
+});
+
+describe('discursivas em questoes', () => {
+  const concursoId = '0193f6a0-0000-7000-8000-0000000000d0';
+  const rubrica = JSON.stringify([{ quesito_id: 'Q1', peso_percentual: 100 }]);
+  const avaliacao = JSON.stringify({ criterio: 'clareza' });
+  const ancoras = JSON.stringify([{ ancora_id: 1, texto_resposta_integral: 'Resposta modelo.' }]);
+  let sequencia = 0;
+
+  type Campos = Record<string, string | null>;
+  const discursiva: Campos = {
+    tipo: 'discursiva',
+    gabarito: null,
+    padrao_resposta: 'Resposta modelo.',
+    disciplina: 'HB',
+    tipo_tarefa: 'Dissertação',
+    rubrica_analitica_nc: rubrica,
+    avaliacao_linguistica_banca: avaliacao,
+    cinco_versoes_ancora: ancoras,
+  };
+  const certoErrado: Campos = { tipo: 'certo_errado', gabarito: 'C' };
+
+  function gravarQuestao(campos: Campos): Promise<string> {
+    sequencia += 1;
+    const todos: Campos = {
+      id: `0193f6a0-0000-7000-8000-${String(sequencia).padStart(12, '0')}`,
+      concurso_id: concursoId,
+      codigo: `DISC-${sequencia}`,
+      categoria_origem: 'cacd_oficial',
+      enunciado: 'Enunciado.',
+      ...campos,
+    };
+    const colunas = Object.keys(todos);
+    const valores = colunas.map((_, indice) => `$${indice + 1}`);
+    return erroDoInsert(`INSERT INTO questoes (${colunas.join(', ')}) VALUES (${valores.join(', ')})`, Object.values(todos));
+  }
+
+  beforeAll(async () => {
+    await cliente.query("INSERT INTO concursos (id, sigla, nome) VALUES ($1, 'DISC', 'Discursivas')", [concursoId]);
+  });
+
+  it('IMPQ-31 aceita discursiva como tipo, tem as colunas da discursiva e não tem mais discursivas_questoes', async () => {
+    const tipos = await linhas<{ valor: string }>("SELECT unnest(enum_range(NULL::tipo_questao))::text AS valor");
+    expect(tipos.map((linha) => linha.valor)).toContain('discursiva');
+    const colunas = await linhas<{ nome: string; nula: string }>(
+      "SELECT column_name AS nome, is_nullable AS nula FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'questoes'",
+    );
+    const nulaPorColuna = new Map(colunas.map((linha) => [linha.nome, linha.nula]));
+    for (const coluna of [
+      'gabarito',
+      'padrao_resposta',
+      'disciplina',
+      'tipo_tarefa',
+      'idioma_resposta',
+      'limite_oficial',
+      'valor_pontos',
+      'nota_atualizacao_2026',
+      'rubrica_analitica_nc',
+      'avaliacao_linguistica_banca',
+      'cinco_versoes_ancora',
+    ]) {
+      expect(nulaPorColuna.get(coluna), coluna).toBe('YES');
+    }
+    expect(
+      await linhas("SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'discursivas_questoes'"),
+    ).toEqual([]);
+  });
+
+  it('IMPQ-31 liga cada correção de discursivas_submissoes a uma questão de questoes', async () => {
+    const [fk] = await linhas<{ coluna: string; tabela: string }>(
+      `SELECT a.attname AS coluna, c.confrelid::regclass::text AS tabela
+         FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+        WHERE c.conname = 'discursivas_submissoes_questao_id_fkey'`,
+    );
+    expect(fk).toEqual({ coluna: 'questao_id', tabela: 'questoes' });
+  });
+
+  it('IMPQ-31 grava a discursiva completa e a objetiva com gabarito', async () => {
+    expect(await gravarQuestao(discursiva)).toBe('aceito');
+    expect(await gravarQuestao(certoErrado)).toBe('aceito');
+  });
+
+  it.each<[string, Campos]>([
+    ['discursiva sem padrão de resposta', { ...discursiva, padrao_resposta: null }],
+    ['discursiva sem rubrica', { ...discursiva, rubrica_analitica_nc: null }],
+    ['discursiva com gabarito', { ...discursiva, gabarito: 'C' }],
+    ['objetiva sem gabarito', { ...certoErrado, gabarito: null }],
+    ['objetiva com padrão de resposta', { ...certoErrado, padrao_resposta: 'Texto.' }],
+    ['múltipla escolha sem alternativas', { tipo: 'multipla_escolha', gabarito: 'A' }],
+  ])('IMPQ-31 o CHECK recusa %s', async (_caso, campos) => {
+    expect(await gravarQuestao(campos)).toBe('23514');
   });
 });

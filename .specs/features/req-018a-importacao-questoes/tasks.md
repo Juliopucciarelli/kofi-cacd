@@ -18,7 +18,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   - `servidor/questoes/` (prévia e painel), rota `previa`, página `admin/(painel)/questoes/`, `'admin-questoes'` em `DISPONIVEIS`.
 
   Gate also runs: os testes ARVORE-* listados acima, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `apps/web/app/(aluno)/_casca/casca-aluno.test.tsx`, `apps/web/servidor/rotas/rota.integration.test.ts`.
-- [ ] **S2** O tipo discursiva no banco e as regras de cada linha na prévia: migrations, validação dos campos, alternativas, imagens, nível, colunas da discursiva, o total "Discursiva" e o resumo por tipo e por origem - IMPQ-01, IMPQ-02, IMPQ-06, IMPQ-12, IMPQ-13, IMPQ-14, IMPQ-25, IMPQ-28, IMPQ-29, IMPQ-31
+- [x] **S2** O tipo discursiva no banco e as regras de cada linha na prévia: migrations, validação dos campos, alternativas, imagens, nível, colunas da discursiva, o total "Discursiva" e o resumo por tipo e por origem - IMPQ-01, IMPQ-02, IMPQ-06, IMPQ-12, IMPQ-13, IMPQ-14, IMPQ-25, IMPQ-28, IMPQ-29, IMPQ-31
   Where:
   - migrations `5_tipo_discursiva` e `6_discursivas_em_questoes`, `schema.prisma` e o BASE-12 (design.md, Discursivas; Q27);
   - `core/questoes/validar-linhas.ts` (`validarLinhasQuestoes`, `lerAlternativas`, a regra da célula vazia de design.md, Error Handling, e as regras da discursiva e do caractere nulo);
@@ -57,5 +57,8 @@ Proof: o relatório gerado pelo script de conversão fora do repositório, lido 
 - S1: o dono aprovou trocar as asserções de CASCA-08 (`DISPONIVEIS` com `admin-questoes`) e CASCA-17 (links com "Questões"): "Pode trocar (Recommended)".
 - S1: `emPacotes`, `LinhaRecusada` comum, `AcompanhamentoImportacao` e `TelaImportacao` saem do Raio X na slice que primeiro os usa em questões (S2, S3, S5), não na S1: nada da S1 os chama.
 - Depois da S1: o dono incluiu as discursivas como novo tipo em `questoes`, com as 447 oficiais e `padrao_resposta` (spec.md Q15 a Q19). Spec, design e tasks voltam para aprovação antes da S2.
+- S2: `ck_questoes_por_tipo` vai dentro de `COALESCE(…, false)`: um CHECK que dá NULL aceita a linha, e o teste IMPQ-31 pegou a objetiva sem gabarito passando. As migrations 5 e 6 rodaram nas bases `kofi_test` e `kofi` em 2026-12-25.
+- S2: o teste IMPQ-03 da S1 passou a usar um concurso com subtópicos e a sigla dele no CSV, porque a validação de IMPQ-12 recusaria as linhas; a asserção (`novas: 2`, nada gravado) não mudou.
+- S2: `LinhaRecusada` comum (core e contracts) e o painel da prévia (`_importacao/painel-previa.tsx`, contagens, grupos de totais e recusadas) saem do Raio X; `Totais` fica só com três colunas, que as duas páginas usam.
 **Dispatched:** none yet
 **Walked:** none yet

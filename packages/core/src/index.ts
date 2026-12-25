@@ -29,8 +29,10 @@ export type { LeituraCsv, LinhaCsv } from './importacao/ler-csv.js';
 export { COLUNAS_OBRIGATORIAS_RAIOX, lerCsvRaioX } from './raiox/ler-csv.js';
 export { lerCsvQuestoes } from './questoes/ler-csv.js';
 export { type AnaliseQuestoes, analisarCsvQuestoes } from './questoes/analisar-csv.js';
+export type { QuestaoDaImportacao, ReferenciasImportacao } from './questoes/validar-linhas.js';
 export { type AnaliseRaioX, analisarCsvRaioX } from './raiox/analisar-csv.js';
-export type { AssuntoDoRaioX, LinhaRecusada } from './raiox/validar-linhas.js';
+export type { LinhaRecusada } from './importacao/linha-recusada.js';
+export type { AssuntoDoRaioX } from './raiox/validar-linhas.js';
 export { FILA_IMPORTAR_RAIOX, pacotesDaImportacao } from './raiox/pacotes.js';
 export {
   limiteDaCota,

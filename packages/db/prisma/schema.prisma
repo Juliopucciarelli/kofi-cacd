@@ -166,7 +166,6 @@ model assuntos {
   caderno_erros                caderno_erros[]
   caderno_notas                caderno_notas[]
   conteudo_assuntos            conteudo_assuntos[]
-  discursivas_questoes         discursivas_questoes[]
   edital_assuntos              edital_assuntos[]
   flashcards_cartoes           flashcards_cartoes[]
   questao_assuntos             questao_assuntos[]
@@ -328,7 +327,6 @@ model concursos {
   consumo_free           consumo_free[]
   conteudos              conteudos[]
   cronogramas            cronogramas[]
-  discursivas_questoes   discursivas_questoes[]
   discursivas_submissoes discursivas_submissoes[]
   editais                editais?
   eventos_produto        eventos_produto[]
@@ -473,54 +471,23 @@ model dados_fiscais_usuario {
   @@index([cpf_hash_busca], map: "idx_dados_fiscais_cpf_hash")
 }
 
-model discursivas_questoes {
-  id                          String                   @id @default(uuid(7)) @db.Uuid
-  concurso_id                 String                   @db.Uuid
-  codigo                      String                   @db.VarChar(80)
-  ano                         Int                      @db.SmallInt
-  banca                       String                   @db.VarChar(64)
-  disciplina                  String                   @db.VarChar(64)
-  rotulo_questao              String                   @db.VarChar(120)
-  tipo_tarefa                 String                   @db.VarChar(80)
-  idioma_resposta             String                   @default("pt-BR") @db.VarChar(24)
-  limite_oficial              String?                  @db.VarChar(120)
-  valor_pontos                Decimal                  @default(100.00) @db.Decimal(5, 2)
-  assunto_principal_id        String?                  @db.Uuid
-  assuntos_secundarios_ids    String[]                 @default([]) @db.Uuid
-  enunciado_oficial_verbatim  String
-  nota_atualizacao_2026       String?
-  rubrica_analitica_nc        Json
-  avaliacao_linguistica_banca Json
-  cinco_versoes_ancora        Json
-  amostra_free                Boolean                  @default(false)
-  ativo                       Boolean                  @default(true)
-  created_at                  DateTime                 @default(now()) @db.Timestamptz(6)
-  updated_at                  DateTime                 @default(now()) @db.Timestamptz(6)
-  assuntos                    assuntos?                @relation(fields: [assunto_principal_id], references: [id], onUpdate: NoAction)
-  concursos                   concursos                @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
-  discursivas_submissoes      discursivas_submissoes[]
-
-  @@unique([concurso_id, codigo], map: "uq_discursivas_concurso_codigo")
-  @@index([concurso_id, disciplina, ano(sort: Desc)], map: "idx_discursivas_concurso_disc_ano", where: raw("(ativo = true)"))
-}
-
 model discursivas_submissoes {
-  id                    String               @id @default(uuid(7)) @db.Uuid
-  usuario_id            String               @db.Uuid
-  concurso_id           String               @db.Uuid
-  discursiva_questao_id String               @db.Uuid
-  texto_resposta        String
-  contagem_palavras     Int                  @default(0)
-  nota_conteudo         Decimal?             @db.Decimal(5, 2)
-  nota_linguistica      Decimal?             @db.Decimal(5, 2)
-  nota_final            Decimal?             @db.Decimal(5, 2)
-  feedback_json         Json
-  is_degustacao_free    Boolean              @default(false)
-  chave_idempotencia    String?              @unique @db.VarChar(120)
-  created_at            DateTime             @default(now()) @db.Timestamptz(6)
-  concursos             concursos            @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
-  discursivas_questoes  discursivas_questoes @relation(fields: [discursiva_questao_id], references: [id], onUpdate: NoAction)
-  usuarios              usuarios             @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  usuario_id         String    @db.Uuid
+  concurso_id        String    @db.Uuid
+  questao_id         String    @db.Uuid
+  texto_resposta     String
+  contagem_palavras  Int       @default(0)
+  nota_conteudo      Decimal?  @db.Decimal(5, 2)
+  nota_linguistica   Decimal?  @db.Decimal(5, 2)
+  nota_final         Decimal?  @db.Decimal(5, 2)
+  feedback_json      Json
+  is_degustacao_free Boolean   @default(false)
+  chave_idempotencia String?   @unique @db.VarChar(120)
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  concursos          concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  questoes           questoes  @relation(fields: [questao_id], references: [id], onUpdate: NoAction)
+  usuarios           usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([usuario_id, concurso_id], map: "idx_disc_sub_degustacao", where: raw("(is_degustacao_free = true)"))
   @@index([usuario_id, concurso_id, created_at(sort: Desc)], map: "idx_disc_sub_usuario_concurso")
@@ -664,26 +631,26 @@ model ia_interacoes_log {
 }
 
 model importacoes {
-  id                 String    @id @default(uuid(7)) @db.Uuid
-  concurso_id        String    @db.Uuid
-  admin_id           String?   @db.Uuid
-  tipo_ativo         String    @db.VarChar(64)
-  arquivo_nome       String    @db.VarChar(260)
-  total_linhas       Int       @default(0)
-  linhas_inseridas   Int       @default(0)
-  linhas_atualizadas Int       @default(0)
-  linhas_erro        Int       @default(0)
-  log_erros_json     Json      @default("[]")
-  status             String    @default("pendente") @db.VarChar(32)
-  created_at         DateTime  @default(now()) @db.Timestamptz(6)
-  finalizado_em      DateTime? @db.Timestamptz(6)
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  concurso_id         String    @db.Uuid
+  admin_id            String?   @db.Uuid
+  tipo_ativo          String    @db.VarChar(64)
+  arquivo_nome        String    @db.VarChar(260)
+  total_linhas        Int       @default(0)
+  linhas_inseridas    Int       @default(0)
+  linhas_atualizadas  Int       @default(0)
+  linhas_erro         Int       @default(0)
+  log_erros_json      Json      @default("[]")
+  status              String    @default("pendente") @db.VarChar(32)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  finalizado_em       DateTime? @db.Timestamptz(6)
   /// O CSV confirmado, guardado para auditoria (ARVORE-29).
   conteudo            String?
   pacotes_total       Int       @default(0)
   pacotes_processados Int       @default(0)
   linhas_mantidas     Int       @default(0)
-  usuarios           usuarios? @relation(fields: [admin_id], references: [id], onUpdate: NoAction)
-  concursos          concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  usuarios            usuarios? @relation(fields: [admin_id], references: [id], onUpdate: NoAction)
+  concursos           concursos @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
 
   @@unique([concurso_id, tipo_ativo], map: "uq_importacoes_uma_em_andamento", where: raw("((status)::text = 'em_andamento'::text)"))
 }
@@ -832,52 +799,63 @@ model questao_assuntos {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model questoes {
-  id                      String                   @id @default(uuid(7)) @db.Uuid
-  concurso_id             String                   @db.Uuid
-  banca_id                String?                  @db.Uuid
-  edital_id               String?                  @db.Uuid
-  codigo                  String                   @db.VarChar(80)
-  grupo_tronco            String?                  @db.VarChar(80)
-  categoria_origem        categoria_origem_questao
-  ano                     Int?                     @db.SmallInt
-  fase                    String?                  @db.VarChar(80)
-  caderno                 String?                  @db.VarChar(160)
-  questao_fonte           String?                  @db.VarChar(40)
-  numero_item             String?                  @db.VarChar(24)
-  tipo                    tipo_questao
-  texto_base              String?
-  referencia_texto_base   String?
-  comando                 String?
-  enunciado               String
-  alternativas_me         Json?
-  imagens_media           String?
-  gabarito                String                   @db.Char(1)
-  comentario_legado       String?
-  comentario_cirurgico    String?
-  ancoragem_obra_ou_norma String?
-  dificuldade             Int?                     @db.SmallInt
-  classificacao           classificacao_questao    @default(nuclear_direta)
-  nivel                   trilha_estudo?
-  exclusiva_simulado      Boolean                  @default(false)
-  status_triagem          String?                  @db.VarChar(64)
-  status_vigencia         String?                  @default("VIGENTE_2026") @db.VarChar(64)
-  data_avaliacao_vigencia DateTime?                @db.Date
-  anulada                 Boolean                  @default(false)
-  ativo                   Boolean                  @default(true)
-  versao                  Int                      @default(1)
-  created_at              DateTime                 @default(now()) @db.Timestamptz(6)
-  updated_at              DateTime                 @default(now()) @db.Timestamptz(6)
-  alerta_vinculos         alerta_vinculos[]
-  caderno_erros           caderno_erros[]
-  questao_assuntos        questao_assuntos[]
-  bancas                  bancas?                  @relation(fields: [banca_id], references: [id], onUpdate: NoAction)
-  concursos               concursos                @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
-  editais                 editais?                 @relation(fields: [edital_id], references: [id], onUpdate: NoAction)
-  reportes_erro           reportes_erro[]
-  respostas               respostas[]
-  respostas_simulado      respostas_simulado[]
-  simulado_itens          simulado_itens[]
-  tarefa_questoes         tarefa_questoes[]
+  id                          String                   @id @default(uuid(7)) @db.Uuid
+  concurso_id                 String                   @db.Uuid
+  banca_id                    String?                  @db.Uuid
+  edital_id                   String?                  @db.Uuid
+  codigo                      String                   @db.VarChar(80)
+  grupo_tronco                String?                  @db.VarChar(80)
+  categoria_origem            categoria_origem_questao
+  ano                         Int?                     @db.SmallInt
+  fase                        String?                  @db.VarChar(80)
+  caderno                     String?                  @db.VarChar(160)
+  questao_fonte               String?                  @db.VarChar(40)
+  numero_item                 String?                  @db.VarChar(24)
+  tipo                        tipo_questao
+  texto_base                  String?
+  referencia_texto_base       String?
+  comando                     String?
+  enunciado                   String
+  alternativas_me             Json?
+  imagens_media               String?
+  gabarito                    String?                  @db.Char(1)
+  padrao_resposta             String?
+  disciplina                  String?                  @db.VarChar(64)
+  tipo_tarefa                 String?                  @db.VarChar(80)
+  idioma_resposta             String?                  @db.VarChar(24)
+  limite_oficial              String?                  @db.VarChar(120)
+  valor_pontos                Decimal?                 @db.Decimal(5, 2)
+  nota_atualizacao_2026       String?
+  rubrica_analitica_nc        Json?
+  avaliacao_linguistica_banca Json?
+  cinco_versoes_ancora        Json?
+  comentario_legado           String?
+  comentario_cirurgico        String?
+  ancoragem_obra_ou_norma     String?
+  dificuldade                 Int?                     @db.SmallInt
+  classificacao               classificacao_questao    @default(nuclear_direta)
+  nivel                       trilha_estudo?
+  exclusiva_simulado          Boolean                  @default(false)
+  status_triagem              String?                  @db.VarChar(64)
+  status_vigencia             String?                  @default("VIGENTE_2026") @db.VarChar(64)
+  data_avaliacao_vigencia     DateTime?                @db.Date
+  anulada                     Boolean                  @default(false)
+  ativo                       Boolean                  @default(true)
+  versao                      Int                      @default(1)
+  created_at                  DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime                 @default(now()) @db.Timestamptz(6)
+  alerta_vinculos             alerta_vinculos[]
+  caderno_erros               caderno_erros[]
+  discursivas_submissoes      discursivas_submissoes[]
+  questao_assuntos            questao_assuntos[]
+  bancas                      bancas?                  @relation(fields: [banca_id], references: [id], onUpdate: NoAction)
+  concursos                   concursos                @relation(fields: [concurso_id], references: [id], onUpdate: NoAction)
+  editais                     editais?                 @relation(fields: [edital_id], references: [id], onUpdate: NoAction)
+  reportes_erro               reportes_erro[]
+  respostas                   respostas[]
+  respostas_simulado          respostas_simulado[]
+  simulado_itens              simulado_itens[]
+  tarefa_questoes             tarefa_questoes[]
 
   @@unique([concurso_id, codigo], map: "uq_questoes_concurso_codigo")
   @@index([concurso_id, ativo, anulada, exclusiva_simulado, categoria_origem, classificacao], map: "idx_questoes_filtro_composto")
@@ -1111,7 +1089,7 @@ model usuarios {
   tentativas_falhas                                        Int                           @default(0) @db.SmallInt
   bloqueado_ate                                            DateTime?                     @db.Timestamptz(6)
   ultimo_login_em                                          DateTime?                     @db.Timestamptz(6)
-  termos_versao_aceita                                    String?                       @db.VarChar(32)
+  termos_versao_aceita                                     String?                       @db.VarChar(32)
   termos_aceito_em                                         DateTime?                     @db.Timestamptz(6)
   boas_vindas_vista_em                                     DateTime?                     @db.Timestamptz(6)
   ativo                                                    Boolean                       @default(true)
@@ -1379,6 +1357,7 @@ enum tipo_produto_comercial {
 enum tipo_questao {
   certo_errado
   multipla_escolha
+  discursiva
 }
 
 enum tipo_voucher {

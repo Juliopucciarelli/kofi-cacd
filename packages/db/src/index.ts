@@ -33,7 +33,7 @@ export {
 } from './consultas/admins.js';
 export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
 export { atualizarAtlas, contarRaioX, listarAssuntosDoConcurso, listarConcursos } from './consultas/raiox.js';
-export { contarQuestoesPorTipo, listarQuestoesDoConcurso } from './consultas/questoes.js';
+export { contarQuestoesPorTipo, lerReferenciasImportacao, listarQuestoesDoConcurso } from './consultas/questoes.js';
 export {
   criarImportacao,
   gravarImportacaoRaioX,

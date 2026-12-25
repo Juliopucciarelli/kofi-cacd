@@ -1,13 +1,13 @@
 # req-018a-importacao-questoes Tasks
 
-**Approved**: 2026-12-24 - user: "ok" (à pergunta "Você aprova as 5 partes da `req-018a` e os commits locais: os documentos primeiro, depois um commit por parte, sem push?")
+**Approved**: 2026-12-25 - user: "ok" (à pergunta "Você aprova essas 4 partes da `req-018a`, com as duas migrations rodando nas bases `kofi_test` e `kofi`, um commit local de documentos e depois um commit por parte, sem push?"; reaberta depois da S1 pelas discursivas, spec.md Q15 a Q29); a aprovação anterior foi "ok" (à pergunta "Você aprova as 5 partes da `req-018a` e os commits locais: os documentos primeiro, depois um commit por parte, sem push?")
 
 **Slice gate**: `pnpm exec vitest run --reporter=verbose <arquivos de teste da slice>`
 **Run unidade**: `pnpm exec vitest run --project unidade --reporter=verbose`
 **Run integracao**: `pnpm exec vitest run --project integracao --reporter=verbose`
 **Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm test; pnpm jscpd; pnpm knip`
 
-Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e tasks. Sem migration e sem dependência nova. Os testes usam CSVs de amostra pequenos escritos no próprio teste; os arquivos convertidos da carga editorial só entram na C1. Toda slice roda também os testes ARVORE-* (`packages/core/src/raiox/`, `packages/db/src/consultas/raiox.integration.test.ts`, `apps/worker/src/jobs/raiox-importar*.test.ts`, `apps/web/app/admin/(painel)/raiox/`, `apps/web/app/api/v1/admin/raiox/`), que provam que a extração não mudou o Raio X.
+Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e tasks. Antes da S2, outro commit `docs(specs)` com a reespecificação das discursivas (spec, design, review, tasks e AD-016). Duas migrations na S2 (`5_tipo_discursiva` e `6_discursivas_em_questoes`), rodadas nas bases `kofi_test` e `kofi`; nenhuma dependência nova. Os testes usam CSVs de amostra pequenos escritos no próprio teste; os arquivos convertidos da carga editorial só entram na C1. Toda slice roda também os testes ARVORE-* (`packages/core/src/raiox/`, `packages/db/src/consultas/raiox.integration.test.ts`, `apps/worker/src/jobs/raiox-importar*.test.ts`, `apps/web/app/admin/(painel)/raiox/`, `apps/web/app/api/v1/admin/raiox/`), que provam que a extração não mudou o Raio X.
 
 ## Slices
 
@@ -18,30 +18,37 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   - `servidor/questoes/` (prévia e painel), rota `previa`, página `admin/(painel)/questoes/`, `'admin-questoes'` em `DISPONIVEIS`.
 
   Gate also runs: os testes ARVORE-* listados acima, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `apps/web/app/(aluno)/_casca/casca-aluno.test.tsx`, `apps/web/servidor/rotas/rota.integration.test.ts`.
-- [ ] **S2** Regras de cada linha na prévia: validação dos campos, alternativas, imagens, nível e o resumo por tipo e por origem - IMPQ-02, IMPQ-06, IMPQ-12, IMPQ-13, IMPQ-14, IMPQ-25
-  Where: `core/questoes/validar-linhas.ts` (`validarLinhasQuestoes`, `lerAlternativas`, a regra da célula vazia de design.md, Error Handling); `painel-previa-questoes.tsx` com contagens, por tipo, por origem, gabaritos trocados e recusadas.
-- [ ] **S3** Confirmar: importação "Em andamento", job do worker e gravação com os subtópicos - IMPQ-04, IMPQ-05, IMPQ-07, IMPQ-11, IMPQ-21
+- [ ] **S2** O tipo discursiva no banco e as regras de cada linha na prévia: migrations, validação dos campos, alternativas, imagens, nível, colunas da discursiva, o total "Discursiva" e o resumo por tipo e por origem - IMPQ-01, IMPQ-02, IMPQ-06, IMPQ-12, IMPQ-13, IMPQ-14, IMPQ-25, IMPQ-28, IMPQ-29, IMPQ-31
+  Where:
+  - migrations `5_tipo_discursiva` e `6_discursivas_em_questoes`, `schema.prisma` e o BASE-12 (design.md, Discursivas; Q27);
+  - `core/questoes/validar-linhas.ts` (`validarLinhasQuestoes`, `lerAlternativas`, a regra da célula vazia de design.md, Error Handling, e as regras da discursiva e do caractere nulo);
+  - `contarQuestoesPorTipo` com `discursiva` e o total na página (IMPQ-01 reaberta pela discursiva);
+  - `painel-previa-questoes.tsx` com contagens, por tipo, por origem, gabaritos trocados e recusadas.
+
+  Gate also runs: `packages/db/prisma/ajustes.integration.test.ts`, `packages/db/prisma/schema.integration.test.ts`.
+- [ ] **S3** Confirmar: importação "Em andamento", job do worker e gravação com os subtópicos e as colunas da discursiva - IMPQ-04, IMPQ-05, IMPQ-07, IMPQ-11, IMPQ-21, IMPQ-27
   Where:
   - `db/consultas/importacoes.ts` com `tipo` e `gravarImportacao` (trava por concurso, design.md, Error Handling); `lerContextoGravacao` e `gravarQuestoesEmPacote` em `questoes.ts`;
   - `FILA_IMPORTAR_QUESTOES`; `apps/worker/src/jobs/importacao.ts` (`processarImportacao`) e `questoes-importar.ts`, registro em `fila.ts`;
-  - `servidor/importacao/iniciar-importacao.ts`, serviço e rota de confirmação de questões.
+  - `servidor/importacao/iniciar-importacao.ts`, serviço e rota de confirmação de questões;
+  - o erro do job relançado só com o código (design.md, Discursivas → Erro no job).
 
   Gate also runs: `apps/worker/src/fila.integration.test.ts`.
 - [ ] **S4** Reimportação segura e a troca de gabarito auditada - IMPQ-08, IMPQ-09, IMPQ-10, IMPQ-24
-  Where: a comparação de `analisarCsvQuestoes` (alternativas e subtópicos, design.md, Error Handling); `versao + 1` e `GabaritoTrocado` em `gravarQuestoesEmPacote`; `antesDeConcluir` com `questoes.gabarito_alterado`; rótulo em `core/auditoria/acoes.ts`.
+  Where: a comparação de `analisarCsvQuestoes` (alternativas, subtópicos, JSON da discursiva e `valor_pontos`, design.md, Error Handling e Discursivas); a troca de tipo (Q28); `versao + 1` e `GabaritoTrocado` em `gravarQuestoesEmPacote`; `antesDeConcluir` com `questoes.gabarito_alterado`; rótulo em `core/auditoria/acoes.ts`.
 
   Gate also runs: `packages/core/src/auditoria/acoes.test.ts`.
-- [ ] **S5** Acompanhamento, falha, concorrência e auditoria da importação - IMPQ-16, IMPQ-18, IMPQ-19, IMPQ-20, IMPQ-23
-  Where: rota `ultima` de questões; `ultimaImportacaoDoTipo`; ações `questoes.importacao_*` em `acoes.ts`; `aoEsgotar` do job de questões; a tela com `TelaImportacao`.
+- [ ] **S5** Acompanhamento, falha, concorrência, auditoria da importação e o sigilo da discursiva nas três rotas e na tela - IMPQ-16, IMPQ-18, IMPQ-19, IMPQ-20, IMPQ-23, IMPQ-30
+  Where: rota `ultima` de questões; o teste IMPQ-30 com um texto-marca no padrão de resposta (prévia, confirmação, última e HTML da página); `ultimaImportacaoDoTipo`; ações `questoes.importacao_*` em `acoes.ts`; `aoEsgotar` do job de questões; a tela com `TelaImportacao`.
 
   Gate also runs: `packages/core/src/auditoria/acoes.test.ts`, `apps/worker/src/registrar-job*.test.ts`.
 
 ## Checks
 
-**C1** - Carga real: o dono importa em `/admin/questoes`, na base `kofi`, os 3 arquivos convertidos de `convertidos_018a/` (13.449 certo/errado, 775 múltipla escolha, 2.082 inéditas), acompanha os pacotes e vê "Concluída" em cada um; os 2 itens de múltipla escolha sem alternativas aparecem como recusados; a base termina com 16.304 questões, cada uma com ao menos um subtópico (IMPQ-04, IMPQ-11, IMPQ-12)
+**C1** - Carga real: o dono importa em `/admin/questoes`, na base `kofi`, os 4 arquivos convertidos de `convertidos_018a/` (13.449 certo/errado, 775 múltipla escolha, 2.082 inéditas, 447 discursivas), acompanha os pacotes e vê "Concluída" em cada um; os 2 itens de múltipla escolha sem alternativas aparecem como recusados; a base termina com 16.751 questões (447 discursivas), cada uma com ao menos um subtópico (IMPQ-04, IMPQ-11, IMPQ-12, IMPQ-27)
 Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migrations), com o worker rodando
 
-**C2** - Conversão dos arquivos da carga para o formato único (Q7, Q12, Q14): `convertidos_018a/relatorio.txt` lista as linhas e o tamanho de cada arquivo, as 2 questões de múltipla escolha que não converteram e as inéditas por classificação (IMPQ-13, IMPQ-15)
+**C2** - Conversão dos arquivos da carga para o formato único (Q7, Q12, Q14, Q21, Q23, Q26): `convertidos_018a/relatorio.txt` lista as linhas e o tamanho de cada arquivo, as 2 questões de múltipla escolha que não converteram, as inéditas por classificação e as 447 discursivas por disciplina; o arquivo das discursivas traz o cabeçalho com `gabarito` vazio (R11), a âncora 1 em `padrao_resposta` e cada subtópico uma vez (IMPQ-13, IMPQ-15, IMPQ-28)
 Proof: o relatório gerado pelo script de conversão fora do repositório, lido pelo dono antes da C1
 
 ## Handoff

@@ -27,6 +27,8 @@ flowchart TD
   A -->|a cada 2 s| U[GET /api/v1/admin/questoes/importacoes/ultima]
 ```
 
+**Discursivas (AD-016, depois da S1).** O dono incluiu um terceiro tipo, `discursiva`, na mesma tabela e no mesmo CSV (spec Q15 a Q26). O fluxo não muda; mudam o banco (duas migrations), a validação de cada linha, a gravação das colunas novas, a comparação e os totais da tela. A seção "Discursivas" abaixo detalha cada ponto.
+
 A ordem dentro do job é a do Raio X: ler o arquivo guardado, validar de novo contra o banco de agora (IMPQ-21), gravar o total de pacotes fora da transação, e então uma transação só com a trava consultiva, a releitura do status, os pacotes, a auditoria dos gabaritos trocados e o fechamento.
 
 ---
@@ -62,7 +64,7 @@ Os testes da `017a` continuam nos arquivos e com as asserções de hoje. Os test
 | `listarConcursos` | `db/consultas/raiox.ts` | escolha do concurso (IMPQ-01) |
 | `Aviso`, `Botao`, `CampoArquivo`, `CampoSelecao`, `Formulario`, `TabelaDados`, `BarraProgresso`, `Selo`, `CabecalhoPagina` | `@kofi/ui` | tela; nenhum componente novo no catálogo |
 | `apiCliente`, `ProvedorDados` | `apps/web/cliente/` | chamadas e polling |
-| Índices `uq_questoes_concurso_codigo`, `uq_importacoes_uma_em_andamento`; CHECKs `ck_questoes_me_alternativas`, `questoes_gabarito_check`, `questoes_dificuldade_check` | `0_init/migration.sql` | N5, defesa no banco |
+| Índices `uq_questoes_concurso_codigo`, `uq_importacoes_uma_em_andamento`; CHECK `questoes_dificuldade_check` | `0_init/migration.sql` | N5, defesa no banco; os CHECKs de gabarito e alternativas dão lugar a `ck_questoes_por_tipo` (seção Discursivas) |
 
 ---
 
@@ -88,7 +90,7 @@ Os testes da `017a` continuam nos arquivos e com as asserções de hoje. Os test
 - **Interfaces**:
   - `lerReferenciasImportacao(concursoId): Promise<ReferenciasImportacao>` - sigla do concurso, códigos dos subtópicos (nível 3), bancas por sigla, editais do concurso por número.
   - `listarQuestoesDoConcurso(concursoId): Promise<QuestaoDaImportacao[]>` - os campos comparados, `banca_sigla` e `edital_numero` de volta, `assuntos_codigos` com o principal primeiro e os demais por código, `alternativas_me` reescrito como `{ letra, texto }`, `data_avaliacao_vigencia` como `AAAA-MM-DD`.
-  - `lerContextoGravacao(tx, concursoId): Promise<ContextoGravacao>` com `ContextoGravacao = { subtopicoIdPorCodigo: Map<string, string>; questaoPorCodigo: Map<string, { id: string; versao: number; gabarito: string }> }`: os subtópicos (só `nivel_arvore = 3`) e as questões do concurso, lidos **dentro da transação, depois da trava** (R1, R2).
+  - `lerContextoGravacao(tx, concursoId): Promise<ContextoGravacao>` com `ContextoGravacao = { subtopicoIdPorCodigo: Map<string, string>; questaoPorCodigo: Map<string, { id: string; versao: number; gabarito: string | null }> }` (a discursiva tem gabarito nulo; troca de tipo conta como troca de gabarito, Q28): os subtópicos (só `nivel_arvore = 3`) e as questões do concurso, lidos **dentro da transação, depois da trava** (R1, R2).
   - `gravarQuestoesEmPacote(tx, concursoId, pacote, contexto): Promise<GabaritoTrocado[]>` - antes de gravar, confere que todo código de `assuntos_codigos` do pacote está em `subtopicoIdPorCodigo` e lança erro se não (vira IMPQ-16; protege o N2 de uma mudança do Raio X entre a análise e a gravação). `createManyAndReturn` das novas (acrescenta os ids em `questaoPorCodigo`), `update` das alteradas pelo id do contexto, com `versao: atual + 1` quando o gabarito difere do de `questaoPorCodigo` (IMPQ-10); para as questões do pacote, `deleteMany` de `questao_assuntos` filtrado pelos ids delas e `createMany` com os vínculos do arquivo, `principal` no primeiro (IMPQ-11). Devolve `{ codigo, questaoId, anterior, novo, versao }` de cada gabarito trocado, que `antesDeConcluir` grava na auditoria (IMPQ-24). Nunca apaga nem toca questões fora do pacote (N1).
   - `contarQuestoesPorTipo(concursoId)` (IMPQ-01).
 - **Reuses**: `obterPrisma`, o padrão de `gravarAssuntosEmPacote`.
@@ -115,9 +117,30 @@ Os testes da `017a` continuam nos arquivos e com as asserções de hoje. Os test
 
 ---
 
+### Discursivas (AD-016)
+
+- **Migrations**, nas bases `kofi_test` e `kofi`, com o `schema.prisma` acompanhando:
+  - `5_tipo_discursiva`: só `ALTER TYPE tipo_questao ADD VALUE 'discursiva'`. O Postgres recusa usar o valor novo na mesma transação que o criou, por isso o resto vai na migration seguinte.
+  - `6_discursivas_em_questoes`:
+    - `questoes` ganha `padrao_resposta text`, `disciplina varchar(64)`, `tipo_tarefa varchar(80)`, `idioma_resposta varchar(24)`, `limite_oficial varchar(120)`, `valor_pontos numeric(5,2)`, `nota_atualizacao_2026 text`, `rubrica_analitica_nc jsonb`, `avaliacao_linguistica_banca jsonb` e `cinco_versoes_ancora jsonb`, todas anuláveis e sem DEFAULT. O `pt-BR` vazio é posto pelo core, para a objetiva ficar com `NULL`.
+    - `gabarito` perde o `NOT NULL`.
+    - `ck_questoes_me_alternativas` e `questoes_gabarito_check` dão lugar a `ck_questoes_por_tipo`. Na discursiva: gabarito e alternativas nulos; padrão, disciplina, tipo de tarefa, rubrica (`jsonb_typeof = 'array'`), avaliação (`'object'`) e âncoras (`'array'`) presentes. Na objetiva: gabarito em C, E, A, B, D, X; alternativas em lista quando de múltipla escolha; todas as colunas de discursiva nulas (N7).
+    - Primeiro um `DO $$ … RAISE EXCEPTION` que para a migration se `discursivas_questoes` ou `discursivas_submissoes` tiver alguma linha (R14): nada some sem aviso.
+    - Ordem do SQL (R8): `DROP CONSTRAINT discursivas_submissoes_discursiva_questao_id_fkey`; `RENAME COLUMN discursiva_questao_id TO questao_id`; `ADD CONSTRAINT discursivas_submissoes_questao_id_fkey FOREIGN KEY (questao_id) REFERENCES questoes(id) ON DELETE RESTRICT`; depois `DROP TABLE discursivas_questoes` (leva o gatilho `set_updated_at_discursivas_questoes`, o índice `idx_discursivas_concurso_disc_ano`, a unique e as FKs dela).
+    - `schema.prisma` (R8): sai o model `discursivas_questoes` e as relações `discursivas_questoes[]` de `assuntos` e `concursos`; `discursivas_submissoes` passa a `questao_id` com `@relation(fields: [questao_id], references: [id], onDelete: Restrict, onUpdate: NoAction)`; `questoes` ganha `discursivas_submissoes[]` e as 10 colunas; `gabarito String? @db.Char(1)`; `tipo_questao` ganha `discursiva`. O teste BASE-11 (`prisma migrate diff` vazio) confere tabelas, colunas e FKs; o Prisma não modela CHECK, por isso só o teste IMPQ-31 protege `ck_questoes_por_tipo` (R7).
+    - BASE-12 (`packages/db/prisma/ajustes.integration.test.ts:39-56`) passa a descontar a lista fechada do que a migration 6 remove (a tabela, o gatilho, o índice e os dois CHECKs) e a conferir `ck_questoes_por_tipo`, com a aprovação do dono (Q27, R5).
+  - Um teste de integração lê `information_schema` e `pg_constraint` (IMPQ-31) e grava uma discursiva e uma objetiva incompletas para ver o CHECK recusar.
+- **core/questoes/validar-linhas.ts**: a linha `discursiva` passa pelas regras de IMPQ-28. As JSON são lidas com `JSON.parse` dentro de `try`; a falha recusa a linha com um motivo fixo ("JSON inválido"), nunca com a mensagem do erro, que traz um trecho do texto (R12, N6). `valor_pontos` segue `^\d{1,3}(\.\d{1,2})?$`: ponto decimal, até 2 casas, de 0 a 999.99; vírgula ou 3 casas recusam com "Número de 0 a 999.99 com até 2 casas" (R10), para o valor gravado ser o do arquivo e a reimportação sair igual. Qualquer célula com U+0000 recusa a linha com "Caractere nulo no texto" (Q29). As objetivas passam por IMPQ-29: a primeira coluna de discursiva preenchida recusa a linha com "Coluna só de discursiva". `QuestaoDaImportacao` ganha as 10 colunas; as JSON entram já lidas como valor.
+- **Comparação (IMPQ-09)**: as colunas JSON comparam pelo valor, com as chaves em qualquer ordem, porque o `jsonb` do banco reordena as chaves de um objeto. `listarQuestoesDoConcurso` lê com `$queryRaw` e `valor_pontos::float8`, como `listarAssuntosDoConcurso` faz com as incidências; o arquivo é lido com `Number()`, e os dois comparam como número.
+- **Troca de tipo (Q28)**: aceita. `tipo`, gabarito e as colunas de cada tipo passam aos do arquivo (as de discursiva vão a `NULL` numa objetiva, e vice-versa, para o CHECK). Se o gabarito difere, inclusive nulo de um lado, a `versao` sobe e `questoes.gabarito_alterado` grava `anterior` ou `novo` nulo.
+- **Erro no job (R13)**: `gravarImportacaoQuestoes` pega o erro do Prisma e lança `new Error('gravação das questões falhou (<code>)')` só com o código do erro, sem `meta` nem `detail`, que trazem a linha recusada pelo banco. Assim o Sentry e o log do worker não recebem o padrão de resposta.
+- **Gravação**: `gravarQuestoesEmPacote` passa as 10 colunas (`Prisma.DbNull` nas JSON vazias). A `versao` só sobe quando o gabarito muda, e a discursiva não tem gabarito (Q25).
+- **Sigilo (IMPQ-30, N6)**: só o servidor lê as quatro colunas, em `listarQuestoesDoConcurso` e na gravação. Os contratos da prévia, da confirmação e da última importação não as declaram, e o `rotaAdmin` descarta o que o schema de saída não declara (BASE-36). A tela mostra só contagens. As linhas recusadas levam linha, coluna e motivo, nunca o valor. Os testes procuram um texto-marca do padrão de resposta na resposta das rotas e no HTML da página.
+- **Tela**: `contarQuestoesPorTipo` devolve também `discursiva`, e a página mostra o total "Discursiva" (IMPQ-01). A prévia conta as válidas por tipo com os três tipos (IMPQ-02).
+
 ## Data Models
 
-Nenhuma tabela ou coluna nova. `QuestaoDaImportacao` (core) tem os nomes das colunas de `questoes`, mais `banca_sigla`, `edital_numero` e `assuntos_codigos: string[]` (o primeiro é o principal). `importacoes.tipo_ativo = 'questoes'`.
+Tabelas e colunas novas só as da seção "Discursivas"; fora delas, nada muda. `QuestaoDaImportacao` (core) tem os nomes das colunas de `questoes`, mais `banca_sigla`, `edital_numero` e `assuntos_codigos: string[]` (o primeiro é o principal). `importacoes.tipo_ativo = 'questoes'`.
 
 Ações de auditoria novas em `ROTULOS_ACAO_AUDITORIA`: `questoes.importacao_iniciada`, `questoes.importacao_concluida`, `questoes.importacao_falhou`, `questoes.gabarito_alterado` (IMPQ-23, IMPQ-24).
 
@@ -129,7 +152,7 @@ Ações de auditoria novas em `ROTULOS_ACAO_AUDITORIA`: `questoes.importacao_ini
 - Trava (R2): `gravarImportacao` toma `pg_advisory_xact_lock(hashtext('importacao:' || concurso_id))` no lugar da trava pelo id da importação. A importação do Raio X e a de questões do mesmo concurso passam uma de cada vez, e duas execuções da mesma importação também (ARVORE-20, IMPQ-20 continuam cobertos: a segunda encontra a importação fora de "em andamento").
 - Comparação (IMPQ-09): igualdade campo a campo, com `alternativas_me` comparado pela lista `{ letra, texto }` na ordem e os subtópicos pela lista ordenada (principal primeiro). Igual não gera `update`, então `updated_at` não muda.
 - Dentro da transação do job, na ordem: trava consultiva da importação → releitura do status → pacotes → auditoria dos gabaritos trocados → fechamento com as contagens. Qualquer erro desfaz tudo (IMPQ-16); esgotadas as tentativas, `aoEsgotar` fecha como "falhou".
-- O banco recusa por CHECK o que escapar do core (gabarito, dificuldade, ME sem array); isso cai no IMPQ-16, não numa linha gravada pela metade.
+- O banco recusa por CHECK o que escapar do core (`ck_questoes_por_tipo` e a dificuldade); isso cai no IMPQ-16, não numa linha gravada pela metade.
 
 ---
 
@@ -141,6 +164,8 @@ Ações de auditoria novas em `ROTULOS_ACAO_AUDITORIA`: `questoes.importacao_ini
 | N2 | `validarLinhasQuestoes` recusa a linha sem `assuntos_codigos`, com código repetido ou fora dos subtópicos do concurso (IMPQ-12); na transação, depois da trava por concurso, `gravarQuestoesEmPacote` confere de novo os códigos contra os subtópicos lidos ali e desfaz tudo se faltar um; a questão nova e os vínculos dela entram no mesmo pacote, na mesma transação. |
 | N3 | `previaImportacaoQuestoes` só chama leituras (`listarConcursos`, `lerReferenciasImportacao`, `listarQuestoesDoConcurso`); o teste IMPQ-03 conta as linhas de `questoes`, `questao_assuntos`, `importacoes` e `auditoria` antes e depois. |
 | N4 | `rotaAdmin` nas três rotas e `acessoDaArea('admin')` na página (IMPQ-22). |
+| N6 | As quatro colunas sigilosas não estão em nenhum contrato de resposta; `rotaAdmin` corta da saída o que o schema não declara; a página mostra só contagens; a recusa leva linha, coluna e motivo, sem o valor. Teste IMPQ-30 procura um texto-marca do padrão de resposta nas rotas e no HTML. |
+| N7 | `validarLinhasQuestoes` aplica IMPQ-13, IMPQ-28 e IMPQ-29; no banco, `ck_questoes_por_tipo` recusa a discursiva incompleta e a objetiva sem gabarito ou com coluna de discursiva, e o erro cai em IMPQ-16. |
 | N5 | `UNIQUE(concurso_id, codigo)` em `questoes`; o índice parcial `uq_importacoes_uma_em_andamento` com `tipo_ativo = 'questoes'` e o `ON CONFLICT DO NOTHING` de `criarImportacao`; a trava consultiva no job (IMPQ-09, IMPQ-20). |
 
 ---
@@ -152,6 +177,8 @@ Ações de auditoria novas em `ROTULOS_ACAO_AUDITORIA`: `questoes.importacao_ini
 | A extração mexe no Raio X, que já está verificado | `packages/db/src/consultas/importacoes.ts:8`, `apps/web/app/admin/(painel)/raiox/` | Regressão na importação do Raio X | S1 faz só a extração, com os testes ARVORE-* intactos e verdes antes de qualquer código de questões |
 | Transação de ~16 mil questões e ~16,5 mil vínculos | `importacoes.ts:10` (`TEMPO_TRANSACAO_MS` = 10 min) | Passar do tempo da transação ou do job (15 min) | `createManyAndReturn` por pacote e vínculos com `createMany`; um teste de integração mede uma carga de 2.000 linhas; o tempo real é observado na carga C1 |
 | A prévia carrega todas as questões do concurso com os textos | `listarQuestoesDoConcurso` | Memória e tempo da requisição (~25 MB de texto) | Uma consulta só, sem N+1; 20.000 linhas é o teto da REQ-018 |
+| Migration que remove `discursivas_questoes` e muda o CHECK de `questoes` | `packages/db/prisma/migrations/0_init/migration.sql:767`, `:1176` | Perder dado, ou quebrar o schema do Prisma | As duas tabelas estavam vazias nas duas bases (conferido em 2026-12-24); a migration para com `RAISE` se alguma tiver linha; roda primeiro na `kofi_test`; BASE-11 confere o `schema.prisma` e o teste IMPQ-31 confere o CHECK |
+| Arquivo das 447 com âncoras e rubrica em JSON | conversão fora do repositório | O CSV passar de 25 MB | Cerca de 10 MB nos JSONs; as discursivas vão num arquivo só delas |
 | Os itens "Questões" do menu e a disponibilidade mudam asserções de CASCA-17 e CASCA-08 | `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `casca-aluno.test.tsx` | Teste existente alterado | Perguntar ao dono antes de trocar a asserção, como na `017a` |
 
 ---
@@ -164,3 +191,5 @@ Ações de auditoria novas em `ROTULOS_ACAO_AUDITORIA`: `questoes.importacao_ini
 | `ausentes` na prévia | Só a quantidade (IMPQ-02), não a lista de códigos | Até 16 mil códigos não cabem num aviso; o Raio X continua listando os dele |
 | Vínculos numa questão existente | Troca pelos do arquivo só quando mudam | A comparação inclui `assuntos_codigos`; igual não regrava |
 | Biblioteca nova | Nenhuma | `papaparse` já lê o CSV |
+| Discursivas | Tipo `discursiva` de `questoes`, com colunas próprias; `discursivas_questoes` sai | AD-016 (Q16, Q17, Q20, Q22) |
+| Enum novo | Uma migration só com o `ADD VALUE`, separada do resto | O Postgres não usa o valor novo na transação que o criou |

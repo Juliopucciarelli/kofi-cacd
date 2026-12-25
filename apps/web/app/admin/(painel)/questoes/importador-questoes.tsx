@@ -20,14 +20,17 @@ const COLUNAS_GABARITOS = [
 type PropsImportador = {
   concursos: { valor: string; rotulo: string }[];
   concursoId: string;
+  /** Chamado quando a confirmação cria a importação. */
+  aoIniciar?: () => void;
 };
 
-/** Escolha do concurso e do CSV de questões, "Ver prévia" e o resumo do que a importação faria (IMPQ-01, IMPQ-02, IMPQ-03, IMPQ-15). */
-export function ImportadorQuestoes({ concursos, concursoId }: PropsImportador) {
+/** Escolha do concurso e do CSV de questões, "Ver prévia", o resumo do que a importação faria e "Confirmar importação" (IMPQ-01 a IMPQ-04, IMPQ-15). */
+export function ImportadorQuestoes({ concursos, concursoId, aoIniciar }: PropsImportador) {
   return (
     <ImportadorCsv
       concursos={concursos}
       concursoId={concursoId}
+      aoIniciar={aoIniciar}
       rotuloArquivo="CSV de questões"
       rotaPagina="/admin/questoes"
       urlApi="/api/v1/admin/questoes/importacoes"

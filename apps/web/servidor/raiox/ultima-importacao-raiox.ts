@@ -1,11 +1,7 @@
-import { formatarDataHora } from '@kofi/core';
-import type { UltimaImportacaoRaioXRes } from '@kofi/contracts';
-import { ultimaImportacao } from '@kofi/db';
-import { garantirConcurso } from '../importacao/concursos';
+import type { UltimaImportacaoRes } from '@kofi/contracts';
+import { ultimaImportacaoDoTipo } from '../importacao/ultima-importacao';
 
-/** A última importação do Raio X do concurso, com a data já em Brasília (ARVORE-25, ARVORE-26). */
-export async function ultimaImportacaoRaioX(concursoId: string): Promise<UltimaImportacaoRaioXRes> {
-  await garantirConcurso(concursoId);
-  const importacao = await ultimaImportacao(concursoId);
-  return { importacao: importacao && { ...importacao, criadaEm: formatarDataHora(importacao.criadaEm) } };
+/** A última importação do Raio X do concurso (ARVORE-25, ARVORE-26). */
+export function ultimaImportacaoRaioX(concursoId: string): Promise<UltimaImportacaoRes> {
+  return ultimaImportacaoDoTipo(concursoId, 'assuntos');
 }

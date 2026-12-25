@@ -320,6 +320,26 @@ describe('job questoes.importar', () => {
     ]);
   });
 
+  it('IMPQ-20 duas confirmações ao mesmo tempo criam uma importação só, e com dois jobs dela cada código fica uma única vez no concurso', async () => {
+    const conteudo = csv([certoErrado('Q1'), certoErrado('Q2')]);
+    const ids = await Promise.all([0, 1].map(() => criarImportacao({ concursoId, adminId, arquivoNome: 'questoes.csv', conteudo, totalLinhas: 2, tipo: 'questoes' })));
+    const [criada, ...outras] = ids.filter((id): id is string => id !== null);
+    expect(outras).toEqual([]);
+    await Promise.all([importarQuestoes({ importacaoId: criada ?? '' }), importarQuestoes({ importacaoId: criada ?? '' })]);
+    expect((await obterPrisma().questoes.findMany({ where: { concurso_id: concursoId }, orderBy: { codigo: 'asc' } })).map(({ codigo }) => codigo)).toEqual(['Q1', 'Q2']);
+    expect(await obterPrisma().importacoes.count({ where: { concurso_id: concursoId, tipo_ativo: 'questoes' } })).toBe(1);
+  });
+
+  it('IMPQ-23 a confirmação e a conclusão ficam na auditoria em nome do Admin, com o concurso, o arquivo e as contagens', async () => {
+    const id = await confirmar(csv([certoErrado('Q1'), certoErrado('Q2', { gabarito: 'X' })]), 'questoes.csv');
+    await importarQuestoes({ importacaoId: id });
+    const auditoria = await obterPrisma().auditoria.findMany({ where: { entidade_id: id }, orderBy: { created_at: 'asc' } });
+    expect(auditoria.map((linha) => [linha.acao, linha.ator_id, linha.entidade, linha.depois_json])).toEqual([
+      ['questoes.importacao_iniciada', adminId, 'importacoes', { concursoId, arquivoNome: 'questoes.csv', totalLinhas: 0 }],
+      ['questoes.importacao_concluida', adminId, 'importacoes', { concursoId, criados: 1, alterados: 0, mantidos: 0, recusados: 1 }],
+    ]);
+  });
+
   it('IMPQ-27 a discursiva reimportada com outros valores é atualizada sem mudar a versao', async () => {
     await importarQuestoes({ importacaoId: await confirmar(csv([discursiva('D1')])) });
     const id = await confirmar(csv([discursiva('D1', { padrao_resposta: 'Novo padrão', valor_pontos: '40' })]));

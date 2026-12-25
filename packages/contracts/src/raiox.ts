@@ -1,29 +1,6 @@
 import { z } from 'zod';
 import { LinhaRecusadaRes as LinhaRecusada } from './importacao.js';
 
-export const UltimaImportacaoRaioXReq = z.object({ concursoId: z.uuid() });
-
-/**
- * A última importação do Raio X do concurso, ou nenhuma: status, data em Brasília, Admin que confirmou,
- * avanço dos pacotes e, quando concluída, as contagens e as recusadas (ARVORE-04, ARVORE-25, ARVORE-26).
- */
-export const UltimaImportacaoRaioXRes = z.object({
-  importacao: z
-    .object({
-      id: z.uuid(),
-      status: z.enum(['em_andamento', 'concluida', 'falhou']),
-      criadaEm: z.string(),
-      adminNome: z.string().nullable(),
-      pacotesProcessados: z.number().int(),
-      pacotesTotal: z.number().int(),
-      contagens: z.object({ criados: z.number().int(), alterados: z.number().int(), mantidos: z.number().int(), recusados: z.number().int() }),
-      recusadas: z.array(LinhaRecusada),
-    })
-    .nullable(),
-});
-
-export type UltimaImportacaoRaioXRes = z.infer<typeof UltimaImportacaoRaioXRes>;
-
 /** A prévia: o arquivo inteiro recusado com o motivo (ARVORE-15), ou o resumo do que mudaria, sem gravar (ARVORE-02, ARVORE-03). */
 export const PreviaImportacaoRaioXRes = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('recusado'), motivo: z.string() }),

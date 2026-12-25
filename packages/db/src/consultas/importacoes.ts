@@ -114,10 +114,10 @@ export interface ResumoImportacao {
   recusadas: { linha: number; coluna: string; motivo: string }[];
 }
 
-/** A última importação do Raio X do concurso, para a tela (ARVORE-25, ARVORE-26). */
-export async function ultimaImportacao(concursoId: string): Promise<ResumoImportacao | null> {
+/** A última importação do tipo no concurso, para a tela, sem o conteúdo do arquivo (ARVORE-25, ARVORE-26, IMPQ-18, IMPQ-19, IMPQ-30). */
+export async function ultimaImportacao(concursoId: string, tipo: TipoImportacao): Promise<ResumoImportacao | null> {
   const linha = await obterPrisma().importacoes.findFirst({
-    where: { concurso_id: concursoId, tipo_ativo: 'assuntos' },
+    where: { concurso_id: concursoId, tipo_ativo: tipo },
     orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
     select: {
       id: true,

@@ -10,9 +10,9 @@ export {
   PrimeiroAdmin,
 } from './admins.js';
 export { AmbienteWeb, AmbienteWorker, lerAmbiente } from './ambiente.js';
-export { ConfirmacaoImportacaoRes, ImportacaoReq } from './importacao.js';
+export { ConfirmacaoImportacaoRes, ImportacaoReq, UltimaImportacaoReq, UltimaImportacaoRes } from './importacao.js';
 export { PreviaImportacaoQuestoesRes } from './questoes.js';
-export { PreviaImportacaoRaioXRes, UltimaImportacaoRaioXReq, UltimaImportacaoRaioXRes } from './raiox.js';
+export { PreviaImportacaoRaioXRes } from './raiox.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';
 export { EVENTOS_PRODUTO, type NomeEventoProduto } from './eventos.js';

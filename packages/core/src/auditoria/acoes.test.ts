@@ -30,6 +30,14 @@ describe('rotuloDaAcao', () => {
     ]);
   });
 
+  it('IMPQ-23 as ações da importação de questões têm os rótulos da tela de auditoria', () => {
+    expect(['questoes.importacao_iniciada', 'questoes.importacao_concluida', 'questoes.importacao_falhou'].map(rotuloDaAcao)).toEqual([
+      'Importação de questões iniciada',
+      'Importação de questões concluída',
+      'Importação de questões falhou',
+    ]);
+  });
+
   it('IMPQ-24 o gabarito trocado pela importação aparece como "Gabarito alterado por importação"', () => {
     expect(rotuloDaAcao('questoes.gabarito_alterado')).toBe('Gabarito alterado por importação');
   });

@@ -49,4 +49,15 @@ describe('POST /api/v1/admin/questoes/importacoes', () => {
     // Quem grava as questões é o job: a confirmação só cria a importação e a auditoria dela.
     expect(await contarTabelasDaImportacaoDeQuestoes()).toEqual({ ...antes, importacoes: antes.importacoes + 1, auditoria: antes.auditoria + 1 });
   });
+
+  it('IMPQ-20 duas confirmações ao mesmo tempo no concurso criam uma importação só e a outra recebe "Já existe uma importação em andamento para este concurso"', async () => {
+    const concursoId = await criarConcursoComSubtopicos('CONFQ20');
+    const pedido = { concursoId, arquivoNome: 'questoes.csv', conteudo: csvQuestoes([questaoCertoErrado('Q1', 'CONFQ20')]) };
+    const respostas = await Promise.all([0, 1].map(() => postarNaRota(POST, '/api/v1/admin/questoes/importacoes', pedido, sessao.cookie)));
+    expect(respostas.map((resposta) => resposta.status).sort()).toEqual([200, 409]);
+    const recusada = respostas.find((resposta) => resposta.status === 409);
+    expect(await recusada?.json()).toEqual({ erro: { codigo: 'importacao_em_andamento', mensagem: 'Já existe uma importação em andamento para este concurso' } });
+    expect(await obterPrisma().importacoes.count({ where: { concurso_id: concursoId } })).toBe(1);
+    expect(fila.enviar).toHaveBeenCalledTimes(1);
+  });
 });

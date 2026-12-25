@@ -38,7 +38,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   Where: a comparação de `analisarCsvQuestoes` (alternativas, subtópicos, JSON da discursiva e `valor_pontos`, design.md, Error Handling e Discursivas); a troca de tipo (Q28); `versao + 1` e `GabaritoTrocado` em `gravarQuestoesEmPacote`; `antesDeConcluir` com `questoes.gabarito_alterado`; rótulo em `core/auditoria/acoes.ts`.
 
   Gate also runs: `packages/core/src/auditoria/acoes.test.ts`.
-- [ ] **S5** Acompanhamento, falha, concorrência, auditoria da importação e o sigilo da discursiva nas três rotas e na tela - IMPQ-16, IMPQ-18, IMPQ-19, IMPQ-20, IMPQ-23, IMPQ-30
+- [x] **S5** Acompanhamento, falha, concorrência, auditoria da importação e o sigilo da discursiva nas três rotas e na tela - IMPQ-16, IMPQ-18, IMPQ-19, IMPQ-20, IMPQ-23, IMPQ-30
   Where: rota `ultima` de questões; o teste IMPQ-30 com um texto-marca no padrão de resposta (prévia, confirmação, última e HTML da página); `ultimaImportacaoDoTipo`; ações `questoes.importacao_*` em `acoes.ts`; `aoEsgotar` do job de questões; a tela com `TelaImportacao`.
 
   Gate also runs: `packages/core/src/auditoria/acoes.test.ts`, `apps/worker/src/registrar-job*.test.ts`.
@@ -61,5 +61,6 @@ Proof: o relatório gerado pelo script de conversão fora do repositório, lido 
 - S2: o teste IMPQ-03 da S1 passou a usar um concurso com subtópicos e a sigla dele no CSV, porque a validação de IMPQ-12 recusaria as linhas; a asserção (`novas: 2`, nada gravado) não mudou.
 - S2: `LinhaRecusada` comum (core e contracts) e o painel da prévia (`_importacao/painel-previa.tsx`, contagens, grupos de totais e recusadas) saem do Raio X; `Totais` fica só com três colunas, que as duas páginas usam.
 - S3: `gravarImportacao` recebe `abrirGravacao(tx)`, que lê o contexto dentro da transação depois da trava e devolve quem grava cada pacote; o Raio X passa por ela sem mudar o comportamento (ARVORE-* verdes). As ações `questoes.importacao_*` entram em `acoes.ts` já na S3, porque a confirmação e o fechamento as gravam; o teste IMPQ-23 fica na S5. O erro da gravação de questões sai sem `cause`, com uma supressão justificada do lint `preserve-caught-error`: o Sentry mandaria a `cause` com o meta do Prisma.
+- S5: `AcompanhamentoDeImportacao` e `TelaImportacao` vão para `_importacao/`; os componentes do Raio X (`acompanhamento-importacao.tsx`, `tela-raiox.tsx`) ficam como embrulhos finos no lugar, então os testes da `017a` não mudam de arquivo nem de asserção. Os contratos da última importação passam a `UltimaImportacaoReq`/`UltimaImportacaoRes` em `contracts/importacao.ts`. Na tela de questões as contagens são "Criadas", "Alteradas", "Mantidas" e "Recusadas".
 **Dispatched:** none yet
 **Walked:** none yet

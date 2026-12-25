@@ -12,6 +12,30 @@ export type ImportacaoReq = z.infer<typeof ImportacaoReq>;
 /** Uma linha recusada: número da linha, coluna e motivo, nunca o valor da célula (ARVORE-02, IMPQ-02, N6). */
 export const LinhaRecusadaRes = z.object({ linha: z.number().int(), coluna: z.string(), motivo: z.string() });
 
+export const UltimaImportacaoReq = z.object({ concursoId: z.uuid() });
+
+/**
+ * A última importação do concurso, do Raio X ou de questões, ou nenhuma: status, data em Brasília, Admin
+ * que confirmou, avanço dos pacotes e, quando concluída, as contagens e as recusadas (ARVORE-25,
+ * ARVORE-26, IMPQ-18, IMPQ-19). Nunca o conteúdo do arquivo (IMPQ-30).
+ */
+export const UltimaImportacaoRes = z.object({
+  importacao: z
+    .object({
+      id: z.uuid(),
+      status: z.enum(['em_andamento', 'concluida', 'falhou']),
+      criadaEm: z.string(),
+      adminNome: z.string().nullable(),
+      pacotesProcessados: z.number().int(),
+      pacotesTotal: z.number().int(),
+      contagens: z.object({ criados: z.number().int(), alterados: z.number().int(), mantidos: z.number().int(), recusados: z.number().int() }),
+      recusadas: z.array(LinhaRecusadaRes),
+    })
+    .nullable(),
+});
+
+export type UltimaImportacaoRes = z.infer<typeof UltimaImportacaoRes>;
+
 /** A confirmação: o arquivo inteiro recusado com o motivo (ARVORE-15, IMPQ-15), ou a importação criada "Em andamento" (ARVORE-04, IMPQ-04). */
 export const ConfirmacaoImportacaoRes = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('recusado'), motivo: z.string() }),

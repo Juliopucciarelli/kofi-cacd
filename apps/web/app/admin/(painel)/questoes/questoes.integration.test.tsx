@@ -56,6 +56,34 @@ describe('página "Questões"', () => {
     expect([totalNaPagina(htmlOutro, 'Certo/errado'), totalNaPagina(htmlOutro, 'Múltipla escolha'), totalNaPagina(htmlOutro, 'Discursiva')]).toEqual(['2', '1', '1']);
   });
 
+  it('IMPQ-19 mostra a última importação de questões do concurso com status, data, Admin que confirmou e as contagens', async () => {
+    const { cookie, usuarioId } = await entrarComo('admin', 'admin-ultima-questoes@kofi.test');
+    const concurso = await criarConcursoTeste('IMPQ19');
+    expect(await htmlDaPagina(cookie, { concurso })).toContain('Nenhuma importação feita para este concurso.');
+
+    const dados = { concurso_id: concurso, admin_id: usuarioId, arquivo_nome: 'questoes.csv', total_linhas: 10 };
+    await obterPrisma().importacoes.createMany({
+      data: [
+        // A do Raio X é mais nova, mas a página de questões mostra a de questões.
+        { ...dados, tipo_ativo: 'assuntos', status: 'falhou', created_at: new Date('2026-12-03T10:00:00Z') },
+        {
+          ...dados,
+          tipo_ativo: 'questoes',
+          status: 'concluida',
+          created_at: new Date('2026-12-02T13:05:00Z'),
+          linhas_inseridas: 7,
+          linhas_atualizadas: 2,
+          linhas_mantidas: 1,
+          linhas_erro: 3,
+        },
+      ],
+    });
+    const html = await htmlDaPagina(cookie, { concurso });
+    expect(html).toContain('Concluída');
+    expect(html).toMatch(/Confirmada em 02\/12\/2026 às 10:05(<!-- -->)? por [^<]+/);
+    expect(['Criadas', 'Alteradas', 'Mantidas', 'Recusadas'].map((rotulo) => totalNaPagina(html, rotulo))).toEqual(['7', '2', '1', '3']);
+  });
+
   it('IMPQ-22 aluno volta para /inicio e visitante sem sessão para /admin/entrar', async () => {
     const aluno = await entrarComo('aluno', 'aluno-questoes@kofi.test');
     const destinos = [await abrirPaginaDeImportacao(PaginaQuestoes, aluno.cookie), await abrirPaginaDeImportacao(PaginaQuestoes)];

@@ -22,7 +22,7 @@ export async function importarQuestoes({ importacaoId }: DadosImportacao): Promi
 }
 
 /** Fila questoes.importar, com as tentativas de toda importação (IMPQ-16). */
-const JOB_IMPORTAR_QUESTOES = {
+export const JOB_IMPORTAR_QUESTOES = {
   fila: FILA_IMPORTAR_QUESTOES,
   executar: importarQuestoes,
   ...TENTATIVAS_IMPORTACAO,

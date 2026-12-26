@@ -42,6 +42,10 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   Where: rota `ultima` de questões; o teste IMPQ-30 com um texto-marca no padrão de resposta (prévia, confirmação, última e HTML da página); `ultimaImportacaoDoTipo`; ações `questoes.importacao_*` em `acoes.ts`; `aoEsgotar` do job de questões; a tela com `TelaImportacao`.
 
   Gate also runs: `packages/core/src/auditoria/acoes.test.ts`, `apps/worker/src/registrar-job*.test.ts`.
+- [x] **S6** Fix pass do Validate: `questao_fonte`, `caderno` e `limite_oficial` ampliados (Q30, Q32, Q33) e o JSON da discursiva que o `jsonb` recusa vira linha recusada (finding do Verifier) - IMPQ-32
+  Where: migrations `7_ampliar_fonte_e_limite` e `8_ampliar_caderno`, rodadas nas bases `kofi_test` e `kofi`; `schema.prisma`; `LIMITE_DA_COLUNA` e `textoQueOJsonbRecusa` em `core/questoes/validar-linhas.ts`.
+
+  Gate also runs: `packages/core/src/questoes/validar-linhas.test.ts`, `packages/db/prisma/ajustes.integration.test.ts`, `apps/worker/src/jobs/questoes-importar.integration.test.ts`.
 
 ## Checks
 

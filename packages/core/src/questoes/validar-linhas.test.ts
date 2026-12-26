@@ -86,8 +86,8 @@ describe('validarLinhasQuestoes', () => {
     ['ativo fora de sim e não', certoErrado('Q1', { ativo: 'nao' }), 'ativo'],
     ['grupo_tronco com mais de 80', certoErrado('Q1', { grupo_tronco: 'g'.repeat(81) }), 'grupo_tronco'],
     ['fase com mais de 80', certoErrado('Q1', { fase: 'f'.repeat(81) }), 'fase'],
-    ['caderno com mais de 160', certoErrado('Q1', { caderno: 'c'.repeat(161) }), 'caderno'],
-    ['questao_fonte com mais de 40', certoErrado('Q1', { questao_fonte: 'q'.repeat(41) }), 'questao_fonte'],
+    ['caderno com mais de 255', certoErrado('Q1', { caderno: 'c'.repeat(256) }), 'caderno'],
+    ['questao_fonte com mais de 80', certoErrado('Q1', { questao_fonte: 'q'.repeat(81) }), 'questao_fonte'],
     ['numero_item com mais de 24', certoErrado('Q1', { numero_item: 'n'.repeat(25) }), 'numero_item'],
     ['status_triagem com mais de 64', certoErrado('Q1', { status_triagem: 's'.repeat(65) }), 'status_triagem'],
     ['status_vigencia com mais de 64', certoErrado('Q1', { status_vigencia: 's'.repeat(65) }), 'status_vigencia'],
@@ -196,13 +196,30 @@ describe('validarLinhasQuestoes', () => {
     ['disciplina com mais de 64', discursiva('D1', { disciplina: 'd'.repeat(65) }), 'disciplina'],
     ['tipo de tarefa com mais de 80', discursiva('D1', { tipo_tarefa: 't'.repeat(81) }), 'tipo_tarefa'],
     ['idioma com mais de 24', discursiva('D1', { idioma_resposta: 'i'.repeat(25) }), 'idioma_resposta'],
-    ['limite oficial com mais de 120', discursiva('D1', { limite_oficial: 'l'.repeat(121) }), 'limite_oficial'],
+    ['limite oficial com mais de 255', discursiva('D1', { limite_oficial: 'l'.repeat(256) }), 'limite_oficial'],
   ])('IMPQ-28 recusa a discursiva %s', (_caso, valores, colunaEsperada) => {
     expect(coluna(valores)).toBe(colunaEsperada);
   });
 
   it('IMPQ-28 recusa o JSON inválido com o motivo fixo, sem trecho do texto', () => {
     expect(recusa(discursiva('D1', { rubrica_analitica_nc: '[{"segredo": ' }))).toEqual(['rubrica_analitica_nc', 'JSON inválido']);
+  });
+
+  it('IMPQ-12 recusa o escape \\u0000 dentro do JSON da discursiva com o motivo "Caractere nulo no texto"', () => {
+    expect(recusa(discursiva('D1', { rubrica_analitica_nc: '[{"q":"a\\u0000b"}]' }))).toEqual(['rubrica_analitica_nc', 'Caractere nulo no texto']);
+    expect(recusa(discursiva('D1', { avaliacao_linguistica_banca: '{"a\\u0000":"b"}' }))).toEqual(['avaliacao_linguistica_banca', 'Caractere nulo no texto']);
+  });
+
+  it('IMPQ-28 recusa como JSON inválido o surrogate sem par, que o jsonb não aceita', () => {
+    expect(recusa(discursiva('D1', { avaliacao_linguistica_banca: '{"a":"\\ud800"}' }))).toEqual(['avaliacao_linguistica_banca', 'JSON inválido']);
+    expect(recusa(discursiva('D1', { cinco_versoes_ancora: '["\\udc00",2,3,4,5]' }))).toEqual(['cinco_versoes_ancora', 'JSON inválido']);
+    expect(validar(discursiva('D1', { cinco_versoes_ancora: '["\\ud83d\\ude00",2,3,4,5]' })).recusadas).toEqual([]);
+  });
+
+  it('IMPQ-32 aceita 80 caracteres em questao_fonte e 255 em caderno e em limite_oficial', () => {
+    const { validas, recusadas } = validar(discursiva('D1', { questao_fonte: 'q'.repeat(80), caderno: 'c'.repeat(255), limite_oficial: 'l'.repeat(255) }));
+    expect(recusadas).toEqual([]);
+    expect(validas[0]).toMatchObject({ questao_fonte: 'q'.repeat(80), caderno: 'c'.repeat(255), limite_oficial: 'l'.repeat(255) });
   });
 
   it('IMPQ-28 recusa valor_pontos fora de 0 a 999,99 com ponto e até 2 casas', () => {

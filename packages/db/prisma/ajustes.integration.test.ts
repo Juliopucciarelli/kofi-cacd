@@ -181,6 +181,19 @@ describe('discursivas em questoes', () => {
     ).toEqual([]);
   });
 
+  it('IMPQ-32 aceita até 80 caracteres em questao_fonte e até 255 em caderno e em limite_oficial', async () => {
+    const tamanhos = await linhas<{ nome: string; tamanho: number }>(
+      `SELECT column_name AS nome, character_maximum_length AS tamanho FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'questoes' AND column_name IN ('questao_fonte', 'caderno', 'limite_oficial')
+        ORDER BY column_name`,
+    );
+    expect(tamanhos).toEqual([
+      { nome: 'caderno', tamanho: 255 },
+      { nome: 'limite_oficial', tamanho: 255 },
+      { nome: 'questao_fonte', tamanho: 80 },
+    ]);
+  });
+
   it('IMPQ-31 liga cada correção de discursivas_submissoes a uma questão de questoes', async () => {
     const [fk] = await linhas<{ coluna: string; tabela: string }>(
       `SELECT a.attname AS coluna, c.confrelid::regclass::text AS tabela

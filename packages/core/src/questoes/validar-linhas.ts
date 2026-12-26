@@ -84,15 +84,15 @@ const COLUNAS_DISCURSIVA = [
 const LIMITE_DA_COLUNA: Record<string, number> = {
   grupo_tronco: 80,
   fase: 80,
-  caderno: 160,
-  questao_fonte: 40,
+  caderno: 255,
+  questao_fonte: 80,
   numero_item: 24,
   status_triagem: 64,
   status_vigencia: 64,
   disciplina: 64,
   tipo_tarefa: 80,
   idioma_resposta: 24,
-  limite_oficial: 120,
+  limite_oficial: 255,
 };
 
 const IDIOMA_PADRAO = 'pt-BR';
@@ -130,6 +130,30 @@ function lerJson(valor: string): { lido: unknown } | null {
   } catch {
     return null;
   }
+}
+
+const SURROGATE_SEM_PAR = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+/**
+ * O que o `jsonb` do Postgres recusa e o `JSON.parse` aceita, numa chave ou num texto do valor lido:
+ * o escape `\u0000` e um surrogate sem par (IMPQ-07: a linha é recusada, e o pacote não falha).
+ */
+function textoQueOJsonbRecusa(valor: unknown): string | null {
+  const textos: string[] = [];
+  const juntar = (item: unknown): void => {
+    if (typeof item === 'string') textos.push(item);
+    else if (Array.isArray(item)) item.forEach(juntar);
+    else if (typeof item === 'object' && item !== null) {
+      for (const [chave, filho] of Object.entries(item)) {
+        textos.push(chave);
+        juntar(filho);
+      }
+    }
+  };
+  juntar(valor);
+  if (textos.some((texto) => texto.includes('\u0000'))) return 'Caractere nulo no texto';
+  if (textos.some((texto) => SURROGATE_SEM_PAR.test(texto))) return 'JSON inválido';
+  return null;
 }
 
 const ehObjeto = (valor: unknown): boolean => typeof valor === 'object' && valor !== null && !Array.isArray(valor);
@@ -211,6 +235,8 @@ function erroDoTipo(valores: Valores): Erro | null {
   for (const { coluna, confere, motivo } of JSONS_DA_DISCURSIVA) {
     const lido = lerJson(limpo(valores[coluna]));
     if (lido === null) return [coluna, limpo(valores[coluna]) === '' ? motivo : 'JSON inválido'];
+    const problema = textoQueOJsonbRecusa(lido.lido);
+    if (problema) return [coluna, problema];
     if (!confere(lido.lido)) return [coluna, motivo];
   }
   const pontos = limpo(valores.valor_pontos);

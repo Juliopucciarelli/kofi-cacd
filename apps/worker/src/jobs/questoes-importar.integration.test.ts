@@ -190,6 +190,37 @@ describe('job questoes.importar', () => {
     });
   });
 
+  it('IMPQ-07 a discursiva com JSON que o jsonb recusa (\\u0000, surrogate sem par) é recusada e as válidas são gravadas', async () => {
+    const id = await confirmar(
+      csv([
+        certoErrado('Q1'),
+        discursiva('D1', { rubrica_analitica_nc: '[{"q":"a\\u0000b"}]' }),
+        discursiva('D2', { avaliacao_linguistica_banca: '{"a":"\\ud800"}' }),
+      ]),
+    );
+    await importarQuestoes({ importacaoId: id });
+    expect((await obterPrisma().questoes.findMany({ where: { concurso_id: concursoId } })).map(({ codigo }) => codigo)).toEqual(['Q1']);
+    expect(await importacao(id)).toMatchObject({
+      status: 'concluida',
+      linhas_inseridas: 1,
+      linhas_erro: 2,
+      log_erros_json: [
+        { linha: 3, coluna: 'rubrica_analitica_nc', motivo: 'Caractere nulo no texto' },
+        // o padrão de resposta de D1 tem duas linhas, então D2 começa na linha 5 do arquivo
+        { linha: 5, coluna: 'avaliacao_linguistica_banca', motivo: 'JSON inválido' },
+      ],
+    });
+  });
+
+  it('IMPQ-32 grava a questão com questao_fonte de 80 caracteres e caderno e limite_oficial de 255', async () => {
+    const id = await confirmar(
+      csv([discursiva('D1', { questao_fonte: 'q'.repeat(80), caderno: 'c'.repeat(255), limite_oficial: 'l'.repeat(255) }), certoErrado('Q1', { caderno: 'c'.repeat(255) })]),
+    );
+    await importarQuestoes({ importacaoId: id });
+    expect(await questao('D1')).toMatchObject({ questao_fonte: 'q'.repeat(80), caderno: 'c'.repeat(255), limite_oficial: 'l'.repeat(255) });
+    expect(await questao('Q1')).toMatchObject({ caderno: 'c'.repeat(255) });
+  });
+
   it('IMPQ-11 liga a questão aos subtópicos do arquivo, o primeiro como principal, e numa questão existente deixa só os do arquivo', async () => {
     await importarQuestoes({ importacaoId: await confirmar(csv([certoErrado('Q1', { assuntos_codigos: 'S2;S1' })])) });
     const vinculos = async () =>

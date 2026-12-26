@@ -808,8 +808,8 @@ model questoes {
   categoria_origem            categoria_origem_questao
   ano                         Int?                     @db.SmallInt
   fase                        String?                  @db.VarChar(80)
-  caderno                     String?                  @db.VarChar(160)
-  questao_fonte               String?                  @db.VarChar(40)
+  caderno                     String?                  @db.VarChar(255)
+  questao_fonte               String?                  @db.VarChar(80)
   numero_item                 String?                  @db.VarChar(24)
   tipo                        tipo_questao
   texto_base                  String?
@@ -823,7 +823,7 @@ model questoes {
   disciplina                  String?                  @db.VarChar(64)
   tipo_tarefa                 String?                  @db.VarChar(80)
   idioma_resposta             String?                  @db.VarChar(24)
-  limite_oficial              String?                  @db.VarChar(120)
+  limite_oficial              String?                  @db.VarChar(255)
   valor_pontos                Decimal?                 @db.Decimal(5, 2)
   nota_atualizacao_2026       String?
   rubrica_analitica_nc        Json?

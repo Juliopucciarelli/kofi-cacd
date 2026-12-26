@@ -53,7 +53,7 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 | Valores `sim` e `não` | `exclusiva_simulado`, `anulada` e `ativo` vazios ficam `não`, `não` e `sim`, os padrões da tabela | Os arquivos da carga sempre preenchem essas colunas; o padrão vale para arquivos menores | y - Q9: o dono aceitou as colunas opcionais com os padrões do banco |
 | Colunas obrigatórias e opcionais da discursiva | Obrigatórias numa discursiva: `padrao_resposta`, `disciplina`, `tipo_tarefa`, `rubrica_analitica_nc` (lista JSON com ao menos um quesito), `avaliacao_linguistica_banca` (objeto JSON) e `cinco_versoes_ancora` (lista JSON de 5). Opcionais: `idioma_resposta` (vazio fica `pt-BR`), `limite_oficial`, `valor_pontos` e `nota_atualizacao_2026`. Numa objetiva, essas colunas vêm vazias | A correção por IA (`036b`) precisa de rubrica, avaliação e âncoras; idioma, limite, pontos e nota têm padrão ou são só informativos | y - Q24 |
 | `versao` da discursiva | Não sobe na reimportação: a discursiva não tem gabarito, e a `versao` só sobe com troca de gabarito | Leitura literal da Q10 | y - Q25 |
-| Conversão das 447 | `id_questao` → `codigo`; `CESPE/UnB` → `CEBRASPE`; `rotulo_questao` → `questao_fonte`; `valor_pontos_original` → `valor_pontos`; `subcodigo_atlas_principal` e os secundários → `assuntos_codigos`, o principal primeiro e cada código uma vez (uma das 447 repete um código na lista; todos são subtópicos de nível 3 do CACD na `kofi`, conferido em 2026-12-24); `enunciado_oficial_verbatim` → `enunciado`; o texto da âncora 1 → `padrao_resposta` (Q21); `cacd_oficial`, `nuclear_direta` (Q23); um arquivo só, com o cabeçalho comum mais as colunas da discursiva | Os campos do JSON que já têm coluna em `questoes` usam a coluna dela | y - Q26 |
+| Conversão das 447 | `id_questao` → `codigo`; `CESPE/UnB` → `CEBRASPE`; `rotulo_questao` → `questao_fonte`; `valor_pontos_original` → `valor_pontos`; `subcodigo_atlas_principal` e os secundários → `assuntos_codigos`, o principal primeiro e cada código uma vez (uma das 447 repete um código na lista; todos são subtópicos de nível 3 do CACD na `kofi`, conferido em 2026-12-24); `enunciado_oficial_verbatim` → `enunciado`; o texto da âncora 1 → `padrao_resposta` (Q21); `cacd_oficial`, `nuclear_direta` (Q23); `anulada` `sim` só em `CACD_2026_ING_Q2`, que o rótulo diz anulada (Q31); um arquivo só, com o cabeçalho comum mais as colunas da discursiva | Os campos do JSON que já têm coluna em `questoes` usam a coluna dela | y - Q26 |
 | Conversão das inéditas | Os 3 arquivos convertidos saem com o mesmo cabeçalho (as colunas do CSV das oficiais mais `alternativas_me`, `grupo_tronco` e `ancoragem_obra_ou_norma`); a `classificacao` das inéditas vem do `Mecanismo_Alvo`: M0, M1 e M2 → `nuclear_direta`; M3, M4 e M4B → `aprofundamento`; M5 (confusão com categorias vizinhas) → `fronteira_transversal`; banca `KOFI`, `categoria_origem` `inedita`, sem edital | O mecanismo diz se o item cobra o núcleo, vai além dele ou mistura com tema vizinho, que é o que a classificação separa; reimportar com a classificação editorial corrige depois | y - Q14 delegated |
 
 **Open questions:** none - all resolved or logged above.
@@ -89,6 +89,10 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 - Q27 Mudar o teste BASE-12 para esperar só o que a migration das discursivas remove (achado R5 da revisão): "Pode mudar (Recommended)" - criterion IMPQ-31
 - Q28 Reimportação que troca o tipo de uma questão existente (achado R9): "Aceitar e auditar" - criteria IMPQ-10, IMPQ-24
 - Q29 Caractere nulo numa célula (achado R14): "Sim, recusar a linha (Recommended)" - criterion IMPQ-12
+- Q30 Na validação, 15 das 447 discursivas passam do tamanho da coluna (`limite_oficial` até 151 caracteres, contra 120; o rótulo que vai para `questao_fonte` até 57, contra 40): "Ampliar colunas (Recommended)" - criterion IMPQ-32; check C2 em tasks.md
+- Q31 `CACD_2026_ING_Q2` diz no rótulo que foi oficialmente anulada, sem campo de anulação no JSON: "Sim, anulada (Recommended)" - Assumptions (conversão das 447); check C2 em tasks.md
+- Q32 Trocar nos testes de limite o valor recusado de 41 para 81 e de 121 para 256 caracteres: "Pode trocar (Recommended)" - criterion IMPQ-32
+- Q33 Na validação dos convertidos, 161 questões oficiais (142 certo/errado, 19 de múltipla escolha) trazem `caderno` acima de 160 caracteres (até 185); a opção dizia "caderno vira VARCHAR(255) nas bases kofi_test e kofi, dentro do IMPQ-32; o teste de limite passa a recusar 256 em vez de 161": "Ampliar para 255 (Recommended)" - criterion IMPQ-32; check C1 em tasks.md
 
 ## User Stories
 
@@ -127,6 +131,7 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 25. **IMPQ-29** IF uma linha certo/errado ou de múltipla escolha traz preenchida uma coluna só de discursiva (`padrao_resposta`, `disciplina`, `tipo_tarefa`, `idioma_resposta`, `limite_oficial`, `valor_pontos`, `nota_atualizacao_2026`, `rubrica_analitica_nc`, `avaliacao_linguistica_banca`, `cinco_versoes_ancora`) THEN the system SHALL recusar a linha com essa coluna e o motivo "Coluna só de discursiva".
 26. **IMPQ-30** WHEN a prévia, a confirmação ou a última importação respondem, ou a tela `/admin/questoes` é montada THEN the system SHALL não incluir `padrao_resposta`, `rubrica_analitica_nc`, `avaliacao_linguistica_banca` nem `cinco_versoes_ancora` de nenhuma questão na resposta ou no HTML.
 27. **IMPQ-31** WHEN as migrations desta feature rodam THEN the system SHALL aceitar `discursiva` como tipo de questão, ter em `questoes` as colunas de IMPQ-27, ligar cada correção de `discursivas_submissoes` a uma questão de `questoes` e não ter mais a tabela `discursivas_questoes`.
+28. **IMPQ-32** WHEN as migrations desta feature rodam THEN the system SHALL aceitar em `questoes` até 80 caracteres em `questao_fonte`, até 255 em `caderno` e até 255 em `limite_oficial`, e a validação das linhas SHALL usar esses limites no lugar dos 40 e dos 160 de IMPQ-12 e dos 120 de IMPQ-28 (Q30, Q33).
 
 **Independent Test**: Com o banco de teste vazio e um Raio X mínimo, enviar um CSV de amostra com uma questão de cada um dos três tipos, ver a prévia, confirmar e conferir `questoes` e `questao_assuntos`; enviar de novo e ver tudo igual.
 
@@ -155,7 +160,7 @@ None - a importação lê um arquivo enviado pelo navegador e grava no Postgres 
 | --- | --- |
 | Input validation & bounds | IMPQ-12, IMPQ-13, IMPQ-14, IMPQ-15, IMPQ-17, IMPQ-25, IMPQ-28, IMPQ-29 |
 | Confidentiality | IMPQ-30 (RN-038: padrão de resposta, rubrica e âncoras ficam no servidor) |
-| Schema change | IMPQ-31 (migration nas bases `kofi_test` e `kofi`; as tabelas de discursivas estavam vazias nas duas, conferido em 2026-12-24) |
+| Schema change | IMPQ-31, IMPQ-32 (migration nas bases `kofi_test` e `kofi`; as tabelas de discursivas estavam vazias nas duas, conferido em 2026-12-24) |
 | Failure / partial-failure states | IMPQ-07, IMPQ-16 |
 | Idempotency / retry / duplicate handling | IMPQ-09, IMPQ-20 |
 | Auth boundaries & rate limits | IMPQ-22; limite de taxa N/A because só Admins autenticados chamam as rotas |

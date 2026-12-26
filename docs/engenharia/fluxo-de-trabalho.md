@@ -29,7 +29,7 @@ Ordem, dependências e tamanhos estão em `docs/engenharia/roteiro-onda-1.md`.
 | `req-028a-landing-legal-faq` | REQ-028 (parte P0) | M1 | Adiada (AD-013) |
 | `req-001-login-google-lgpd` | REQ-001 | M1 | Concluída |
 | `req-017a-arvore-carga-edital` | REQ-017 (carga) | M1 | Concluída (C1 feita na `kofi`; ferramenta renomeada para "Raio X", AD-015) |
-| `req-018a-importacao-questoes` | REQ-018 (importação) | M1 | Em execução (spec e tasks aprovadas) |
+| `req-018a-importacao-questoes` | REQ-018 (importação) | M1 | Verificada; falta a carga real na `kofi` (C1); discursivas como tipo de `questoes` (AD-016) |
 | `req-019a-importacao-apostilas` | REQ-019 (apostilas) | M1 | Não iniciada |
 | `req-023a-planos-e-precos` | REQ-023 (preços) | M2 | Não iniciada |
 | `req-011a-modal-destravamento` | REQ-011 (modal) | M2 | Não iniciada |
@@ -39,7 +39,7 @@ Ordem, dependências e tamanhos estão em `docs/engenharia/roteiro-onda-1.md`.
 | `req-006-resolucao-questoes` | REQ-006 | M2 | Não iniciada |
 | `req-007a-raiox-edital` | REQ-007 (Raio-X e bibliografias) | M2 | Não iniciada |
 | `req-007b-livro-vivo` | REQ-007 (leitor) | M2 | Não iniciada |
-| `req-019b-importacao-flashcards-discursivas` | REQ-019 (flashcards e discursivas) | M3 | Não iniciada |
+| `req-019b-importacao-flashcards-discursivas` | REQ-019 (só flashcards; as discursivas entram pela `018a`, AD-016) | M3 | Não iniciada |
 | `req-004a-cronograma-assistente` | REQ-004 (assistente e motor) | M3 | Não iniciada |
 | `req-020a-simulados-montagem` | REQ-020 (montagem) | M3 | Não iniciada |
 | `req-009-simulado-dois-turnos` | REQ-009 | M3 | Não iniciada |

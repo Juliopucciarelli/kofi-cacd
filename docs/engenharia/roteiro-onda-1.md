@@ -55,7 +55,7 @@
 | `req-018a-importacao-questoes` | Importador de 2 passos em lotes de 500, imagens no Bucket | 18 (importação) | 011 | — | Large | 017a |
 | `req-018b-gestao-e-retificacao-questoes` | Edição, anulação, triagem de reportes, recálculo por retificação de gabarito | 18 (gestão) | 023, 026 | — | Large + D | 010b, 010c |
 | `req-019a-importacao-apostilas` | Importação e CRUD das 720 apostilas | 19 (apostilas) | — | — | Large | 017a |
-| `req-019b-importacao-flashcards-discursivas` | Importação dos 6.480 cartões e dos 447 JSONs | 19 (flashcards e discursivas) | — | — | Large | 017a |
+| `req-019b-importacao-flashcards-discursivas` | Importação dos 6.480 cartões (os 447 JSONs das discursivas entram pela `018a`, AD-016) | 19 (flashcards e discursivas) | — | — | Large | 017a |
 | `req-019c-gestao-atualidades` | Importação, edição e publicação de dossiês | 19 e 34 (Admin) | — | — | Large | 017a |
 
 ### 2.4. Estudo
@@ -63,15 +63,15 @@
 | Feature | Entrega | REQ | RN | NFR | Tamanho | Depende de |
 |---|---|---|---|---|---|---|
 | `req-005-base-conhecimento` | `alterarConhecimento` com propagação pai/filhos, transação e eventos | 5 | 010 | 002, 012 | Large | 001, 017a |
-| `req-006-resolucao-questoes` | Responder C/E e ME, gabarito só depois do `POST`, cota Free, entrada no Caderno de Erros, reporte | 6 | 001, 026, 029, 030 | 002, 006, 007, 009 | Large + D | 005, 011a, 018a |
+| `req-006-resolucao-questoes` | Responder C/E e ME (filtrar `tipo`: a discursiva está em `questoes`, AD-016), gabarito só depois do `POST`, cota Free, entrada no Caderno de Erros, reporte | 6 | 001, 026, 029, 030 | 002, 006, 007, 009 | Large + D | 005, 011a, 018a |
 | `req-007a-raiox-edital` | Árvore, busca, filtro, gaveta de 3 abas, bibliografia, incidência | 7 (Raio-X e bibliografias) | 002 | 001, 002, 009 | Large | 005 |
 | `req-007b-livro-vivo` | Leitor, troca de trilha, conclusão de leitura, cota de 8, fingerprint | 7 (leitor) | 001, 029, 030, 042 | 001, 007 | Large + D | 007a, 011a, 019a |
-| `req-008-treino-livre` | 3 caminhos, 2 filtros de veterano, baterias de 10/20/30/50 | 8 | 006, 011, 026, 030 | 002, 007 | Large + D | 004a, 006 |
+| `req-008-treino-livre` | 3 caminhos, 2 filtros de veterano, baterias de 10/20/30/50, só questões objetivas (AD-016) | 8 | 006, 011, 026, 030 | 002, 007 | Large + D | 004a, 006 |
 | `req-032a-meu-caderno` | Notas, grifos com âncora visual, filtros e busca | 32 (Meu Caderno) | 002, 020 | — | Medium | 006, 007b |
 | `req-032b-caderno-erros` | Fila de pendentes, Bateria de Revanche, superado | 32 (Caderno de Erros) | 002, 005, 020 | — | Large + D | 006 |
 | `req-033-flashcards-fsrs` | FSRS puro, revisão por subtópico e fila global de vencidas | 33 | 001, 006 | 012 | Large + D | 005, 011a, 019b |
 | `req-034-atualidades` | Lista, filtros, leitura do dossiê, 1 amostra Free | 34 (aluno) | 001, 006 | — | Large + D | 011a, 019c, 032a |
-| `req-021-alertas-admin` | CRUD, vínculo em lote, disparo | 21 | — | — | Medium | 018a |
+| `req-021-alertas-admin` | CRUD, vínculo em lote, disparo (questões objetivas, AD-016) | 21 | — | — | Medium | 018a |
 | `req-014-alertas-aluno` | Banners na questão, na apostila e no Raio-X; sineta | 14 | — | — | Medium | 006, 007b, 021 |
 
 ### 2.5. Cronograma e Tela Inicial
@@ -87,7 +87,7 @@
 
 | Feature | Entrega | REQ | RN | NFR | Tamanho | Depende de |
 |---|---|---|---|---|---|---|
-| `req-020a-simulados-montagem` | Montagem automática, validação, troca manual, bloqueio após o 1º início, publicação dos `#01` | 20 (montagem) | 011, 031 | 012 | Large + D | 018a |
+| `req-020a-simulados-montagem` | Montagem automática só com questões objetivas (AD-016), validação, troca manual, bloqueio após o 1º início, publicação dos `#01` | 20 (montagem) | 011, 031 | 012 | Large + D | 018a |
 | `req-009-simulado-dois-turnos` | Lista, 2 turnos de 210 min, autosave, fila local, encerramento por job, nota líquida | 9 | 004, 011, 012, 013, 028, 031 | 002, 003, 016 | Complex | 011a, 020a |
 | `req-010a-pos-simulado-resultado` | Nota, mapa de calor, Top 10 lacunas, revisão comentada, sem blur | 10 (resultado) | 005, 013 | 002 | Large + D | 009 |
 | `req-010b-pos-simulado-benchmark` | Média, mediana, percentil, histograma, posição, a partir de 30 concluintes | 10 (benchmark) | 037 | 002, 012 | Large + D | 010a |
@@ -116,8 +116,8 @@
 |---|---|---|---|---|---|---|
 | `req-035a-idiomas-motor-ia` | Cliente Gemini, 4 camadas, Teste de Nível e rodadas em uma frente, cotas, custo registrado | 35 (motor) | 038, 039, 040 | 002, 006, 007, 011 | Complex | 001, 011a |
 | `req-035b-idiomas-frentes-e-relatorio` | As outras 3 frentes, roteamento de tijolos, Lista Viva, `.docx` | 35 (frentes) | 001, 039, 041 | — | Large + D | 035a |
-| `req-036a-discursivas-acervo-redacao` | Lista filtrável, enunciado, editor com contadores | 36 (acervo) | 038 | 007 | Large + D | 011a, 019b |
-| `req-036b-discursivas-correcao-ia` | Correção por rubrica, cota vitalícia de 2, teto mensal, histórico | 36 (correção) | 001, 038, 039 | 002, 006, 007, 011 | Complex | 035a, 036a |
+| `req-036a-discursivas-acervo-redacao` | Lista filtrável das discursivas de `questoes` (AD-016), enunciado, editor com contadores | 36 (acervo) | 038 | 007 | Large + D | 011a, 018a |
+| `req-036b-discursivas-correcao-ia` | Correção pela rubrica e pelas âncoras guardadas em `questoes` (AD-016), cota vitalícia de 2, teto mensal, histórico | 36 (correção) | 001, 038, 039 | 002, 006, 007, 011 | Complex | 035a, 036a |
 
 ### 2.9. P1 (25/01/2027)
 
@@ -245,5 +245,5 @@ Quase todas as perguntas trazem uma recomendação. Se concordarem, basta respon
 
 ## 7. Próximos passos
 
-1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a próxima é a `018a`. A `028a` está adiada (AD-013).
+1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` está verificada e falta a carga real na `kofi` (C1); depois vem a `019a`. A `028a` está adiada (AD-013).
 2. Responder às demais perguntas até a feature de cada uma começar. As mais próximas são a 21 (`000b`), 23 e 24 (`015`) e 11 (`023a`).

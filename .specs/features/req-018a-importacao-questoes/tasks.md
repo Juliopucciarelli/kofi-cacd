@@ -49,7 +49,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
 Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migrations), com o worker rodando
 
 **C2** - Conversão dos arquivos da carga para o formato único (Q7, Q12, Q14, Q21, Q23, Q26): `convertidos_018a/relatorio.txt` lista as linhas e o tamanho de cada arquivo, as 2 questões de múltipla escolha que não converteram, as inéditas por classificação e as 447 discursivas por disciplina; o arquivo das discursivas traz o cabeçalho com `gabarito` vazio (R11), a âncora 1 em `padrao_resposta` e cada subtópico uma vez (IMPQ-13, IMPQ-15, IMPQ-28)
-Proof: o relatório gerado pelo script de conversão fora do repositório, lido pelo dono antes da C1
+Proof: walk feito pelo dono: lê o relatório gerado pelo script de conversão fora do repositório antes da C1
 
 ## Handoff
 
@@ -62,5 +62,6 @@ Proof: o relatório gerado pelo script de conversão fora do repositório, lido 
 - S2: `LinhaRecusada` comum (core e contracts) e o painel da prévia (`_importacao/painel-previa.tsx`, contagens, grupos de totais e recusadas) saem do Raio X; `Totais` fica só com três colunas, que as duas páginas usam.
 - S3: `gravarImportacao` recebe `abrirGravacao(tx)`, que lê o contexto dentro da transação depois da trava e devolve quem grava cada pacote; o Raio X passa por ela sem mudar o comportamento (ARVORE-* verdes). As ações `questoes.importacao_*` entram em `acoes.ts` já na S3, porque a confirmação e o fechamento as gravam; o teste IMPQ-23 fica na S5. O erro da gravação de questões sai sem `cause`, com uma supressão justificada do lint `preserve-caught-error`: o Sentry mandaria a `cause` com o meta do Prisma.
 - S5: `AcompanhamentoDeImportacao` e `TelaImportacao` vão para `_importacao/`; os componentes do Raio X (`acompanhamento-importacao.tsx`, `tela-raiox.tsx`) ficam como embrulhos finos no lugar, então os testes da `017a` não mudam de arquivo nem de asserção. Os contratos da última importação passam a `UltimaImportacaoReq`/`UltimaImportacaoRes` em `contracts/importacao.ts`. Na tela de questões as contagens são "Criadas", "Alteradas", "Mantidas" e "Recusadas".
+- Validate: a prova da C2 era uma frase sem a marca de walk, e o `check_proofs` a rodou como comando (exit 127). Ela passa a dizer "walk", como a C1; o que a C2 confere não muda.
 **Dispatched:** none yet
 **Walked:** none yet

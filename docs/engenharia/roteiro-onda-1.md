@@ -245,5 +245,5 @@ Quase todas as perguntas trazem uma recomendação. Se concordarem, basta respon
 
 ## 7. Próximos passos
 
-1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` está verificada e falta a carga real na `kofi` (C1); depois vem a `019a`. A `028a` está adiada (AD-013).
+1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` está concluída, com a carga real das questões na `kofi` pendente com o dono; a próxima é a `019a`. A `028a` está adiada (AD-013).
 2. Responder às demais perguntas até a feature de cada uma começar. As mais próximas são a 21 (`000b`), 23 e 24 (`015`) e 11 (`023a`).

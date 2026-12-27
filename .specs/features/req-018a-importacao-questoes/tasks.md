@@ -68,4 +68,4 @@ Proof: walk feito pelo dono: lê o relatório gerado pelo script de conversão f
 - S5: `AcompanhamentoDeImportacao` e `TelaImportacao` vão para `_importacao/`; os componentes do Raio X (`acompanhamento-importacao.tsx`, `tela-raiox.tsx`) ficam como embrulhos finos no lugar, então os testes da `017a` não mudam de arquivo nem de asserção. Os contratos da última importação passam a `UltimaImportacaoReq`/`UltimaImportacaoRes` em `contracts/importacao.ts`. Na tela de questões as contagens são "Criadas", "Alteradas", "Mantidas" e "Recusadas".
 - Validate: a prova da C2 era uma frase sem a marca de walk, e o `check_proofs` a rodou como comando (exit 127). Ela passa a dizer "walk", como a C1; o que a C2 confere não muda.
 **Dispatched:** Verifier em 2026-12-26, sobre `681130c` (diff `d294564..681130c`); sem captura, sem sub-agente de telas
-**Walked:** none yet
+**Walked:** C1 e C2 não feitas: em 2026-12-27 a base `kofi` tinha 0 questões e nenhuma importação de questões, e o dono decidiu: "Pule essa verificação e passe para a próxima etapa". A carga real dos 4 arquivos de `convertidos_018a/` fica pendente com o dono.

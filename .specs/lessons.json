@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 5,
+  "next_id": 6,
   "lessons": [
     {
       "id": "L-001",
@@ -76,6 +76,24 @@
       ],
       "created": "2026-12-24T15:22:22Z",
       "last_seen": "2026-12-24T15:22:22Z"
+    },
+    {
+      "id": "L-005",
+      "key": "ac_gap::validacao de uma celula json que vai para jsonb confere o que o postgres recusa e o json parse aceita escape u0000 surrogate sem par e recusa a linha senao um pacote inteiro falha e todo limite de coluna e conferido contra a carga real antes de aprovar a spec",
+      "text": "Validação de uma célula JSON que vai para jsonb confere o que o Postgres recusa e o JSON.parse aceita (escape \\u0000, surrogate sem par) e recusa a linha, senão um pacote inteiro falha; e todo limite de coluna é conferido contra a carga real antes de aprovar a spec.",
+      "signal": "ac_gap",
+      "scope": "packages/core validação de importação; colunas jsonb",
+      "status": "candidate",
+      "features": [
+        "req-018a-importacao-questoes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1 / IMPQ-07 (packages/core validação de importação; colunas jsonb)"
+      ],
+      "created": "2026-12-26T23:57:01Z",
+      "last_seen": "2026-12-26T23:57:01Z"
     }
   ]
 }

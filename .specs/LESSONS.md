@@ -38,6 +38,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ARVORE-29 (verification.md achado 2) (front upload de arquivo)
 - last seen: 2026-12-24T15:22:22Z
 
+### L-005 - Validação de uma célula JSON que vai para jsonb confere o que o Postgres recusa e o JSON.parse aceita (escape \u0000, surrogate sem par) e recusa a linha, senão um pacote inteiro falha; e todo limite de coluna é conferido contra a carga real antes de aprovar a spec.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `packages/core validação de importação; colunas jsonb` · harmful: 0
+- features: req-018a-importacao-questoes
+- evidence: verification.md finding 1 / IMPQ-07 (packages/core validação de importação; colunas jsonb)
+- last seen: 2026-12-26T23:57:01Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

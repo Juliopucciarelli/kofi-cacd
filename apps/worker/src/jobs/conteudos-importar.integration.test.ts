@@ -95,6 +95,43 @@ describe('job conteudos.importar', () => {
     });
   });
 
+  it('CONTEUDO-10 a apostila que já existe com outro Markdown troca título, Markdown e duração, soma 1 à versão e mantém status, amostra_free e vínculo', async () => {
+    await importar([iniciante('S3', '# Antes\n\nTexto curto.')]);
+    const prisma = obterPrisma();
+    const [antes] = await apostilas();
+    await prisma.conteudos.update({ where: { id: antes?.id }, data: { status: 'arquivado', amostra_free: true, versao: 4 } });
+
+    const novo = `# Depois\n\n${'palavra '.repeat(1500)}`;
+    const id = await importar([iniciante('S3', novo)]);
+
+    const [depois] = await apostilas();
+    expect(depois).toMatchObject({ id: antes?.id, titulo: 'Depois', corpo_md: novo, duracao_estimada_min: 10, versao: 5, status: 'arquivado', amostra_free: true });
+    expect(depois?.updated_at.getTime()).toBeGreaterThan(antes?.updated_at.getTime() ?? Infinity);
+    expect(depois?.conteudo_assuntos.map(({ assunto_id }) => assunto_id)).toEqual([subtopicoIds.S3]);
+    expect(await resultado(id)).toMatchObject({ linhas_inseridas: 0, linhas_atualizadas: 1, linhas_mantidas: 0 });
+  });
+
+  it('CONTEUDO-11 a apostila que já existe com o mesmo Markdown não muda nada, nem o updated_at, e conta como mantida', async () => {
+    await importar([avancada('S4', '# Igual\n\nTexto.')]);
+    const [antes] = await apostilas();
+
+    const id = await importar([avancada('S4', '\uFEFF# Igual\n\nTexto.')]);
+
+    expect(await apostilas()).toEqual([antes]);
+    expect(await resultado(id)).toMatchObject({ status: 'concluida', linhas_inseridas: 0, linhas_atualizadas: 0, linhas_mantidas: 1 });
+  });
+
+  it('CONTEUDO-12 as apostilas do concurso que não vieram no envio ficam sem nenhuma alteração', async () => {
+    await importar([iniciante('S5'), avancada('S5'), iniciante('S6')]);
+    const antes = await apostilas();
+
+    await importar([iniciante('S6', '# Nova versão da S6')]);
+
+    const depois = await apostilas();
+    expect(depois.filter(({ codigo }) => codigo !== 'S6-INICIANTE')).toEqual(antes.filter(({ codigo }) => codigo !== 'S6-INICIANTE'));
+    expect(depois.map(({ codigo }) => codigo)).toEqual(['S5-AVANCADO', 'S5-INICIANTE', 'S6-INICIANTE']);
+  });
+
   it('CONTEUDO-02 o job valida contra o Raio X de quando roda: um subtópico removido depois da confirmação vira recusa', async () => {
     const id = await confirmar([iniciante('S1'), iniciante('S2')]);
     await obterPrisma().assuntos.delete({ where: { id: subtopicoIds.S2 } });

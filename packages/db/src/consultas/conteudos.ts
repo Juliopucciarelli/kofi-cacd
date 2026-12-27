@@ -21,43 +21,51 @@ export async function listarApostilasParaComparar(concursoId: string, codigos: r
 type Contagens = { criados: number; alterados: number; mantidos: number; recusados: number };
 
 /**
- * Grava um pacote: insere as apostilas que o concurso ainda não tem, publicadas e na versão 1, e liga cada
- * uma ao subtópico do nome, relido na transação (CONTEUDO-09, N2). Devolve quantas inseriu.
+ * Grava um pacote numa instrução só, que classifica cada apostila no próprio banco (review R5): a que o
+ * concurso não tem é inserida publicada, na versão 1, e ligada ao subtópico do nome, relido na transação
+ * (CONTEUDO-09, N2); a que existe com outro Markdown troca título, Markdown e duração e soma 1 à versão,
+ * sem tocar em status, `amostra_free` e vínculo (CONTEUDO-10); a de Markdown igual não é escrita, nem o
+ * `updated_at` (CONTEUDO-11). A trava de linha do Postgres ordena esta escrita e a do CRUD.
  */
 async function gravarApostilasEmPacote(
   tx: Prisma.TransactionClient,
   concursoId: string,
   pacote: readonly ApostilaDaImportacao[],
   subtopicoIdPorCodigo: ReadonlyMap<string, string>,
-): Promise<number> {
+): Promise<{ criadas: number; alteradas: number }> {
   const subtopicoDe = (apostila: ApostilaDaImportacao): string => {
     const id = subtopicoIdPorCodigo.get(apostila.subtopicoCodigo);
     if (id === undefined) throw new Error(`o subtópico ${apostila.subtopicoCodigo} saiu do Raio X durante a importação`);
     return id;
   };
-  const inseridas = await tx.conteudos.createManyAndReturn({
-    data: pacote.map((apostila) => ({
-      id: gerarId(),
-      concurso_id: concursoId,
-      codigo: apostila.codigo,
-      titulo: apostila.titulo,
-      trilha: apostila.trilha,
-      duracao_estimada_min: apostila.duracaoMin,
-      corpo_md: apostila.corpoMd,
-      status: 'publicado' as const,
-      versao: 1,
-    })),
-    skipDuplicates: true,
-    select: { id: true, codigo: true },
-  });
+  const gravadas = await tx.$queryRaw<{ id: string; codigo: string; inserida: boolean }[]>`
+    INSERT INTO conteudos (id, concurso_id, codigo, titulo, trilha, duracao_estimada_min, corpo_md, status, versao)
+    SELECT d.id, ${concursoId}::uuid, d.codigo, d.titulo, d.trilha::trilha_estudo, d.duracao, d.corpo, 'publicado', 1
+      FROM unnest(
+        ${pacote.map(() => gerarId())}::uuid[],
+        ${pacote.map(({ codigo }) => codigo)}::text[],
+        ${pacote.map(({ titulo }) => titulo)}::text[],
+        ${pacote.map(({ trilha }) => trilha)}::text[],
+        ${pacote.map(({ duracaoMin }) => duracaoMin)}::int[],
+        ${pacote.map(({ corpoMd }) => corpoMd)}::text[]
+      ) AS d(id, codigo, titulo, trilha, duracao, corpo)
+    ON CONFLICT (concurso_id, codigo) DO UPDATE
+      SET titulo = EXCLUDED.titulo,
+          corpo_md = EXCLUDED.corpo_md,
+          duracao_estimada_min = EXCLUDED.duracao_estimada_min,
+          versao = conteudos.versao + 1,
+          updated_at = now()
+      WHERE conteudos.corpo_md IS DISTINCT FROM EXCLUDED.corpo_md
+    RETURNING id::text AS id, codigo, (xmax = 0) AS inserida`;
   const porCodigo = new Map(pacote.map((apostila) => [apostila.codigo, apostila]));
+  const inseridas = gravadas.filter(({ inserida }) => inserida);
   await tx.conteudo_assuntos.createMany({
     data: inseridas.flatMap(({ id, codigo }) => {
       const apostila = porCodigo.get(codigo);
       return apostila ? [{ conteudo_id: id, assunto_id: subtopicoDe(apostila) }] : [];
     }),
   });
-  return inseridas.length;
+  return { criadas: inseridas.length, alteradas: gravadas.length - inseridas.length };
 }
 
 /**
@@ -82,9 +90,10 @@ export async function gravarImportacaoApostilas(
         const subtopicos = await tx.assuntos.findMany({ where: { concurso_id: importacao.concursoId, nivel_arvore: 3 }, select: { id: true, codigo: true } });
         const subtopicoIdPorCodigo = new Map(subtopicos.map(({ id, codigo }) => [codigo, id]));
         return async (pacote) => {
-          const criadas = await gravarApostilasEmPacote(tx, importacao.concursoId, pacote, subtopicoIdPorCodigo);
+          const { criadas, alteradas } = await gravarApostilasEmPacote(tx, importacao.concursoId, pacote, subtopicoIdPorCodigo);
           contagens.criados += criadas;
-          contagens.mantidos += pacote.length - criadas;
+          contagens.alterados += alteradas;
+          contagens.mantidos += pacote.length - criadas - alteradas;
         };
       },
       aoAvancar,

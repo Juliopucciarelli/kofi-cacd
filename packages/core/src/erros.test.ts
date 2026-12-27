@@ -19,6 +19,7 @@ describe('ErroDominio', () => {
       'entrada_invalida',
       'erro_interno',
       'falha_envio_email',
+      'importacao_apostilas_em_andamento',
       'importacao_em_andamento',
       'limite_excedido',
       'link_invalido',

@@ -19,7 +19,7 @@ export async function importarApostilas({ importacaoId }: DadosImportacao): Prom
 }
 
 /** Fila conteudos.importar, com as tentativas de toda importação (CONTEUDO-13). */
-const JOB_IMPORTAR_APOSTILAS = {
+export const JOB_IMPORTAR_APOSTILAS = {
   fila: FILA_IMPORTAR_APOSTILAS,
   executar: importarApostilas,
   ...TENTATIVAS_IMPORTACAO,

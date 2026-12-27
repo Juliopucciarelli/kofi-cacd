@@ -11,7 +11,7 @@ export function iniciarImportacaoApostilas(
   databaseUrl: string,
 ): Promise<ConfirmacaoImportacaoRes> {
   return iniciarImportacao(
-    { tipo: 'conteudos', fila: FILA_IMPORTAR_APOSTILAS, ler: lerConteudoGuardado },
+    { tipo: 'conteudos', fila: FILA_IMPORTAR_APOSTILAS, ler: lerConteudoGuardado, erroEmAndamento: 'importacao_apostilas_em_andamento' },
     { concursoId, arquivoNome: `${arquivos.length.toLocaleString('pt-BR')} arquivos .md`, conteudo: JSON.stringify(arquivos), adminId, ip },
     databaseUrl,
   );

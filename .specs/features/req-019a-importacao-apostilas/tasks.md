@@ -33,7 +33,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - ações `conteudos.importacao_*` em `core/auditoria/acoes.ts` (a confirmação e o fechamento as gravam; o teste CONTEUDO-23 fica na S7).
 
   Gate also runs: os testes ARVORE-* e IMPQ-* listados acima, `apps/worker/src/fila.integration.test.ts`, `packages/core/src/auditoria/acoes.test.ts`.
-- [ ] **S4** Reimportação segura, falha e concorrência: alteradas com `versao + 1`, iguais sem toque, apostilas fora do envio intactas, tudo ou nada e o 409 - CONTEUDO-10, CONTEUDO-11, CONTEUDO-12, CONTEUDO-13, CONTEUDO-14
+- [x] **S4** Reimportação segura, falha e concorrência: alteradas com `versao + 1`, iguais sem toque, apostilas fora do envio intactas, tudo ou nada e o 409 - CONTEUDO-10, CONTEUDO-11, CONTEUDO-12, CONTEUDO-13, CONTEUDO-14
   Where: o `DO UPDATE ... WHERE corpo_md IS DISTINCT FROM` em `gravarImportacaoApostilas`; `aoEsgotar` do job de apostilas; `importacao_apostilas_em_andamento` em `core/erros.ts` e `erroEmAndamento` em `TipoDeImportacao`.
 
   Gate also runs: os testes ARVORE-* e IMPQ-* listados acima.
@@ -59,5 +59,6 @@ Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migra
 - S2: os testes da rota da prévia da S1 passaram a usar um concurso com subtópicos (`criarConcursoComSubtopicos`), porque a regra de CONTEUDO-04 recusaria os arquivos; as asserções não mudaram. A duração pelas palavras fica para a S3, com CONTEUDO-09, que a grava.
 - S3: o dono aprovou acrescentar `duracaoMin: 5` ao valor esperado do teste CONTEUDO-05 de `ler-apostila.test.ts`, que passa a devolver a duração: "Pode acrescentar (Recommended)".
 - S3: o pacote só insere (`createManyAndReturn` com `skipDuplicates`); a que já existe conta como mantida. O `INSERT ... ON CONFLICT DO UPDATE` de design.md entra na S4, com CONTEUDO-10 e CONTEUDO-11. O relançamento do erro sem o conteúdo sai de `questoes.ts` para `erroSemConteudo` em `importacoes.ts`, usado pelas questões e pelas apostilas, e a rota da última importação vira `rotaDaUltimaImportacao(tipo)` para questões e apostilas: o `jscpd` acusava as duas cópias. `ArquivoRecusadoRes` mora em `contracts/importacao.ts`, porque `UltimaImportacaoRes` o usa.
+- S4: o pacote vira um só `INSERT ... SELECT FROM unnest(...) ON CONFLICT (concurso_id, codigo) DO UPDATE ... WHERE corpo_md IS DISTINCT FROM EXCLUDED.corpo_md RETURNING (xmax = 0)`; o vínculo com o subtópico nasce só para as inseridas. O 409 com texto próprio vem de `TipoDeImportacao.erroEmAndamento` (padrão `importacao_em_andamento`, as apostilas passam `importacao_apostilas_em_andamento`). `JOB_IMPORTAR_APOSTILAS` volta a ser exportado, porque o teste da falha o usa. O dono aprovou acrescentar o código novo à lista de BASE-40 em `erros.test.ts`: "Pode acrescentar (Recommended)".
 **Dispatched:** none
 **Walked:** none

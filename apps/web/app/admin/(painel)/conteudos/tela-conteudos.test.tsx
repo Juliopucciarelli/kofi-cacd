@@ -11,7 +11,7 @@ const CONCURSO = '01900000-0000-7000-8000-000000000001';
 afterEach(cleanup);
 
 /** A tela com a última importação de apostilas dada. */
-function abrirTela(status: 'em_andamento' | 'concluida', pacotesProcessados: number) {
+function abrirTela(status: 'em_andamento' | 'concluida' | 'falhou', pacotesProcessados: number) {
   const ultima = {
     importacao: {
       id: '01900000-0000-7000-8000-0000000000cc',
@@ -45,5 +45,12 @@ describe('tela de conteúdos', () => {
     expect(within(secao).getByText(/Bia Admin/)).toBeTruthy();
     const total = (rotulo: string) => within(secao).getByText(rotulo).nextElementSibling?.textContent;
     expect(['Criadas', 'Alteradas', 'Mantidas', 'Recusadas'].map(total)).toEqual(['352', '4', '1', '3']);
+  });
+
+  it('CONTEUDO-13 a importação que falhou aparece como "Falhou", sem andamento e sem contagens', () => {
+    const secao = abrirTela('falhou', 2);
+    expect(within(secao).getByText('Falhou')).toBeTruthy();
+    expect(within(secao).queryByText(/pacotes de 50 apostilas/)).toBeNull();
+    expect(within(secao).queryByText('Criadas')).toBeNull();
   });
 });

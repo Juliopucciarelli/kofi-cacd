@@ -1,4 +1,4 @@
-import { ErroDominio, type Leitura } from '@kofi/core';
+import { type CodigoErro, ErroDominio, type Leitura } from '@kofi/core';
 import type { ConfirmacaoImportacaoRes, ImportacaoReq } from '@kofi/contracts';
 import { criarImportacao, marcarImportacaoFalhou } from '@kofi/db';
 import { enviarJob } from '@kofi/integracoes';
@@ -9,6 +9,8 @@ export interface TipoDeImportacao {
   tipo: 'assuntos' | 'questoes' | 'conteudos';
   fila: string;
   ler: (conteudo: string) => Leitura<unknown>;
+  /** O erro quando já há outra em andamento no concurso; o padrão é `importacao_em_andamento` (ARVORE-20, IMPQ-20, CONTEUDO-14). */
+  erroEmAndamento?: CodigoErro;
 }
 
 /**
@@ -18,7 +20,7 @@ export interface TipoDeImportacao {
  * IMPQ-20); se o job não sai, a importação fecha como "falhou" (ARVORE-16, IMPQ-16).
  */
 export async function iniciarImportacao(
-  { tipo, fila, ler }: TipoDeImportacao,
+  { tipo, fila, ler, erroEmAndamento = 'importacao_em_andamento' }: TipoDeImportacao,
   pedido: ImportacaoReq & { adminId: string; ip: string | null },
   databaseUrl: string,
 ): Promise<ConfirmacaoImportacaoRes> {
@@ -35,7 +37,7 @@ export async function iniciarImportacao(
     ip: pedido.ip,
     tipo,
   });
-  if (id === null) throw new ErroDominio('importacao_em_andamento');
+  if (id === null) throw new ErroDominio(erroEmAndamento);
   try {
     await enviarJob(databaseUrl, fila, { importacaoId: id });
   } catch (erro) {

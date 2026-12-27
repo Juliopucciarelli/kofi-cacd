@@ -31,6 +31,7 @@ export const MENSAGENS = {
   nao_encontrado: daApi('nao_encontrado'),
   sessao_outro_dispositivo: daApi('sessao_outro_dispositivo'),
   importacao_em_andamento: daApi('importacao_em_andamento'),
+  importacao_apostilas_em_andamento: daApi('importacao_apostilas_em_andamento'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;

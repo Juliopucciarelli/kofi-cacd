@@ -2,7 +2,7 @@ import { type AnaliseQuestoes, pacotesDeQuestoes, type QuestaoDaImportacao, type
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
 import { registrarAuditoria } from './auditoria.js';
-import { gravarImportacao } from './importacoes.js';
+import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 
 /** O que a gravação lê dentro da transação, depois da trava (R1, R2): os ids pelos códigos do arquivo. */
 interface ContextoGravacao {
@@ -143,12 +143,8 @@ export async function gravarImportacaoQuestoes(
       aoAvancar,
     });
   } catch (erro) {
-    // As mensagens desta camada (subtópico que sumiu, importação fora de andamento) não trazem texto de questão.
-    if (erro instanceof Error && erro.constructor === Error) throw erro;
-    const codigo = (erro as { code?: unknown }).code;
-    // O erro original fica de fora de propósito: o Sentry enviaria a `cause` com o meta do Prisma (IMPQ-30).
-    // eslint-disable-next-line preserve-caught-error -- IMPQ-30: sem o padrão de resposta no log
-    throw new Error(`gravação das questões falhou (${typeof codigo === 'string' ? codigo : 'sem código'})`);
+    // IMPQ-30: sem o padrão de resposta no log.
+    throw erroSemConteudo(erro, 'das questões');
   }
 }
 

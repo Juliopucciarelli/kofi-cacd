@@ -1,14 +1,14 @@
-import { ErroDominio, type LeituraCsv } from '@kofi/core';
+import { ErroDominio, type Leitura } from '@kofi/core';
 import type { ConfirmacaoImportacaoRes, ImportacaoReq } from '@kofi/contracts';
 import { criarImportacao, marcarImportacaoFalhou } from '@kofi/db';
 import { enviarJob } from '@kofi/integracoes';
 import { garantirConcurso } from './concursos';
 
-/** O que distingue cada importação na confirmação: a tabela que grava, a fila do job e a leitura do arquivo. */
+/** O que distingue cada importação na confirmação: a tabela que grava, a fila do job e a leitura do arquivo (linhas do CSV ou arquivos .md). */
 export interface TipoDeImportacao {
-  tipo: 'assuntos' | 'questoes';
+  tipo: 'assuntos' | 'questoes' | 'conteudos';
   fila: string;
-  ler: (conteudo: string) => LeituraCsv;
+  ler: (conteudo: string) => Leitura<unknown>;
 }
 
 /**

@@ -22,3 +22,21 @@ export function lerEnvioApostilas(arquivos: readonly ArquivoMd[]): Leitura<Arqui
   if (bytes > LIMITE_ARQUIVO_IMPORTACAO_BYTES) return recusado('O envio passa de 25 MB.');
   return { tipo: 'lido', linhas: [...arquivos] };
 }
+
+const ehArquivoMd = (valor: unknown): valor is ArquivoMd =>
+  typeof valor === 'object' && valor !== null && typeof (valor as ArquivoMd).nome === 'string' && typeof (valor as ArquivoMd).conteudo === 'string';
+
+/**
+ * Lê o envio guardado na importação (o JSON da lista de arquivos) e o confere como na prévia, para o job
+ * e a confirmação (CONTEUDO-07, CONTEUDO-08).
+ */
+export function lerConteudoGuardado(conteudo: string): Leitura<ArquivoMd> {
+  let lista: unknown;
+  try {
+    lista = JSON.parse(conteudo);
+  } catch {
+    return recusado('O envio guardado não é uma lista de arquivos.');
+  }
+  if (!Array.isArray(lista) || !lista.every(ehArquivoMd)) return recusado('O envio guardado não é uma lista de arquivos.');
+  return lerEnvioApostilas(lista.map(({ nome, conteudo: texto }) => ({ nome, conteudo: texto })));
+}

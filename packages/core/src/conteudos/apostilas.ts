@@ -16,6 +16,8 @@ export interface ApostilaDaImportacao {
   titulo: string;
   /** O Markdown exato do arquivo, sem o BOM. */
   corpoMd: string;
+  /** Pelas palavras (Q3). */
+  duracaoMin: number;
 }
 
 /** Os subtópicos (nível 3) do Raio X do concurso: código → id (CONTEUDO-04). */

@@ -34,13 +34,23 @@ type PropsDoTipo = {
   tipo: string;
   urlUltima: string;
   rotulosContagens: RotulosContagens;
+  /** O que cabe em cada pacote, como "500 linhas" (padrão) ou "50 apostilas". */
+  unidadePacote?: string;
 };
 
 /**
  * A última importação do concurso: status, data, quem confirmou, pacotes processados e, quando concluída,
  * as contagens (ARVORE-25, ARVORE-26, IMPQ-18, IMPQ-19).
  */
-export function AcompanhamentoDeImportacao({ concursoId, inicial, aoTerminar, tipo, urlUltima, rotulosContagens }: PropsAcompanhamento & PropsDoTipo) {
+export function AcompanhamentoDeImportacao({
+  concursoId,
+  inicial,
+  aoTerminar,
+  tipo,
+  urlUltima,
+  rotulosContagens,
+  unidadePacote = '500 linhas',
+}: PropsAcompanhamento & PropsDoTipo) {
   const router = useRouter();
   const { data } = useQuery({
     queryKey: chaveDaUltimaImportacao(tipo, concursoId),
@@ -78,7 +88,7 @@ export function AcompanhamentoDeImportacao({ concursoId, inicial, aoTerminar, ti
             <div className="flex flex-col gap-2">
               <BarraProgresso rotulo="Pacotes processados" valor={importacao.pacotesProcessados} maximo={importacao.pacotesTotal} />
               <p className="text-meta text-texto-secundario">
-                {importacao.pacotesProcessados} de {importacao.pacotesTotal} pacotes de 500 linhas processados
+                {importacao.pacotesProcessados} de {importacao.pacotesTotal} pacotes de {unidadePacote} processados
               </p>
             </div>
           )}

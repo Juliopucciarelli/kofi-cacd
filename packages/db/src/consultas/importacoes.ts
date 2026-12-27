@@ -1,19 +1,23 @@
-import { type AcaoAuditoria, type AnaliseRaioX, gerarId, type LinhaRecusada, pacotesDaImportacao } from '@kofi/core';
+import { type AcaoAuditoria, type AnaliseRaioX, type ArquivoRecusado, gerarId, type LinhaRecusada, pacotesDaImportacao } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
 import type { Prisma } from '../gerado/prisma/client.js';
 import { registrarAuditoria } from './auditoria.js';
 import { gravarAssuntosEmPacote, idsDosAssuntos } from './raiox.js';
 
-/** O tipo gravado em `importacoes.tipo_ativo`: a tabela que a importação grava (Raio X em `assuntos`). */
-export type TipoImportacao = 'assuntos' | 'questoes';
+/** O tipo gravado em `importacoes.tipo_ativo`: a tabela que a importação grava (Raio X em `assuntos`, apostilas em `conteudos`). */
+export type TipoImportacao = 'assuntos' | 'questoes' | 'conteudos';
 
-/** As ações de auditoria de cada tipo de importação (ARVORE-23, IMPQ-23). */
+/** As ações de auditoria de cada tipo de importação (ARVORE-23, IMPQ-23, CONTEUDO-23). */
 const ACOES_DO_TIPO = {
   assuntos: { iniciada: 'assuntos.importacao_iniciada', concluida: 'assuntos.importacao_concluida', falhou: 'assuntos.importacao_falhou' },
   questoes: { iniciada: 'questoes.importacao_iniciada', concluida: 'questoes.importacao_concluida', falhou: 'questoes.importacao_falhou' },
+  conteudos: { iniciada: 'conteudos.importacao_iniciada', concluida: 'conteudos.importacao_concluida', falhou: 'conteudos.importacao_falhou' },
 } as const satisfies Record<TipoImportacao, Record<'iniciada' | 'concluida' | 'falhou', AcaoAuditoria>>;
 
-const tipoDaLinha = (tipoAtivo: string): TipoImportacao => (tipoAtivo === 'questoes' ? 'questoes' : 'assuntos');
+const tipoDaLinha = (tipoAtivo: string): TipoImportacao => (tipoAtivo === 'questoes' || tipoAtivo === 'conteudos' ? tipoAtivo : 'assuntos');
+
+/** Uma recusa guardada: a linha do CSV (Raio X e questões) ou o arquivo .md (apostilas). */
+type Recusa = LinhaRecusada | ArquivoRecusado;
 /** A transação do job grava o Raio X inteiro; o padrão de 5 s do Prisma não basta. */
 const TEMPO_TRANSACAO_MS = 10 * 60 * 1000;
 /** Mais que as 3 tentativas de 15 min do job e as esperas entre elas: passado isso, ninguém está gravando. */
@@ -111,7 +115,7 @@ export interface ResumoImportacao {
   pacotesProcessados: number;
   pacotesTotal: number;
   contagens: { criados: number; alterados: number; mantidos: number; recusados: number };
-  recusadas: { linha: number; coluna: string; motivo: string }[];
+  recusadas: Recusa[];
 }
 
 /** A última importação do tipo no concurso, para a tela, sem o conteúdo do arquivo (ARVORE-25, ARVORE-26, IMPQ-18, IMPQ-19, IMPQ-30). */
@@ -142,7 +146,8 @@ export async function ultimaImportacao(concursoId: string, tipo: TipoImportacao)
     pacotesProcessados: linha.pacotes_processados,
     pacotesTotal: linha.pacotes_total,
     contagens: { criados: linha.linhas_inseridas, alterados: linha.linhas_atualizadas, mantidos: linha.linhas_mantidas, recusados: linha.linhas_erro },
-    recusadas: linha.log_erros_json as ResumoImportacao['recusadas'],
+    // Gravado por `concluirImportacao` com as recusas da própria importação.
+    recusadas: linha.log_erros_json as unknown as ResumoImportacao['recusadas'],
   };
 }
 
@@ -169,7 +174,7 @@ interface ContagensImportacao {
  */
 async function concluirImportacao(
   tx: Prisma.TransactionClient,
-  { id, tipo, contagens, recusadas }: { id: string; tipo: TipoImportacao; contagens: ContagensImportacao; recusadas: readonly LinhaRecusada[] },
+  { id, tipo, contagens, recusadas }: { id: string; tipo: TipoImportacao; contagens: ContagensImportacao; recusadas: readonly Recusa[] },
 ): Promise<void> {
   const { count } = await tx.importacoes.updateMany({
     where: { id, status: 'em_andamento' },
@@ -197,13 +202,25 @@ async function concluirImportacao(
   });
 }
 
+/**
+ * O erro de uma gravação sem o conteúdo gravado (IMPQ-30, CONTEUDO-13): as mensagens desta camada (subtópico
+ * que sumiu, importação fora de andamento) passam como estão; o erro do banco vira só o código dele. O
+ * original fica de fora de propósito: o Sentry enviaria a `cause` com o meta do Prisma, que traz os valores.
+ */
+export function erroSemConteudo(erro: unknown, oQue: string): Error {
+  if (erro instanceof Error && erro.constructor === Error) return erro;
+  const codigo = (erro as { code?: unknown }).code;
+  return new Error(`gravação ${oQue} falhou (${typeof codigo === 'string' ? codigo : 'sem código'})`);
+}
+
 /** O que uma importação grava, já analisado: os pacotes, as contagens e as recusadas. */
 export interface GravacaoImportacao<T> {
   importacao: { id: string; concursoId: string };
   tipo: TipoImportacao;
   pacotes: readonly (readonly T[])[];
-  contagens: ContagensImportacao;
-  recusadas: readonly LinhaRecusada[];
+  /** As contagens já analisadas, ou uma função lida no fechamento, quando cada item é classificado ao ser gravado (apostilas). */
+  contagens: ContagensImportacao | (() => ContagensImportacao);
+  recusadas: readonly Recusa[];
   /** Lê, dentro da transação e depois da trava, o que a gravação precisa, e devolve quem grava cada pacote. */
   abrirGravacao: (tx: Prisma.TransactionClient) => Promise<(pacote: readonly T[]) => Promise<void>>;
   /** Depois dos pacotes e antes do fechamento, na mesma transação: a auditoria dos gabaritos trocados (IMPQ-24). */
@@ -234,7 +251,8 @@ export async function gravarImportacao<T>(gravacao: GravacaoImportacao<T>): Prom
         await gravacao.aoAvancar(indice + 1);
       }
       await gravacao.antesDeConcluir?.(tx);
-      await concluirImportacao(tx, { id: importacao.id, tipo: gravacao.tipo, contagens: gravacao.contagens, recusadas: gravacao.recusadas });
+      const contagens = typeof gravacao.contagens === 'function' ? gravacao.contagens() : gravacao.contagens;
+      await concluirImportacao(tx, { id: importacao.id, tipo: gravacao.tipo, contagens, recusadas: gravacao.recusadas });
     },
     { timeout: TEMPO_TRANSACAO_MS, maxWait: TEMPO_TRANSACAO_MS },
   );

@@ -12,6 +12,9 @@ export type ImportacaoReq = z.infer<typeof ImportacaoReq>;
 /** Uma linha recusada: número da linha, coluna e motivo, nunca o valor da célula (ARVORE-02, IMPQ-02, N6). */
 export const LinhaRecusadaRes = z.object({ linha: z.number().int(), coluna: z.string(), motivo: z.string() });
 
+/** Um arquivo .md recusado: o nome e o motivo, nunca o texto (CONTEUDO-01, CONTEUDO-02). */
+export const ArquivoRecusadoRes = z.object({ arquivo: z.string(), motivo: z.string() });
+
 /** O arquivo ou o envio inteiro recusado na prévia, com o motivo (IMPQ-15, CONTEUDO-07). */
 export const PreviaRecusada = z.object({ tipo: z.literal('recusado'), motivo: z.string() });
 
@@ -35,7 +38,7 @@ export const UltimaImportacaoRes = z.object({
       pacotesProcessados: z.number().int(),
       pacotesTotal: z.number().int(),
       contagens: z.object({ criados: z.number().int(), alterados: z.number().int(), mantidos: z.number().int(), recusados: z.number().int() }),
-      recusadas: z.array(LinhaRecusadaRes),
+      recusadas: z.array(z.union([LinhaRecusadaRes, ArquivoRecusadoRes])),
     })
     .nullable(),
 });

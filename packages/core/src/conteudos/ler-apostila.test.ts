@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { lerApostila } from './ler-apostila.js';
+import { duracaoPelasPalavras, lerApostila } from './ler-apostila.js';
 
 describe('lerApostila', () => {
   it('CONTEUDO-05 tira o título da primeira linha "# ", sem o "# " e sem os espaços nas pontas, e o Markdown sem o BOM', () => {
-    expect(lerApostila('\uFEFF#   Diplomacia e Estado  \r\n\r\nTexto.')).toEqual({ titulo: 'Diplomacia e Estado', corpoMd: '#   Diplomacia e Estado  \r\n\r\nTexto.' });
+    expect(lerApostila('\uFEFF#   Diplomacia e Estado  \r\n\r\nTexto.')).toEqual({ titulo: 'Diplomacia e Estado', corpoMd: '#   Diplomacia e Estado  \r\n\r\nTexto.', duracaoMin: 5 });
+  });
+
+  it('CONTEUDO-09 a duração é palavras ÷ 200, para cima no múltiplo de 5, com mínimo de 5 minutos, contando o título', () => {
+    const texto = (palavras: number) => `#${' palavra'.repeat(palavras - 1)}`;
+    expect([1, 1000, 1001, 2000, 2001, 4000].map((palavras) => duracaoPelasPalavras(texto(palavras)))).toEqual([5, 5, 10, 10, 15, 20]);
+    expect(duracaoPelasPalavras('# Título\n\n\tuma  linha\r\ncom   espaços')).toBe(5);
+    expect(lerApostila(`# Título\n${' palavra'.repeat(2000)}`)).toMatchObject({ duracaoMin: 15 });
   });
 
   it('CONTEUDO-05 recusa o Markdown cuja primeira linha não é "# " seguido de texto', () => {

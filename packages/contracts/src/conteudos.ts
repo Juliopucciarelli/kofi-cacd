@@ -91,3 +91,6 @@ export const ApostilaRes = ApostilaResumoRes.extend({
 });
 
 export type ApostilaRes = z.infer<typeof ApostilaRes>;
+
+/** A exclusão feita (CONTEUDO-20). */
+export const ApostilaExcluidaRes = z.object({ id: z.uuid() });

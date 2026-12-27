@@ -132,6 +132,17 @@ describe('job conteudos.importar', () => {
     expect(depois.map(({ codigo }) => codigo)).toEqual(['S5-AVANCADO', 'S5-INICIANTE', 'S6-INICIANTE']);
   });
 
+  it('CONTEUDO-23 a importação confirmada e concluída grava conteudos.importacao_iniciada e conteudos.importacao_concluida em nome do Admin, com as contagens', async () => {
+    await importar([iniciante('S8', '# Antes')]);
+    const id = await importar([iniciante('S8', '# Depois'), iniciante('S9'), avancada('S99')]);
+
+    const auditoria = await obterPrisma().auditoria.findMany({ where: { entidade_id: id }, orderBy: { created_at: 'asc' }, select: { acao: true, ator_id: true, depois_json: true } });
+    expect(auditoria).toEqual([
+      { acao: 'conteudos.importacao_iniciada', ator_id: adminId, depois_json: { concursoId, arquivoNome: '3 arquivos .md', totalLinhas: 3 } },
+      { acao: 'conteudos.importacao_concluida', ator_id: adminId, depois_json: { concursoId, criados: 1, alterados: 1, mantidos: 0, recusados: 1 } },
+    ]);
+  });
+
   it('CONTEUDO-02 o job valida contra o Raio X de quando roda: um subtópico removido depois da confirmação vira recusa', async () => {
     const id = await confirmar([iniciante('S1'), iniciante('S2')]);
     await obterPrisma().assuntos.delete({ where: { id: subtopicoIds.S2 } });

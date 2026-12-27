@@ -20,4 +20,10 @@ export const catalogo = {
   nao_encontrado: { tipo: 'erro', texto: 'a' },
   sessao_outro_dispositivo: { tipo: 'erro', texto: 'a' },
   importacao_em_andamento: { tipo: 'erro', texto: 'a' },
+  importacao_apostilas_em_andamento: { tipo: 'erro', texto: 'a' },
+  apostila_ja_existe: { tipo: 'erro', texto: 'a' },
+  apostila_sem_titulo: { tipo: 'erro', texto: 'a' },
+  apostila_fora_utf8: { tipo: 'erro', texto: 'a' },
+  apostila_caractere_nulo: { tipo: 'erro', texto: 'a' },
+  apostila_ja_lida: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

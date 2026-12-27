@@ -1,11 +1,25 @@
 'use client';
 
-import type { ListaApostilasRes } from '@kofi/contracts';
-import { BarraBusca, BarraFiltros, type ColunaTabela, EstadoVazio, Paginacao, Selo, TabelaDados } from '@kofi/ui';
+import { ApostilaExcluidaRes, type ListaApostilasRes } from '@kofi/contracts';
+import {
+  BarraBusca,
+  BarraFiltros,
+  chaveDoErro,
+  type ColunaTabela,
+  EstadoVazio,
+  MenuAcoes,
+  ModalConfirmacao,
+  Paginacao,
+  Selo,
+  TabelaDados,
+  useFeedback,
+} from '@kofi/ui';
 import { SearchX } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
-import { useCallback, useTransition } from 'react';
+import { useCallback, useState, useTransition } from 'react';
+import { apiCliente } from '../../../../cliente/api-cliente';
 import { enderecoDaLista, PARAMETROS_LISTA } from './parametros-lista';
 import { rotuloDe, STATUS, TRILHAS } from './rotulos';
 
@@ -58,6 +72,24 @@ export function ListaApostilas({ lista }: { lista: ListaApostilasRes }) {
   const aoBuscar = useCallback((novo: string) => void mudar({ q: novo || null, pagina: null }), [mudar]);
   const limpar = () => void mudar({ trilha: null, status: null, q: null, pagina: null });
 
+  const router = useRouter();
+  const feedback = useFeedback();
+  const [aExcluir, setAExcluir] = useState<Apostila | null>(null);
+
+  const excluir = async () => {
+    if (!aExcluir) return;
+    const { id, codigo } = aExcluir;
+    try {
+      await apiCliente(`/api/v1/admin/conteudos/${id}`, { metodo: 'DELETE', esquema: ApostilaExcluidaRes });
+      setAExcluir(null);
+      feedback.sucesso('apostila_excluida', { valores: { codigo } });
+      router.refresh();
+    } catch (erro) {
+      setAExcluir(null);
+      feedback.erro(chaveDoErro(erro));
+    }
+  };
+
   const colunas: ColunaTabela<Apostila>[] = [
     {
       id: 'codigo',
@@ -73,6 +105,19 @@ export function ListaApostilas({ lista }: { lista: ListaApostilasRes }) {
     { id: 'status', titulo: 'Status', celula: (linha) => <Selo variante={VARIANTE_DO_STATUS[linha.status]}>{rotuloDe(STATUS, linha.status)}</Selo> },
     { id: 'duracao', titulo: 'Duração', celula: (linha) => `${linha.duracaoMin} min` },
     { id: 'versao', titulo: 'Versão', celula: (linha) => String(linha.versao) },
+    {
+      id: 'acoes',
+      titulo: 'Ações',
+      celula: (linha) => (
+        <MenuAcoes
+          rotulo={`Ações de ${linha.codigo}`}
+          acoes={[
+            { rotulo: 'Editar', aoEscolher: () => router.push(`/admin/conteudos/${linha.id}`) },
+            { rotulo: 'Excluir', aoEscolher: () => setAExcluir(linha) },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (
@@ -111,6 +156,16 @@ export function ListaApostilas({ lista }: { lista: ListaApostilasRes }) {
         totalPaginas={lista.totalPaginas}
         hrefDaPagina={(pagina) => enderecoDaLista('/admin/conteudos', { ...parametros, pagina })}
       />
+      {aExcluir && (
+        <ModalConfirmacao
+          aberto
+          aoMudar={(abrir) => !abrir && setAExcluir(null)}
+          titulo="Excluir apostila"
+          descricao={`Excluir ${aExcluir.codigo}, ${aExcluir.titulo}? A apostila sai do concurso e não volta.`}
+          rotuloConfirmar="Excluir"
+          aoConfirmar={excluir}
+        />
+      )}
     </section>
   );
 }

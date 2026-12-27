@@ -1,11 +1,14 @@
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { criarApostilas } from '../../../../../../teste/conteudos';
+import { criarUsuarioTeste } from '../../../../../../teste/fabricas';
+import { criarConcursoComSubtopicos } from '../../../../../../teste/questoes';
 import { criarConcursoTeste } from '../../../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../../../teste/sessao';
-import { GET, PATCH } from './route';
+import { DELETE, GET, PATCH } from './route';
 
 let cookie: string;
+let adminId: string;
 
 const caminho = (id: string) => `http://localhost:3000/api/v1/admin/conteudos/${id}`;
 
@@ -29,7 +32,70 @@ const gravada = (id: string) =>
 beforeAll(async () => {
   await semear(obterPrisma());
   usarAmbienteWebDeTeste();
-  ({ cookie } = await entrarComo('admin', 'admin-edita-apostila@kofi.test'));
+  ({ cookie, usuarioId: adminId } = await entrarComo('admin', 'admin-edita-apostila@kofi.test'));
+});
+
+const excluir = (id: string) => DELETE(new Request(caminho(id), { method: 'DELETE', headers: { cookie } }), { params: Promise.resolve({ id }) });
+
+/** Uma apostila ligada ao subtópico S1 do concurso; devolve os ids da apostila e do subtópico. */
+async function apostilaComVinculo(sigla: string) {
+  const concursoId = await criarConcursoComSubtopicos(sigla, [`${sigla}-S1`]);
+  const prisma = obterPrisma();
+  const { id: subtopicoId } = await prisma.assuntos.findFirstOrThrow({ where: { concurso_id: concursoId, nivel_arvore: 3 }, select: { id: true } });
+  await criarApostilas(concursoId, [{ codigo: `${sigla}-S1-INICIANTE`, titulo: 'A excluir' }]);
+  const { id } = await prisma.conteudos.findFirstOrThrow({ where: { concurso_id: concursoId }, select: { id: true } });
+  await prisma.conteudo_assuntos.create({ data: { conteudo_id: id, assunto_id: subtopicoId } });
+  return { id, subtopicoId };
+}
+
+describe('DELETE /api/v1/admin/conteudos/[id]', () => {
+  it('CONTEUDO-20 sem leitura de aluno, exclui a apostila com o vínculo ao subtópico e o subtópico fica', async () => {
+    const { id, subtopicoId } = await apostilaComVinculo('EXC20');
+
+    const resposta = await excluir(id);
+    expect([resposta.status, await resposta.json()]).toEqual([200, { id }]);
+    const prisma = obterPrisma();
+    expect(await prisma.conteudos.count({ where: { id } })).toBe(0);
+    expect(await prisma.conteudo_assuntos.count({ where: { conteudo_id: id } })).toBe(0);
+    expect(await prisma.assuntos.count({ where: { id: subtopicoId } })).toBe(1);
+    expect((await excluir(id)).status).toBe(404);
+  });
+
+  it('CONTEUDO-20 com leitura de aluno, recusa com 409 e "Apostila já lida por alunos. Arquive em vez de excluir." e não exclui nada', async () => {
+    const { id } = await apostilaComVinculo('EXC20L');
+    const { usuarioId } = await criarUsuarioTeste({ email: 'aluno-leu-apostila@kofi.test', senha: 'senha-forte-do-aluno-20' });
+    const prisma = obterPrisma();
+    await prisma.conclusoes_aula.create({ data: { usuario_id: usuarioId, conteudo_id: id } });
+    const auditoriaAntes = await prisma.auditoria.count();
+
+    const resposta = await excluir(id);
+    expect([resposta.status, await resposta.json()]).toEqual([
+      409,
+      { erro: { codigo: 'apostila_ja_lida', mensagem: 'Apostila já lida por alunos. Arquive em vez de excluir.' } },
+    ]);
+    expect(await prisma.conteudos.count({ where: { id } })).toBe(1);
+    expect(await prisma.conteudo_assuntos.count({ where: { conteudo_id: id } })).toBe(1);
+    expect(await prisma.conclusoes_aula.count({ where: { conteudo_id: id } })).toBe(1);
+    expect(await prisma.auditoria.count()).toBe(auditoriaAntes);
+  });
+});
+
+describe('auditoria das apostilas', () => {
+  const registros = (id: string) =>
+    obterPrisma().auditoria.findMany({ where: { entidade_id: id }, orderBy: { created_at: 'asc' }, select: { acao: true, ator_id: true, entidade: true, antes_json: true, depois_json: true } });
+
+  it('CONTEUDO-23 editar e excluir gravam conteudos.editado e conteudos.excluido em nome do Admin, com o código e sem o Markdown', async () => {
+    const { id } = await apostilaComVinculo('AUD23');
+    expect((await editar(id, { titulo: 'Editada', duracaoMin: 12, status: 'rascunho', corpoMd: '# Editada\n\nTexto novo.' })).status).toBe(200);
+    expect((await excluir(id)).status).toBe(200);
+
+    const antes = { codigo: 'AUD23-S1-INICIANTE', titulo: 'A excluir', duracaoMin: 90, status: 'publicado', versao: 1, tamanhoMarkdown: '# A excluir\n'.length };
+    const depois = { codigo: 'AUD23-S1-INICIANTE', titulo: 'Editada', duracaoMin: 12, status: 'rascunho', versao: 2, tamanhoMarkdown: '# Editada\n\nTexto novo.'.length };
+    expect(await registros(id)).toEqual([
+      { acao: 'conteudos.editado', ator_id: adminId, entidade: 'conteudos', antes_json: antes, depois_json: depois },
+      { acao: 'conteudos.excluido', ator_id: adminId, entidade: 'conteudos', antes_json: depois, depois_json: null },
+    ]);
+  });
 });
 
 describe('PATCH /api/v1/admin/conteudos/[id]', () => {

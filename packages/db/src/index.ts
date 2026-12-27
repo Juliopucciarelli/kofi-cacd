@@ -37,6 +37,7 @@ export {
   buscarApostila,
   criarApostila,
   editarApostila,
+  excluirApostila,
   gravarImportacaoApostilas,
   lerReferenciasApostilas,
   listarApostilas,

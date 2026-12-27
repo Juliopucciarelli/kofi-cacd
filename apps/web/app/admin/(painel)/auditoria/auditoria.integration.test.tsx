@@ -63,4 +63,27 @@ describe('página "Auditoria"', () => {
     expect(datasDasLinhas(await renderizar({ pagina: 'abc' }))).toEqual(esperadas.slice(0, 50));
     expect(datasDasLinhas(await renderizar({ pagina: '99' }))).toEqual(esperadas.slice(50));
   });
+
+  it('CONTEUDO-23 mostra as ações das apostilas com os rótulos, o Admin e o código da apostila como alvo', async () => {
+    const { usuarioId: atorId } = await criarAdminTeste({ email: 'ator23@kofi.test', senha: 'senha-forte-do-ator-23' });
+    const comum = { ator_id: atorId, entidade_id: atorId, created_at: new Date(BASE + 3_600_000) };
+    await obterPrisma().auditoria.createMany({
+      data: [
+        { ...comum, acao: 'conteudos.importacao_iniciada', entidade: 'importacoes', depois_json: { arquivoNome: '3 arquivos .md' } },
+        { ...comum, acao: 'conteudos.importacao_concluida', entidade: 'importacoes', depois_json: { criados: 1 } },
+        { ...comum, acao: 'conteudos.importacao_falhou', entidade: 'importacoes' },
+        { ...comum, acao: 'conteudos.criado', entidade: 'conteudos', depois_json: { codigo: 'DI-1.A-INICIANTE' } },
+        { ...comum, acao: 'conteudos.editado', entidade: 'conteudos', antes_json: { codigo: 'DI-1.A-INICIANTE' }, depois_json: { codigo: 'DI-1.A-INICIANTE' } },
+        { ...comum, acao: 'conteudos.excluido', entidade: 'conteudos', antes_json: { codigo: 'DI-1.A-AVANCADO' } },
+      ],
+    });
+
+    const html = await renderizar();
+    for (const rotulo of ['Importação de apostilas iniciada', 'Importação de apostilas concluída', 'Importação de apostilas falhou', 'Apostila criada', 'Apostila editada', 'Apostila excluída']) {
+      expect(html).toContain(`>${rotulo}</td>`);
+    }
+    expect(html).toContain('ator23@kofi.test');
+    expect(html).toContain('>DI-1.A-INICIANTE</td>');
+    expect(html).toContain('>DI-1.A-AVANCADO</td>');
+  });
 });

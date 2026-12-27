@@ -42,6 +42,19 @@ describe('rotuloDaAcao', () => {
     expect(rotuloDaAcao('questoes.gabarito_alterado')).toBe('Gabarito alterado por importação');
   });
 
+  it('CONTEUDO-23 as ações das apostilas têm os rótulos da tela de auditoria', () => {
+    expect(
+      ['conteudos.importacao_iniciada', 'conteudos.importacao_concluida', 'conteudos.importacao_falhou', 'conteudos.criado', 'conteudos.editado', 'conteudos.excluido'].map(rotuloDaAcao),
+    ).toEqual([
+      'Importação de apostilas iniciada',
+      'Importação de apostilas concluída',
+      'Importação de apostilas falhou',
+      'Apostila criada',
+      'Apostila editada',
+      'Apostila excluída',
+    ]);
+  });
+
   it('ADMAUTH-43 uma ação fora da lista aparece como foi gravada', () => {
     expect(rotuloDaAcao('outra.acao')).toBe('outra.acao');
   });

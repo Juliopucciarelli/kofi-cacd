@@ -10,9 +10,9 @@ export const GET = rotaAdmin({
   executar: ({ entrada }) => listarApostilasDoAdmin(entrada),
 });
 
-/** Cria uma apostila com o subtópico, a trilha e o Markdown (CONTEUDO-18). */
+/** Cria uma apostila com o subtópico, a trilha e o Markdown (CONTEUDO-18, CONTEUDO-23). */
 export const POST = rotaAdmin({
   entrada: CriarApostilaReq,
   saida: ApostilaRes,
-  executar: ({ entrada }) => criarApostilaDoAdmin(entrada),
+  executar: ({ entrada, sessao, ip }) => criarApostilaDoAdmin(entrada, { id: sessao.usuarioId, ip }),
 });

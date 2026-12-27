@@ -36,6 +36,7 @@ export const MENSAGENS = {
   apostila_sem_titulo: daApi('apostila_sem_titulo'),
   apostila_fora_utf8: daApi('apostila_fora_utf8'),
   apostila_caractere_nulo: daApi('apostila_caractere_nulo'),
+  apostila_ja_lida: daApi('apostila_ja_lida'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;
@@ -55,6 +56,7 @@ export const SUCESSOS = {
   // `{codigo}` é o código da apostila (CONTEUDO-18, CONTEUDO-19).
   apostila_criada: { tipo: 'sucesso', texto: 'Apostila {codigo} criada.' },
   apostila_salva: { tipo: 'sucesso', texto: 'Apostila {codigo} salva.' },
+  apostila_excluida: { tipo: 'sucesso', texto: 'Apostila {codigo} excluída.' },
 } as const satisfies Record<string, Mensagem>;
 
 export type ChaveSucesso = keyof typeof SUCESSOS;

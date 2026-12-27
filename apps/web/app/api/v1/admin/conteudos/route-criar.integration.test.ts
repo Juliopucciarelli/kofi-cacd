@@ -7,6 +7,7 @@ import { entrarComo, usarAmbienteWebDeTeste } from '../../../../../teste/sessao'
 import { POST } from './route';
 
 let cookie: string;
+let adminId: string;
 
 const criar = (corpo: unknown) => postarNaRota(POST, '/api/v1/admin/conteudos', corpo, cookie);
 
@@ -20,7 +21,7 @@ async function concursoComS1(sigla: string) {
 beforeAll(async () => {
   await semear(obterPrisma());
   usarAmbienteWebDeTeste();
-  ({ cookie } = await entrarComo('admin', 'admin-cria-apostila@kofi.test'));
+  ({ cookie, usuarioId: adminId } = await entrarComo('admin', 'admin-cria-apostila@kofi.test'));
 });
 
 describe('POST /api/v1/admin/conteudos', () => {
@@ -84,5 +85,22 @@ describe('POST /api/v1/admin/conteudos', () => {
     expect(await contarTabelasDaImportacaoDeApostilas()).toEqual(antes);
     // A outra trilha do mesmo subtópico é outra apostila.
     expect((await criar({ ...pedido, trilha: 'avancado' })).status).toBe(200);
+  });
+
+  it('CONTEUDO-23 criar grava conteudos.criado em nome do Admin, com o código e sem o Markdown', async () => {
+    const { concursoId, subtopicoId } = await concursoComS1('CRIA23');
+    const corpoMd = '# Nova apostila\n\nTexto.';
+    const { id } = (await (await criar({ concursoId, subtopicoId, trilha: 'iniciante', corpoMd })).json()) as { id: string };
+
+    const registros = await obterPrisma().auditoria.findMany({ where: { entidade_id: id }, select: { acao: true, ator_id: true, entidade: true, antes_json: true, depois_json: true } });
+    expect(registros).toEqual([
+      {
+        acao: 'conteudos.criado',
+        ator_id: adminId,
+        entidade: 'conteudos',
+        antes_json: null,
+        depois_json: { codigo: 'CRIA23-S1-INICIANTE', titulo: 'Nova apostila', duracaoMin: 5, status: 'publicado', versao: 1, tamanhoMarkdown: corpoMd.length },
+      },
+    ]);
   });
 });

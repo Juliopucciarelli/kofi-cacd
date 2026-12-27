@@ -20,10 +20,13 @@ function lerPagina(valor: string | undefined): number {
   return Number.isInteger(pagina) && pagina >= 1 ? pagina : 1;
 }
 
-// Toda ação grava o e-mail do admin ou do convite afetado em `depois` ou `antes` (N4).
+// As ações de admin gravam o e-mail do admin ou do convite afetado em `depois` ou `antes` (N4); as de
+// apostila, o código dela (CONTEUDO-23).
 function alvoDe(linha: LinhaAuditoria): string {
-  for (const lado of [linha.depois, linha.antes]) {
-    if (lado && typeof lado === 'object' && !Array.isArray(lado) && typeof lado.email === 'string') return lado.email;
+  for (const campo of ['email', 'codigo']) {
+    for (const lado of [linha.depois, linha.antes]) {
+      if (lado && typeof lado === 'object' && !Array.isArray(lado) && typeof lado[campo] === 'string') return lado[campo];
+    }
   }
   return linha.entidade;
 }

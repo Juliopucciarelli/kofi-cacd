@@ -14,6 +14,7 @@ describe('ErroDominio', () => {
       'apostila_caractere_nulo',
       'apostila_fora_utf8',
       'apostila_ja_existe',
+      'apostila_ja_lida',
       'apostila_sem_titulo',
       'conta_desativada',
       'convite_invalido',

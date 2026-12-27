@@ -30,6 +30,8 @@ export const CODIGOS_ERRO = {
   apostila_sem_titulo: { status: 400, mensagem: 'Sem título (# ) na primeira linha' },
   apostila_fora_utf8: { status: 400, mensagem: 'Arquivo fora do UTF-8' },
   apostila_caractere_nulo: { status: 400, mensagem: 'Caractere nulo no texto' },
+  // Exclusão de apostila que algum aluno já leu (CONTEUDO-20, Q8).
+  apostila_ja_lida: { status: 409, mensagem: 'Apostila já lida por alunos. Arquive em vez de excluir.' },
   // Sessão encerrada pelo limite de 2 sessões do aluno; texto literal da PRD (REQ-001, AUTH-14).
   sessao_outro_dispositivo: { status: 401, mensagem: 'Sua conta foi acessada em outro dispositivo' },
 } as const;

@@ -20,6 +20,10 @@ const ROTULOS_ACAO_AUDITORIA = {
   'conteudos.importacao_iniciada': 'Importação de apostilas iniciada',
   'conteudos.importacao_concluida': 'Importação de apostilas concluída',
   'conteudos.importacao_falhou': 'Importação de apostilas falhou',
+  // Apostila mantida pelo Admin (CONTEUDO-23).
+  'conteudos.criado': 'Apostila criada',
+  'conteudos.editado': 'Apostila editada',
+  'conteudos.excluido': 'Apostila excluída',
 } as const;
 
 export type AcaoAuditoria = keyof typeof ROTULOS_ACAO_AUDITORIA;

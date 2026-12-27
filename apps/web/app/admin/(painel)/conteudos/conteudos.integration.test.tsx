@@ -64,7 +64,7 @@ describe('página "Conteúdos"', () => {
     const html = 'html' in pagina ? pagina.html : '';
     const tabela = /<table aria-label="Apostilas".*?<\/table>/s.exec(html)?.[0] ?? '';
     const celulas = [...tabela.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, conteudo]) => conteudo?.replace(/<[^>]+>/g, ''));
-    expect(celulas).toEqual(['Código', 'Título', 'Trilha', 'Status', 'Duração', 'Versão', 'DI-1.A-AVANCADO', 'Diplomacia e Itamaraty', 'Avançada', 'Rascunho', '90 min', '1']);
+    expect(celulas).toEqual(['Código', 'Título', 'Trilha', 'Status', 'Duração', 'Versão', 'Ações', 'DI-1.A-AVANCADO', 'Diplomacia e Itamaraty', 'Avançada', 'Rascunho', '90 min', '1', '']);
     expect(html).toContain('1 apostila, em ordem de código');
   });
 
@@ -123,5 +123,14 @@ describe('página "Conteúdos"', () => {
     expect(html).toContain('checked="" value="publicado"');
     expect(html).toContain('># Título atual\n</textarea>');
     await expect(abrir('01900000-0000-7000-8000-00000000dead')).rejects.toMatchObject({ digest: expect.stringContaining('404') });
+  });
+
+  it('CONTEUDO-22 aluno volta para /inicio e visitante sem sessão para /admin/entrar, na lista, na nova e na edição', async () => {
+    const aluno = await entrarComo('aluno', 'aluno-conteudos@kofi.test');
+    const editar = ({ searchParams }: { searchParams: Promise<Record<string, string>> }) =>
+      PaginaEditarApostila({ params: Promise.resolve({ id: '01900000-0000-7000-8000-00000000dead' }), searchParams });
+    for (const pagina of [PaginaConteudos, PaginaNovaApostila, editar]) {
+      expect([await abrirPaginaDeImportacao(pagina, aluno.cookie), await abrirPaginaDeImportacao(pagina)]).toEqual([{ redirect: '/inicio' }, { redirect: '/admin/entrar' }]);
+    }
   });
 });

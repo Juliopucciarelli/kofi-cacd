@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LinhaRecusadaRes } from './importacao.js';
+import { CONTAGENS_DA_PREVIA, LinhaRecusadaRes, PreviaRecusada } from './importacao.js';
 
 const total = z.number().int();
 
@@ -9,12 +9,10 @@ const total = z.number().int();
  * da discursiva (IMPQ-30).
  */
 export const PreviaImportacaoQuestoesRes = z.discriminatedUnion('tipo', [
-  z.object({ tipo: z.literal('recusado'), motivo: z.string() }),
+  PreviaRecusada,
   z.object({
     tipo: z.literal('previa'),
-    novas: total,
-    alteradas: total,
-    iguais: total,
+    ...CONTAGENS_DA_PREVIA,
     ausentes: total,
     gabaritosTrocados: z.array(z.object({ codigo: z.string(), anterior: z.string().nullable(), novo: z.string().nullable() })),
     porTipo: z.object({ certo_errado: total, multipla_escolha: total, discursiva: total }),

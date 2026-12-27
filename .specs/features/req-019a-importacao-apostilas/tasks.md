@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
 ## Slices
 
-- [ ] **S1** Prévia de apostilas ponta a ponta: escolher o concurso, enviar vários `.md` e ver novas, alteradas, iguais e recusadas por nome, sem gravar nada; o item "Conteúdos" disponível no menu - CONTEUDO-01, CONTEUDO-03, CONTEUDO-07, CONTEUDO-24
+- [x] **S1** Prévia de apostilas ponta a ponta: escolher o concurso, enviar vários `.md` e ver novas, alteradas, iguais e recusadas por nome, sem gravar nada; o item "Conteúdos" disponível no menu - CONTEUDO-01, CONTEUDO-03, CONTEUDO-07, CONTEUDO-24
   Where:
   - a `Leitura<L>` genérica em `core/importacao/ler-csv.ts` (`LeituraCsv = Leitura<LinhaCsv>`);
   - `contracts/conteudos.ts` (`ArquivoMd`, `ImportacaoApostilasReq`, `ArquivoRecusadoRes`, `PreviaImportacaoApostilasRes`);
@@ -53,6 +53,8 @@ Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migra
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:**
+- S1: o dono aprovou trocar as asserções de CASCA-08 (`DISPONIVEIS` com `admin-conteudos`) e CASCA-17 (links com "Conteúdos"): "Pode trocar (Recommended)".
+- S1: `CampoArquivo` ganha `multiplos` (vários arquivos, com a quantidade e o tamanho somado abaixo do campo); o design não o citava. A recusa e as contagens novas, alteradas e iguais das prévias vão para `contracts/importacao.ts` (`PreviaRecusada`, `CONTAGENS_DA_PREVIA`), que a prévia de questões passa a usar: o `jscpd` acusava o trecho repetido.
 **Dispatched:** none
 **Walked:** none

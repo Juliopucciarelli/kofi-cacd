@@ -7,7 +7,10 @@ export interface LinhaCsv {
   valores: Readonly<Record<string, string>>;
 }
 
-export type LeituraCsv = { tipo: 'recusado'; motivo: string } | { tipo: 'lido'; linhas: LinhaCsv[] };
+/** O arquivo de uma importação lido: recusado inteiro com o motivo, ou os itens dele (linhas do CSV, arquivos .md). */
+export type Leitura<L> = { tipo: 'recusado'; motivo: string } | { tipo: 'lido'; linhas: L[] };
+
+export type LeituraCsv = Leitura<LinhaCsv>;
 
 const recusado = (motivo: string): LeituraCsv => ({ tipo: 'recusado', motivo });
 

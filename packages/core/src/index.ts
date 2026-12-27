@@ -26,6 +26,8 @@ export {
 export { formatarDataHora } from './formatacao/data-hora.js';
 export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './raiox/faixas.js';
 export type { LeituraCsv, LinhaCsv } from './importacao/ler-csv.js';
+export { lerEnvioApostilas } from './conteudos/envio.js';
+export { analisarApostilas, validarApostilas } from './conteudos/apostilas.js';
 export { COLUNAS_OBRIGATORIAS_RAIOX, lerCsvRaioX } from './raiox/ler-csv.js';
 export { lerCsvQuestoes } from './questoes/ler-csv.js';
 export { type AnaliseQuestoes, analisarCsvQuestoes } from './questoes/analisar-csv.js';

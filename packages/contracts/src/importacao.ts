@@ -12,7 +12,13 @@ export type ImportacaoReq = z.infer<typeof ImportacaoReq>;
 /** Uma linha recusada: número da linha, coluna e motivo, nunca o valor da célula (ARVORE-02, IMPQ-02, N6). */
 export const LinhaRecusadaRes = z.object({ linha: z.number().int(), coluna: z.string(), motivo: z.string() });
 
-export const UltimaImportacaoReq = z.object({ concursoId: z.uuid() });
+/** O arquivo ou o envio inteiro recusado na prévia, com o motivo (IMPQ-15, CONTEUDO-07). */
+export const PreviaRecusada = z.object({ tipo: z.literal('recusado'), motivo: z.string() });
+
+/** As contagens comuns às prévias de questões e de apostilas: novas, alteradas e iguais (IMPQ-02, CONTEUDO-01). */
+export const CONTAGENS_DA_PREVIA = { novas: z.number().int(), alteradas: z.number().int(), iguais: z.number().int() };
+
+export const UltimaImportacaoReq =z.object({ concursoId: z.uuid() });
 
 /**
  * A última importação do concurso, do Raio X ou de questões, ou nenhuma: status, data em Brasília, Admin

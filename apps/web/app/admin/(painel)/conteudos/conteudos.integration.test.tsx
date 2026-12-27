@@ -2,8 +2,11 @@ import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { criarApostilas } from '../../../../teste/conteudos';
 import { abrirPaginaDeImportacao, totalNaPagina } from '../../../../teste/pagina-importacao';
+import { criarConcursoComSubtopicos } from '../../../../teste/questoes';
 import { criarConcursoTeste } from '../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../teste/sessao';
+import PaginaEditarApostila from './[id]/page';
+import PaginaNovaApostila from './nova/page';
 import PaginaConteudos from './page';
 
 vi.mock('next/headers', () => import('../../../../teste/cabecalhos-falsos'));
@@ -87,5 +90,38 @@ describe('página "Conteúdos"', () => {
     const nada = await abrir({ status: 'arquivado', q: 'diplomacao' });
     expect(nada).toContain('Nenhuma apostila com &quot;diplomacao&quot; nos filtros escolhidos.');
     expect(nada).toContain('Limpar filtros');
+  });
+
+  it('CONTEUDO-18 "Nova apostila" leva ao formulário com os subtópicos do concurso, a trilha e o Markdown', async () => {
+    const { cookie } = await entrarComo('admin', 'admin-nova-apostila@kofi.test');
+    const concurso = await criarConcursoComSubtopicos('NOVA18', ['NOVA18-S1', 'NOVA18-S2']);
+    const lista = await abrirPaginaDeImportacao(PaginaConteudos, cookie, { concurso });
+    expect('html' in lista ? lista.html : '').toContain(`href="/admin/conteudos/nova?concurso=${concurso}"`);
+
+    const pagina = await abrirPaginaDeImportacao(PaginaNovaApostila, cookie, { concurso });
+    const html = 'html' in pagina ? pagina.html : '';
+    expect(html).toMatch(/<h1[^>]*>Nova apostila<\/h1>/);
+    expect([...html.matchAll(/<option value="[^"]*"[^>]*>([^<]*)<\/option>/g)].map(([, rotulo]) => rotulo)).toEqual(['Escolha o subtópico', 'NOVA18-S1 · NOVA18-S1', 'NOVA18-S2 · NOVA18-S2']);
+    expect(html).toContain('Avançada');
+    expect(html).toContain('<textarea');
+  });
+
+  it('CONTEUDO-19 "Editar apostila" mostra código, subtópico, trilha e versão e o formulário com os valores; apostila que não existe dá 404', async () => {
+    const { cookie } = await entrarComo('admin', 'admin-editar-pagina@kofi.test');
+    const concurso = await criarConcursoTeste('EDPAG19');
+    await criarApostilas(concurso, [{ codigo: 'EDPAG19-AVANCADO', titulo: 'Título atual', trilha: 'avancado' }]);
+    const { id } = await obterPrisma().conteudos.findFirstOrThrow({ where: { concurso_id: concurso }, select: { id: true } });
+    const abrir = (alvo: string) =>
+      abrirPaginaDeImportacao(({ searchParams }) => PaginaEditarApostila({ params: Promise.resolve({ id: alvo }), searchParams }), cookie);
+
+    const pagina = await abrir(id);
+    const html = 'html' in pagina ? pagina.html : '';
+    expect(html).toMatch(/<h1[^>]*>Editar apostila<\/h1>/);
+    expect(html).toContain('EDPAG19-AVANCADO');
+    expect(html).toContain('value="Título atual"');
+    expect(html).toContain('value="90"');
+    expect(html).toContain('checked="" value="publicado"');
+    expect(html).toContain('># Título atual\n</textarea>');
+    await expect(abrir('01900000-0000-7000-8000-00000000dead')).rejects.toMatchObject({ digest: expect.stringContaining('404') });
   });
 });

@@ -78,7 +78,7 @@ flowchart LR
 - `ListaApostilasReq = { concursoId: uuid, pagina?: int ≥ 1, trilha?: trilha, status?: status, q?: string (2..100) }`
 - `ApostilaResumoRes = { id, codigo, titulo, trilha, status, duracaoMin, versao }`; `ListaApostilasRes = { linhas, pagina, totalPaginas, total }`
 - `CriarApostilaReq = { concursoId: uuid, subtopicoId: uuid, trilha, corpoMd: string (1..) }`
-- `EditarApostilaReq = { titulo: string (1..300), duracaoMin: int (5..999), status, corpoMd: string (1..) }`
+- `EditarApostilaReq = { titulo: string (1.., sem limite, Q18), duracaoMin: int (5..999), status, corpoMd: string (1..) }`
 - `ApostilaRes = ApostilaResumoRes & { corpoMd, subtopico: { codigo, nome } }` (só para o Admin)
 
 ### Core - `packages/core/src/conteudos/`
@@ -138,7 +138,7 @@ flowchart LR
 
 ## Data Models
 
-Sem migration. Colunas usadas de `conteudos`: `id`, `concurso_id`, `codigo`, `titulo`, `trilha`, `duracao_estimada_min`, `corpo_md`, `status`, `versao`, `created_at`, `updated_at` (`amostra_free` fica no padrão, AD-017). `conteudo_assuntos (conteudo_id, assunto_id)`.
+Uma migration, `9_titulo_apostila_sem_limite` (Q18): `conteudos.titulo` passa de `varchar(300)` a `text`. Colunas usadas de `conteudos`: `id`, `concurso_id`, `codigo`, `titulo`, `trilha`, `duracao_estimada_min`, `corpo_md`, `status`, `versao`, `created_at`, `updated_at` (`amostra_free` fica no padrão, AD-017). `conteudo_assuntos (conteudo_id, assunto_id)`.
 
 ```typescript
 interface ApostilaDaImportacao {
@@ -153,7 +153,7 @@ interface ApostilaDaImportacao {
 }
 ```
 
-Códigos de erro novos em `core/erros.ts`: `importacao_apostilas_em_andamento` (409, a mensagem de CONTEUDO-14), `apostila_ja_existe` (409, CONTEUDO-18), `apostila_ja_lida` (409, CONTEUDO-20), e os quatro de CONTEUDO-05/06 na criação manual (400): `apostila_sem_titulo`, `apostila_fora_utf8`, `apostila_caractere_nulo`, `apostila_titulo_longo`.
+Códigos de erro novos em `core/erros.ts`: `importacao_apostilas_em_andamento` (409, a mensagem de CONTEUDO-14), `apostila_ja_existe` (409, CONTEUDO-18), `apostila_ja_lida` (409, CONTEUDO-20), e os três de CONTEUDO-05/06 na criação manual (400): `apostila_sem_titulo`, `apostila_fora_utf8`, `apostila_caractere_nulo` (o `apostila_titulo_longo` saiu com a Q18).
 
 ---
 

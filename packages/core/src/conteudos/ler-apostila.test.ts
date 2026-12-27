@@ -17,13 +17,13 @@ describe('lerApostila', () => {
     expect(['## Seção', '#Colado', '# ', '', '\n# Título'].map(lerApostila)).toEqual(Array(5).fill({ motivo: 'Sem título (# ) na primeira linha' }));
   });
 
-  it('CONTEUDO-06 recusa o texto fora do UTF-8 antes do caractere nulo e o título com mais de 300 caracteres', () => {
+  it('CONTEUDO-06 recusa o texto fora do UTF-8 antes do caractere nulo, e o título de qualquer tamanho passa (Q18)', () => {
     expect(lerApostila('# Hist\uFFFDria\u0000')).toEqual({ motivo: 'Arquivo fora do UTF-8' });
     expect(lerApostila('# Título\u0000')).toEqual({ motivo: 'Caractere nulo no texto' });
-    expect(lerApostila(`# ${'a'.repeat(301)}`)).toEqual({ motivo: 'Título com mais de 300 caracteres' });
+    expect(lerApostila(`# ${'a'.repeat(5000)}`)).toMatchObject({ titulo: 'a'.repeat(5000) });
   });
 
-  it('CONTEUDO-06 conta o título em caracteres, como a coluna: 300 emojis passam', () => {
-    expect(lerApostila(`# ${'📘'.repeat(300)}`)).toMatchObject({ titulo: '📘'.repeat(300) });
+  it('CONTEUDO-06 o título longo com emojis passa inteiro (Q18)', () => {
+    expect(lerApostila(`# ${'📘'.repeat(1000)}`)).toMatchObject({ titulo: '📘'.repeat(1000) });
   });
 });

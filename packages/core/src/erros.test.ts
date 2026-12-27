@@ -11,6 +11,10 @@ describe('ErroDominio', () => {
   it('BASE-40 a lista fechada tem os cinco códigos iniciais e os que as features acrescentam', () => {
     expect(Object.keys(CODIGOS_ERRO).sort()).toEqual([
       'acesso_bloqueado',
+      'apostila_caractere_nulo',
+      'apostila_fora_utf8',
+      'apostila_ja_existe',
+      'apostila_sem_titulo',
       'conta_desativada',
       'convite_invalido',
       'credenciais_invalidas',

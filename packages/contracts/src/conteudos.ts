@@ -59,3 +59,35 @@ export const ListaApostilasRes = z.object({
 });
 
 export type ListaApostilasRes = z.infer<typeof ListaApostilasRes>;
+
+const Markdown = z.string().min(1, { message: 'Cole o Markdown da apostila.' });
+
+/** A criação manual: o subtópico, a trilha e o Markdown; código, título e duração saem como na importação (CONTEUDO-18). */
+export const CriarApostilaReq = z.object({
+  concursoId: z.uuid(),
+  subtopicoId: z.uuid({ message: 'Escolha o subtópico.' }),
+  trilha: TrilhaApostila,
+  corpoMd: Markdown,
+});
+
+export type CriarApostilaReq = z.infer<typeof CriarApostilaReq>;
+
+/** A edição: título, duração, status e Markdown; subtópico, trilha e código não mudam (CONTEUDO-19). */
+export const EditarApostilaReq = z.object({
+  // Sem limite de tamanho (Q18).
+  titulo: z.string().trim().min(1, { message: 'Informe o título.' }),
+  duracaoMin: z.number({ message: 'Informe a duração em minutos.' }).int({ message: 'Use um número inteiro de minutos.' }).min(5, { message: 'Use de 5 a 999 minutos.' }).max(999, { message: 'Use de 5 a 999 minutos.' }),
+  status: StatusApostila,
+  corpoMd: Markdown,
+});
+
+export type EditarApostilaReq = z.infer<typeof EditarApostilaReq>;
+
+/** Uma apostila inteira, para o Admin (CONTEUDO-18, CONTEUDO-19). */
+export const ApostilaRes = ApostilaResumoRes.extend({
+  concursoId: z.uuid(),
+  corpoMd: z.string(),
+  subtopico: z.object({ codigo: z.string(), nome: z.string() }),
+});
+
+export type ApostilaRes = z.infer<typeof ApostilaRes>;

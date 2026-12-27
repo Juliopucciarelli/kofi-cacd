@@ -12,7 +12,12 @@ export {
 export { AmbienteWeb, AmbienteWorker, lerAmbiente } from './ambiente.js';
 export { ConfirmacaoImportacaoRes, ImportacaoReq, UltimaImportacaoReq, UltimaImportacaoRes } from './importacao.js';
 export { PreviaImportacaoQuestoesRes } from './questoes.js';
-export { ImportacaoApostilasReq, ListaApostilasReq, ListaApostilasRes, PreviaImportacaoApostilasRes, StatusApostila, TrilhaApostila } from './conteudos.js';
+export {
+  ApostilaRes,
+  CriarApostilaReq,
+  EditarApostilaReq,
+  ImportacaoApostilasReq,
+  ListaApostilasReq, ListaApostilasRes, PreviaImportacaoApostilasRes, StatusApostila, TrilhaApostila } from './conteudos.js';
 export { PreviaImportacaoRaioXRes } from './raiox.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';

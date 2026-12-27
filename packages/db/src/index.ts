@@ -33,7 +33,16 @@ export {
 } from './consultas/admins.js';
 export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
 export { atualizarAtlas, contarRaioX, listarAssuntosDoConcurso, listarConcursos } from './consultas/raiox.js';
-export { gravarImportacaoApostilas, lerReferenciasApostilas, listarApostilas, listarApostilasParaComparar } from './consultas/conteudos.js';
+export {
+  buscarApostila,
+  criarApostila,
+  editarApostila,
+  gravarImportacaoApostilas,
+  lerReferenciasApostilas,
+  listarApostilas,
+  listarApostilasParaComparar,
+  listarSubtopicosParaApostila,
+} from './consultas/conteudos.js';
 export { contarQuestoesPorTipo, gravarImportacaoQuestoes, lerReferenciasImportacao, listarQuestoesDoConcurso } from './consultas/questoes.js';
 export {
   criarImportacao,

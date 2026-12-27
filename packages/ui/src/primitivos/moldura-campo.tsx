@@ -19,11 +19,28 @@ type PropsMolduraCampo = {
   apoio?: ReactNode;
 };
 
+/** O erro do campo no formulário, ou undefined. */
+export function useErroDoCampo(nome: string): string | undefined {
+  const { formState } = useFormContext();
+  const erro = formState.errors[nome]?.message;
+  return typeof erro === 'string' ? erro : undefined;
+}
+
+/** A linha do erro abaixo do campo, em `perigo`, com ícone. */
+export function ErroDoCampo({ id, erro }: { id: string; erro: string | undefined }) {
+  if (erro === undefined) return null;
+  return (
+    <p id={id} className="flex items-center gap-2 text-meta text-perigo">
+      <CircleExclamationPoint aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+      {erro}
+    </p>
+  );
+}
+
 /** Rótulo acima, controle, erro abaixo em `perigo` com ícone: o que todo campo do formulário tem (front-formularios-e-buscas.md §1). */
 export function MolduraCampo({ nome, rotulo, children, apoio }: PropsMolduraCampo) {
-  const { formState } = useFormContext();
+  const erro = useErroDoCampo(nome);
   const id = useId();
-  const erro = formState.errors[nome]?.message;
   const idErro = `${id}-erro`;
   return (
     <div className="flex flex-col gap-2">
@@ -32,12 +49,7 @@ export function MolduraCampo({ nome, rotulo, children, apoio }: PropsMolduraCamp
       </label>
       {children({ id, 'aria-invalid': erro ? true : undefined, 'aria-describedby': erro ? idErro : undefined })}
       {apoio}
-      {typeof erro === 'string' && (
-        <p id={idErro} className="flex items-center gap-2 text-meta text-perigo">
-          <CircleExclamationPoint aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
-          {erro}
-        </p>
-      )}
+      <ErroDoCampo id={idErro} erro={erro} />
     </div>
   );
 }

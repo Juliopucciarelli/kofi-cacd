@@ -25,6 +25,11 @@ export const CODIGOS_ERRO = {
   importacao_em_andamento: { status: 409, mensagem: 'Já existe uma importação em andamento para este concurso' },
   // Uma importação de apostilas por concurso de cada vez (CONTEUDO-14).
   importacao_apostilas_em_andamento: { status: 409, mensagem: 'Já existe uma importação de apostilas em andamento neste concurso.' },
+  // Criação e edição de apostila pelo Admin; as recusas do Markdown são as da importação (CONTEUDO-18, CONTEUDO-19).
+  apostila_ja_existe: { status: 409, mensagem: 'Já existe apostila deste subtópico nesta trilha.' },
+  apostila_sem_titulo: { status: 400, mensagem: 'Sem título (# ) na primeira linha' },
+  apostila_fora_utf8: { status: 400, mensagem: 'Arquivo fora do UTF-8' },
+  apostila_caractere_nulo: { status: 400, mensagem: 'Caractere nulo no texto' },
   // Sessão encerrada pelo limite de 2 sessões do aluno; texto literal da PRD (REQ-001, AUTH-14).
   sessao_outro_dispositivo: { status: 401, mensagem: 'Sua conta foi acessada em outro dispositivo' },
 } as const;

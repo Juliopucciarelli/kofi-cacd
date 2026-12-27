@@ -32,6 +32,10 @@ export const MENSAGENS = {
   sessao_outro_dispositivo: daApi('sessao_outro_dispositivo'),
   importacao_em_andamento: daApi('importacao_em_andamento'),
   importacao_apostilas_em_andamento: daApi('importacao_apostilas_em_andamento'),
+  apostila_ja_existe: daApi('apostila_ja_existe'),
+  apostila_sem_titulo: daApi('apostila_sem_titulo'),
+  apostila_fora_utf8: daApi('apostila_fora_utf8'),
+  apostila_caractere_nulo: daApi('apostila_caractere_nulo'),
   falha_rede: { tipo: 'erro', titulo: 'Sem conexão', texto: 'Verifique sua internet e tente novamente.' },
   erro_inesperado: { tipo: 'erro', texto: 'Algo deu errado. Tente novamente.' },
 } as const satisfies CatalogoMensagens;
@@ -48,6 +52,9 @@ export const SUCESSOS = {
   // `{nome}` é o nome do admin alterado (ADMAUTH-31, ADMAUTH-32).
   admin_desativado: { tipo: 'sucesso', texto: 'Conta de {nome} desativada.' },
   admin_reativado: { tipo: 'sucesso', texto: 'Conta de {nome} reativada.' },
+  // `{codigo}` é o código da apostila (CONTEUDO-18, CONTEUDO-19).
+  apostila_criada: { tipo: 'sucesso', texto: 'Apostila {codigo} criada.' },
+  apostila_salva: { tipo: 'sucesso', texto: 'Apostila {codigo} salva.' },
 } as const satisfies Record<string, Mensagem>;
 
 export type ChaveSucesso = keyof typeof SUCESSOS;

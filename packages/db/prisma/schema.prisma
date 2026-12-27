@@ -412,7 +412,7 @@ model conteudos {
   id                   String              @id @default(uuid(7)) @db.Uuid
   concurso_id          String              @db.Uuid
   codigo               String              @db.VarChar(80)
-  titulo               String              @db.VarChar(300)
+  titulo               String
   trilha               trilha_estudo
   duracao_estimada_min Int                 @default(90)
   corpo_md             String

@@ -3,26 +3,15 @@
 import type { ListaApostilasRes } from '@kofi/contracts';
 import { BarraBusca, BarraFiltros, type ColunaTabela, EstadoVazio, Paginacao, Selo, TabelaDados } from '@kofi/ui';
 import { SearchX } from 'lucide-react';
+import Link from 'next/link';
 import { useQueryStates } from 'nuqs';
 import { useCallback, useTransition } from 'react';
 import { enderecoDaLista, PARAMETROS_LISTA } from './parametros-lista';
+import { rotuloDe, STATUS, TRILHAS } from './rotulos';
 
 type Apostila = ListaApostilasRes['linhas'][number];
 
-const TRILHAS = [
-  { valor: 'iniciante', rotulo: 'Iniciante' },
-  { valor: 'avancado', rotulo: 'Avançada' },
-];
-
-const STATUS = [
-  { valor: 'rascunho', rotulo: 'Rascunho' },
-  { valor: 'publicado', rotulo: 'Publicado' },
-  { valor: 'arquivado', rotulo: 'Arquivado' },
-];
-
 const VARIANTE_DO_STATUS = { rascunho: 'neutro', publicado: 'sucesso', arquivado: 'aviso' } as const;
-
-const rotuloDe = (opcoes: { valor: string; rotulo: string }[], valor: string) => opcoes.find((opcao) => opcao.valor === valor)?.rotulo ?? valor;
 
 const semAcento = (letra: string) => letra.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -70,7 +59,15 @@ export function ListaApostilas({ lista }: { lista: ListaApostilasRes }) {
   const limpar = () => void mudar({ trilha: null, status: null, q: null, pagina: null });
 
   const colunas: ColunaTabela<Apostila>[] = [
-    { id: 'codigo', titulo: 'Código', celula: (linha) => <Destacado texto={linha.codigo} termo={termo} /> },
+    {
+      id: 'codigo',
+      titulo: 'Código',
+      celula: (linha) => (
+        <Link href={`/admin/conteudos/${linha.id}`} className="font-semibold text-primaria underline-offset-2 hover:underline">
+          <Destacado texto={linha.codigo} termo={termo} />
+        </Link>
+      ),
+    },
     { id: 'titulo', titulo: 'Título', celula: (linha) => <Destacado texto={linha.titulo} termo={termo} /> },
     { id: 'trilha', titulo: 'Trilha', celula: (linha) => rotuloDe(TRILHAS, linha.trilha) },
     { id: 'status', titulo: 'Status', celula: (linha) => <Selo variante={VARIANTE_DO_STATUS[linha.status]}>{rotuloDe(STATUS, linha.status)}</Selo> },

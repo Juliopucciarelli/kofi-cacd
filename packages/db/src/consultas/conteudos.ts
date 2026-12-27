@@ -1,4 +1,4 @@
-import { type ApostilaDaImportacao, type ArquivoRecusado, gerarId, pacotesDeApostilas } from '@kofi/core';
+import { type ApostilaDaImportacao, type ArquivoRecusado, codigoDaApostila, ErroDominio, gerarId, pacotesDeApostilas } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
@@ -63,6 +63,104 @@ export async function listarApostilas(filtros: FiltrosApostilas): Promise<{ linh
     prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM conteudos WHERE ${onde}`,
   ]);
   return { linhas, total: contagem?.total ?? 0 };
+}
+
+/** Os subtópicos (nível 3) do concurso, na ordem do edital, para o Admin escolher na criação (CONTEUDO-18). */
+export function listarSubtopicosParaApostila(concursoId: string): Promise<{ id: string; codigo: string; nome: string }[]> {
+  return obterPrisma().assuntos.findMany({
+    where: { concurso_id: concursoId, nivel_arvore: 3 },
+    orderBy: [{ ordem_edital: 'asc' }, { codigo: 'asc' }],
+    select: { id: true, codigo: true, nome: true },
+  });
+}
+
+export type ApostilaCompleta = ApostilaDaLista & { concursoId: string; corpoMd: string; subtopico: { codigo: string; nome: string } };
+
+/** Uma apostila com o Markdown e o subtópico do vínculo, ou null (CONTEUDO-19). */
+export async function buscarApostila(id: string): Promise<ApostilaCompleta | null> {
+  const apostila = await obterPrisma().conteudos.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      concurso_id: true,
+      codigo: true,
+      titulo: true,
+      trilha: true,
+      status: true,
+      duracao_estimada_min: true,
+      versao: true,
+      corpo_md: true,
+      conteudo_assuntos: { select: { assuntos: { select: { codigo: true, nome: true } } }, take: 1 },
+    },
+  });
+  if (!apostila) return null;
+  const subtopico = apostila.conteudo_assuntos[0]?.assuntos ?? { codigo: '', nome: '' };
+  return {
+    id: apostila.id,
+    concursoId: apostila.concurso_id,
+    codigo: apostila.codigo,
+    titulo: apostila.titulo,
+    trilha: apostila.trilha,
+    status: apostila.status,
+    duracaoMin: apostila.duracao_estimada_min,
+    versao: apostila.versao,
+    corpoMd: apostila.corpo_md,
+    subtopico,
+  };
+}
+
+type NovaApostila = {
+  concursoId: string;
+  subtopicoId: string;
+  trilha: ApostilaDaLista['trilha'];
+  titulo: string;
+  corpoMd: string;
+  duracaoMin: number;
+};
+
+/**
+ * Cria a apostila como a importação cria uma nova: publicada, versão 1 e ligada só ao subtópico, conferido
+ * na transação como de nível 3 do concurso (CONTEUDO-18, N2). Já existindo a do subtópico e da trilha, nada
+ * é gravado e sai `apostila_ja_existe`. Devolve o id.
+ */
+export async function criarApostila(dados: NovaApostila): Promise<string> {
+  return obterPrisma().$transaction(async (tx) => {
+    const subtopico = await tx.assuntos.findFirst({ where: { id: dados.subtopicoId, concurso_id: dados.concursoId, nivel_arvore: 3 }, select: { codigo: true } });
+    if (!subtopico) throw new ErroDominio('nao_encontrado');
+    const [criada] = await tx.$queryRaw<{ id: string }[]>`
+      INSERT INTO conteudos (id, concurso_id, codigo, titulo, trilha, duracao_estimada_min, corpo_md, status, versao)
+      VALUES (${gerarId()}::uuid, ${dados.concursoId}::uuid, ${codigoDaApostila(subtopico.codigo, dados.trilha)}, ${dados.titulo},
+              ${dados.trilha}::trilha_estudo, ${dados.duracaoMin}::int, ${dados.corpoMd}, 'publicado', 1)
+      ON CONFLICT (concurso_id, codigo) DO NOTHING
+      RETURNING id::text AS id`;
+    if (!criada) throw new ErroDominio('apostila_ja_existe');
+    await tx.conteudo_assuntos.create({ data: { conteudo_id: criada.id, assunto_id: dados.subtopicoId } });
+    return criada.id;
+  });
+}
+
+type EdicaoApostila = { titulo: string; duracaoMin: number; status: ApostilaDaLista['status']; corpoMd: string };
+
+/**
+ * Grava título, duração, status e Markdown, com a apostila travada; a versão sobe 1 só quando o Markdown
+ * muda, e a duração não é recalculada (CONTEUDO-19). Apostila que não existe dá `nao_encontrado`.
+ */
+export async function editarApostila(id: string, dados: EdicaoApostila): Promise<void> {
+  await obterPrisma().$transaction(async (tx) => {
+    const [atual] = await tx.$queryRaw<{ corpo_md: string }[]>`SELECT corpo_md FROM conteudos WHERE id = ${id}::uuid FOR UPDATE`;
+    if (!atual) throw new ErroDominio('nao_encontrado');
+    await tx.conteudos.update({
+      where: { id },
+      data: {
+        titulo: dados.titulo,
+        duracao_estimada_min: dados.duracaoMin,
+        status: dados.status,
+        corpo_md: dados.corpoMd,
+        updated_at: new Date(),
+        ...(atual.corpo_md === dados.corpoMd ? {} : { versao: { increment: 1 } }),
+      },
+    });
+  });
 }
 
 type Contagens = { criados: number; alterados: number; mantidos: number; recusados: number };

@@ -57,14 +57,14 @@ describe('validarApostilas', () => {
     expect(validar([arquivo('Apostila_Iniciante_Kofi_S1.md', '\uFEFF# Título')]).validas).toHaveLength(1);
   });
 
-  it('CONTEUDO-06 recusa o arquivo fora do UTF-8, com o caractere nulo ou com o título acima de 300 caracteres, e aceita o de 300', () => {
+  it('CONTEUDO-06 recusa o arquivo fora do UTF-8 ou com o caractere nulo, e aceita o de título longo (Q18)', () => {
     const { recusadas } = validar([
       arquivo('Apostila_Iniciante_Kofi_S1.md', '# Hist\uFFFDria'),
       arquivo('Apostila_Iniciante_Kofi_S2.md', '# Título\n\nTexto\u0000.'),
       arquivo('Apostila_Iniciante_Kofi_S3.md', `# ${'ç'.repeat(301)}`),
     ]);
-    expect(recusadas.map(({ motivo }) => motivo)).toEqual(['Arquivo fora do UTF-8', 'Caractere nulo no texto', 'Título com mais de 300 caracteres']);
-    expect(validar([arquivo('Apostila_Iniciante_Kofi_S3.md', `# ${'ç'.repeat(300)}`)]).validas).toHaveLength(1);
+    expect(recusadas.map(({ motivo }) => motivo)).toEqual(['Arquivo fora do UTF-8', 'Caractere nulo no texto']);
+    expect(validar([arquivo('Apostila_Iniciante_Kofi_S3.md', `# ${'ç'.repeat(3000)}`)]).validas).toHaveLength(1);
   });
 
   it('CONTEUDO-06 recusa com "Arquivo repetido no envio" só o segundo aceito do mesmo subtópico e trilha', () => {

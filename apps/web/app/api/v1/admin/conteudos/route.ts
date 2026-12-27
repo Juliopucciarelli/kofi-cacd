@@ -1,4 +1,5 @@
-import { ListaApostilasReq, ListaApostilasRes } from '@kofi/contracts';
+import { ApostilaRes, CriarApostilaReq, ListaApostilasReq, ListaApostilasRes } from '@kofi/contracts';
+import { criarApostilaDoAdmin } from '../../../../../servidor/conteudos/apostilas';
 import { listarApostilasDoAdmin } from '../../../../../servidor/conteudos/lista-apostilas';
 import { rotaAdmin } from '../../../../../servidor/rotas/rota';
 
@@ -7,4 +8,11 @@ export const GET = rotaAdmin({
   entrada: ListaApostilasReq,
   saida: ListaApostilasRes,
   executar: ({ entrada }) => listarApostilasDoAdmin(entrada),
+});
+
+/** Cria uma apostila com o subtópico, a trilha e o Markdown (CONTEUDO-18). */
+export const POST = rotaAdmin({
+  entrada: CriarApostilaReq,
+  saida: ApostilaRes,
+  executar: ({ entrada }) => criarApostilaDoAdmin(entrada),
 });

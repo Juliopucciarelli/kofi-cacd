@@ -1,5 +1,6 @@
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { criarApostilas } from '../../../../teste/conteudos';
 import { abrirPaginaDeImportacao, totalNaPagina } from '../../../../teste/pagina-importacao';
 import { criarConcursoTeste } from '../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../teste/sessao';
@@ -46,5 +47,45 @@ describe('página "Conteúdos"', () => {
     expect(html).toContain('Concluída');
     expect(html).toMatch(/Confirmada em 27\/12\/2026 às 09:30/);
     expect(['Criadas', 'Alteradas', 'Mantidas', 'Recusadas'].map((rotulo) => totalNaPagina(html, rotulo))).toEqual(['3', '1', '0', '1']);
+  });
+
+  it('CONTEUDO-16 mostra a tabela das apostilas do concurso com código, título, trilha, status, duração e versão, e "Nenhuma apostila neste concurso." sem nenhuma', async () => {
+    const { cookie } = await entrarComo('admin', 'admin-lista-pagina@kofi.test');
+    const vazio = await criarConcursoTeste('PAG16V');
+    const aberta = await abrirPaginaDeImportacao(PaginaConteudos, cookie, { concurso: vazio });
+    expect('html' in aberta ? aberta.html : '').toContain('Nenhuma apostila neste concurso.');
+
+    const concurso = await criarConcursoTeste('PAG16');
+    await criarApostilas(concurso, [{ codigo: 'DI-1.A-AVANCADO', titulo: 'Diplomacia e Itamaraty', trilha: 'avancado', status: 'rascunho' }]);
+    const pagina = await abrirPaginaDeImportacao(PaginaConteudos, cookie, { concurso });
+    const html = 'html' in pagina ? pagina.html : '';
+    const tabela = /<table aria-label="Apostilas".*?<\/table>/s.exec(html)?.[0] ?? '';
+    const celulas = [...tabela.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, conteudo]) => conteudo?.replace(/<[^>]+>/g, ''));
+    expect(celulas).toEqual(['Código', 'Título', 'Trilha', 'Status', 'Duração', 'Versão', 'DI-1.A-AVANCADO', 'Diplomacia e Itamaraty', 'Avançada', 'Rascunho', '90 min', '1']);
+    expect(html).toContain('1 apostila, em ordem de código');
+  });
+
+  it('CONTEUDO-17 com filtros e busca da URL, a página lista só as que atendem, marca o trecho e mostra os filtros ativos; sem resultado, "Limpar filtros"', async () => {
+    const { cookie } = await entrarComo('admin', 'admin-filtros-pagina@kofi.test');
+    const concurso = await criarConcursoTeste('PAG17');
+    await criarApostilas(concurso, [
+      { codigo: 'DI-1.A-INICIANTE', titulo: 'Diplomação', trilha: 'iniciante' },
+      { codigo: 'DI-1.A-AVANCADO', titulo: 'Diplomação', trilha: 'avancado' },
+    ]);
+    const abrir = async (busca: Record<string, string>) => {
+      const aberta = await abrirPaginaDeImportacao(PaginaConteudos, cookie, { concurso, ...busca });
+      return 'html' in aberta ? aberta.html : '';
+    };
+
+    const html = await abrir({ trilha: 'avancado', q: 'diplomacao' });
+    expect(html).toContain('DI-1.A-AVANCADO');
+    expect(html).not.toContain('DI-1.A-INICIANTE');
+    expect(html).toContain('<mark class="rounded-controle bg-aviso-suave text-texto">Diplomação</mark>');
+    expect(html).toContain('1 apostila encontrada, em ordem de código');
+    expect(html).toContain('aria-label="Remover filtro Trilha: Avançada"');
+
+    const nada = await abrir({ status: 'arquivado', q: 'diplomacao' });
+    expect(nada).toContain('Nenhuma apostila com &quot;diplomacao&quot; nos filtros escolhidos.');
+    expect(nada).toContain('Limpar filtros');
   });
 });

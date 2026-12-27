@@ -1,16 +1,30 @@
 import { CabecalhoPagina } from '@kofi/ui';
+import type { SearchParams } from 'nuqs/server';
 import { painelConteudos } from '../../../../servidor/conteudos/painel-conteudos';
 import { abrirPaginaDeImportacao } from '../_importacao/abrir-pagina';
+import { ListaApostilas } from './lista-apostilas';
+import { lerParametrosLista } from './parametros-lista';
 import { TelaConteudos } from './tela-conteudos';
 
-/** Conteúdos: o concurso, a última importação de apostilas e a importação dos .md (CONTEUDO-01, CONTEUDO-15). */
-export default async function PaginaConteudos({ searchParams }: { searchParams: Promise<{ concurso?: string | string[] }> }) {
-  const { concursos, concursoId, ultima } = await painelConteudos(await abrirPaginaDeImportacao(searchParams));
+/**
+ * Conteúdos: o concurso, a última importação de apostilas, a importação dos .md e a lista de apostilas com
+ * busca, filtros e página da URL (CONTEUDO-01, CONTEUDO-15 a CONTEUDO-17).
+ */
+export default async function PaginaConteudos({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const concursoPedido = await abrirPaginaDeImportacao(searchParams);
+  const { pagina, trilha, status, q } = lerParametrosLista(await searchParams);
+  const { concursos, concursoId, ultima, lista } = await painelConteudos(concursoPedido, {
+    pagina: pagina ?? undefined,
+    trilha: trilha ?? undefined,
+    status: status ?? undefined,
+    q: q ?? undefined,
+  });
 
   return (
     <div className="flex flex-col gap-6">
       <CabecalhoPagina titulo="Conteúdos" />
       <TelaConteudos concursos={concursos.map(({ id, nome }) => ({ valor: id, rotulo: nome }))} concursoId={concursoId} ultima={ultima} />
+      {lista && <ListaApostilas lista={lista} />}
     </div>
   );
 }

@@ -24,3 +24,38 @@ export const PreviaImportacaoApostilasRes = z.discriminatedUnion('tipo', [
 ]);
 
 export type PreviaImportacaoApostilasRes = z.infer<typeof PreviaImportacaoApostilasRes>;
+
+export const TrilhaApostila = z.enum(['iniciante', 'avancado']);
+
+export const StatusApostila = z.enum(['rascunho', 'publicado', 'arquivado']);
+
+/** A lista do Admin: o concurso, a página e os filtros, todos juntos (CONTEUDO-16, CONTEUDO-17). */
+export const ListaApostilasReq = z.object({
+  concursoId: z.uuid(),
+  pagina: z.coerce.number().int().min(1).optional(),
+  trilha: TrilhaApostila.optional(),
+  status: StatusApostila.optional(),
+  q: z.string().trim().min(2).max(100).optional(),
+});
+
+export type ListaApostilasReq = z.infer<typeof ListaApostilasReq>;
+
+const ApostilaResumoRes = z.object({
+  id: z.uuid(),
+  codigo: z.string(),
+  titulo: z.string(),
+  trilha: TrilhaApostila,
+  status: StatusApostila,
+  duracaoMin: z.number().int(),
+  versao: z.number().int(),
+});
+
+/** Uma página da lista, em ordem de código, com o total que os filtros acham (CONTEUDO-16, CONTEUDO-17). */
+export const ListaApostilasRes = z.object({
+  linhas: z.array(ApostilaResumoRes),
+  pagina: z.number().int(),
+  totalPaginas: z.number().int(),
+  total: z.number().int(),
+});
+
+export type ListaApostilasRes = z.infer<typeof ListaApostilasRes>;

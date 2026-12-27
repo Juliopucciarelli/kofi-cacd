@@ -1,6 +1,6 @@
 import { type ApostilaDaImportacao, type ArquivoRecusado, gerarId, pacotesDeApostilas } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
-import type { Prisma } from '../gerado/prisma/client.js';
+import { Prisma } from '../gerado/prisma/client.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 
 /** Os subtópicos (nível 3) do Raio X do concurso, código → id, para ligar cada apostila ao dela (CONTEUDO-04). */
@@ -16,6 +16,53 @@ export async function listarApostilasParaComparar(concursoId: string, codigos: r
     select: { codigo: true, corpo_md: true },
   });
   return new Map(linhas.map(({ codigo, corpo_md }) => [codigo, corpo_md]));
+}
+
+export type ApostilaDaLista = {
+  id: string;
+  codigo: string;
+  titulo: string;
+  trilha: 'iniciante' | 'avancado';
+  status: 'rascunho' | 'publicado' | 'arquivado';
+  duracaoMin: number;
+  versao: number;
+};
+
+type FiltrosApostilas = {
+  concursoId: string;
+  pagina: number;
+  porPagina: number;
+  trilha?: ApostilaDaLista['trilha'];
+  status?: ApostilaDaLista['status'];
+  /** Trecho do código ou do título; `%`, `_` e `\` valem como letras. */
+  q?: string;
+};
+
+/**
+ * Uma página das apostilas do concurso, em ordem de código, e o total com os mesmos filtros: trilha,
+ * status e o trecho no código ou no título, sem diferença de maiúsculas e acentos (CONTEUDO-16, CONTEUDO-17).
+ */
+export async function listarApostilas(filtros: FiltrosApostilas): Promise<{ linhas: ApostilaDaLista[]; total: number }> {
+  const condicoes = [Prisma.sql`concurso_id = ${filtros.concursoId}::uuid`];
+  if (filtros.trilha) condicoes.push(Prisma.sql`trilha = ${filtros.trilha}::trilha_estudo`);
+  if (filtros.status) condicoes.push(Prisma.sql`status = ${filtros.status}::status_publicacao`);
+  if (filtros.q) {
+    const literal = filtros.q.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
+    condicoes.push(Prisma.sql`f_unaccent(codigo || ' ' || titulo) ILIKE '%' || f_unaccent(${literal}) || '%' ESCAPE '\\'`);
+  }
+  const onde = Prisma.join(condicoes, ' AND ');
+  const prisma = obterPrisma();
+  const [linhas, [contagem]] = await Promise.all([
+    prisma.$queryRaw<ApostilaDaLista[]>`
+      SELECT id::text AS id, codigo, titulo, trilha::text AS trilha, status::text AS status,
+             duracao_estimada_min AS "duracaoMin", versao
+        FROM conteudos
+       WHERE ${onde}
+       ORDER BY codigo
+       LIMIT ${filtros.porPagina}::int OFFSET ${(filtros.pagina - 1) * filtros.porPagina}::int`,
+    prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM conteudos WHERE ${onde}`,
+  ]);
+  return { linhas, total: contagem?.total ?? 0 };
 }
 
 type Contagens = { criados: number; alterados: number; mantidos: number; recusados: number };

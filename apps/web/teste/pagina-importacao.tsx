@@ -1,3 +1,4 @@
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import { ProvedorDados } from '../cliente/provedor-dados';
 import { usarCabecalhos } from './cabecalhos-falsos';
@@ -8,7 +9,11 @@ type Pagina = (props: { searchParams: Promise<Record<string, string>> }) => Prom
 /** O HTML da página de importação aberta com o cookie (sem cookie, como visitante) e a busca dados, ou o redirect. */
 export function abrirPaginaDeImportacao(pagina: Pagina, cookie?: string, busca: Record<string, string> = {}) {
   usarCabecalhos(cabecalhosCom(cookie));
-  return renderizarLayout(async () => <ProvedorDados>{await pagina({ searchParams: Promise.resolve(busca) })}</ProvedorDados>);
+  return renderizarLayout(async () => (
+    <NuqsTestingAdapter searchParams={busca}>
+      <ProvedorDados>{await pagina({ searchParams: Promise.resolve(busca) })}</ProvedorDados>
+    </NuqsTestingAdapter>
+  ));
 }
 
 /** O total mostrado ao lado do rótulo, na lista de totais. */

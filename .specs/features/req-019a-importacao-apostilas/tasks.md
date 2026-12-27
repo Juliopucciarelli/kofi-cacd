@@ -21,7 +21,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `ImportadorCsv` com `aceita`, `multiplos` e `montarCorpo`; página `admin/(painel)/conteudos/` com o painel da prévia de apostilas; `'admin-conteudos'` em `DISPONIVEIS`.
 
   Gate also runs: os testes ARVORE-* e IMPQ-* listados acima, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `apps/web/app/(aluno)/_casca/casca-aluno.test.tsx`.
-- [ ] **S2** As regras de cada arquivo na prévia: subtópico do Raio X, título, codificação, caractere nulo, tamanho do título e repetição no envio - CONTEUDO-04, CONTEUDO-05, CONTEUDO-06
+- [x] **S2** As regras de cada arquivo na prévia: subtópico do Raio X, título, codificação, caractere nulo, tamanho do título e repetição no envio - CONTEUDO-04, CONTEUDO-05, CONTEUDO-06
   Where: `validarApostilas`, `lerApostila` e `duracaoPelasPalavras` em `core/conteudos/` (ordem de design.md, Error Handling).
 - [ ] **S3** Confirmar: importação "Em andamento", job do worker em pacotes de 50, gravação das novas com o vínculo e a tela de acompanhamento - CONTEUDO-02, CONTEUDO-08, CONTEUDO-09, CONTEUDO-15
   Where:
@@ -56,5 +56,6 @@ Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migra
 **Settled mid-build:**
 - S1: o dono aprovou trocar as asserções de CASCA-08 (`DISPONIVEIS` com `admin-conteudos`) e CASCA-17 (links com "Conteúdos"): "Pode trocar (Recommended)".
 - S1: `CampoArquivo` ganha `multiplos` (vários arquivos, com a quantidade e o tamanho somado abaixo do campo); o design não o citava. A recusa e as contagens novas, alteradas e iguais das prévias vão para `contracts/importacao.ts` (`PreviaRecusada`, `CONTAGENS_DA_PREVIA`), que a prévia de questões passa a usar: o `jscpd` acusava o trecho repetido.
+- S2: os testes da rota da prévia da S1 passaram a usar um concurso com subtópicos (`criarConcursoComSubtopicos`), porque a regra de CONTEUDO-04 recusaria os arquivos; as asserções não mudaram. A duração pelas palavras fica para a S3, com CONTEUDO-09, que a grava.
 **Dispatched:** none
 **Walked:** none

@@ -1,4 +1,5 @@
 import type { ArquivoMd } from './envio.js';
+import { lerApostila } from './ler-apostila.js';
 
 export type TrilhaApostila = 'iniciante' | 'avancado';
 
@@ -9,9 +10,17 @@ export interface ApostilaDaImportacao {
   /** `<subtópico>-INICIANTE` ou `<subtópico>-AVANCADO`. */
   codigo: string;
   subtopicoCodigo: string;
+  subtopicoId: string;
   trilha: TrilhaApostila;
+  /** O texto da primeira linha sem o "# " e sem espaços nas pontas. */
+  titulo: string;
   /** O Markdown exato do arquivo, sem o BOM. */
   corpoMd: string;
+}
+
+/** Os subtópicos (nível 3) do Raio X do concurso: código → id (CONTEUDO-04). */
+export interface ReferenciasApostilas {
+  subtopicos: ReadonlyMap<string, string>;
 }
 
 /** Um arquivo recusado: o nome e o motivo (CONTEUDO-01, CONTEUDO-02). */
@@ -36,23 +45,41 @@ function lerNome(nome: string): { trilha: TrilhaApostila; subtopico: string } | 
   return trilha && subtopico ? { trilha, subtopico } : null;
 }
 
-/** Separa os arquivos válidos dos recusados, cada recusado com o motivo (CONTEUDO-01, CONTEUDO-03). */
-export function validarApostilas(arquivos: readonly ArquivoMd[]): { validas: ApostilaDaImportacao[]; recusadas: ArquivoRecusado[] } {
+/** Uma apostila válida, ou o motivo da recusa: nome, subtópico, codificação e caractere nulo, título (CONTEUDO-03 a CONTEUDO-06). */
+function validarArquivo({ nome, conteudo }: ArquivoMd, referencias: ReferenciasApostilas): ApostilaDaImportacao | { motivo: string } {
+  const lido = lerNome(nome);
+  if (!lido) return { motivo: 'Nome fora do padrão' };
+  const subtopicoId = referencias.subtopicos.get(lido.subtopico);
+  if (subtopicoId === undefined) return { motivo: 'Subtópico que não existe no Raio X do concurso' };
+  const apostila = lerApostila(conteudo);
+  if ('motivo' in apostila) return apostila;
+  return { arquivo: nome, codigo: codigoDaApostila(lido.subtopico, lido.trilha), subtopicoCodigo: lido.subtopico, subtopicoId, trilha: lido.trilha, ...apostila };
+}
+
+/**
+ * Separa os arquivos válidos dos recusados, cada recusado com o motivo (CONTEUDO-01 a CONTEUDO-06). A
+ * repetição do subtópico e da trilha compara só com os arquivos já aceitos: o segundo aceito em diante é
+ * recusado, e um primeiro recusado por outro motivo não impede o segundo (Q17).
+ */
+export function validarApostilas(
+  arquivos: readonly ArquivoMd[],
+  referencias: ReferenciasApostilas,
+): { validas: ApostilaDaImportacao[]; recusadas: ArquivoRecusado[] } {
   const validas: ApostilaDaImportacao[] = [];
   const recusadas: ArquivoRecusado[] = [];
-  for (const { nome, conteudo } of arquivos) {
-    const lido = lerNome(nome);
-    if (!lido) {
-      recusadas.push({ arquivo: nome, motivo: 'Nome fora do padrão' });
+  const aceitos = new Set<string>();
+  for (const arquivo of arquivos) {
+    const resultado = validarArquivo(arquivo, referencias);
+    if ('motivo' in resultado) {
+      recusadas.push({ arquivo: arquivo.nome, motivo: resultado.motivo });
       continue;
     }
-    validas.push({
-      arquivo: nome,
-      codigo: codigoDaApostila(lido.subtopico, lido.trilha),
-      subtopicoCodigo: lido.subtopico,
-      trilha: lido.trilha,
-      corpoMd: conteudo.startsWith('\uFEFF') ? conteudo.slice(1) : conteudo,
-    });
+    if (aceitos.has(resultado.codigo)) {
+      recusadas.push({ arquivo: arquivo.nome, motivo: 'Arquivo repetido no envio' });
+      continue;
+    }
+    aceitos.add(resultado.codigo);
+    validas.push(resultado);
   }
   return { validas, recusadas };
 }

@@ -1,0 +1,58 @@
+# req-019a-importacao-apostilas Tasks
+
+**Approved**: 2026-12-27 - user: "ok, aprovado" (à pergunta "Você aprova a spec revista e estas 7 partes da req-019a? A aprovação autoriza commits locais na `main`, sem push: um commit dos documentos antes da S1 e depois um por parte.")
+
+**Slice gate**: `pnpm exec vitest run --reporter=verbose <arquivos de teste da slice>`
+**Run unidade**: `pnpm exec vitest run --project unidade --reporter=verbose`
+**Run integracao**: `pnpm exec vitest run --project integracao --reporter=verbose`
+**Build**: `pnpm build; pnpm typecheck; pnpm lint; pnpm test; pnpm jscpd; pnpm knip`
+
+Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks e a AD-017 em `.specs/STATE.md`. Sem migration. Uma dependência nova, `nuqs` em `apps/web` (S5), instalada sem passar por cima do `minimumReleaseAge` do pnpm. Os testes escrevem os `.md` de amostra no próprio teste; os 720 arquivos da carga editorial só entram na C1. As slices que mexem no importador comum (S1, S3, S4) rodam também os testes ARVORE-* e IMPQ-* (`packages/core/src/raiox/`, `packages/core/src/questoes/`, `packages/db/src/consultas/raiox.integration.test.ts`, `packages/db/src/consultas/questoes*.integration.test.ts`, `apps/worker/src/jobs/raiox-importar*.test.ts`, `apps/worker/src/jobs/questoes-importar*.test.ts`, `apps/web/app/admin/(painel)/raiox/`, `apps/web/app/admin/(painel)/questoes/`, `apps/web/app/api/v1/admin/raiox/`, `apps/web/app/api/v1/admin/questoes/`), que provam que o Raio X e as questões não mudaram.
+
+## Slices
+
+- [ ] **S1** Prévia de apostilas ponta a ponta: escolher o concurso, enviar vários `.md` e ver novas, alteradas, iguais e recusadas por nome, sem gravar nada; o item "Conteúdos" disponível no menu - CONTEUDO-01, CONTEUDO-03, CONTEUDO-07, CONTEUDO-24
+  Where:
+  - a `Leitura<L>` genérica em `core/importacao/ler-csv.ts` (`LeituraCsv = Leitura<LinhaCsv>`);
+  - `contracts/conteudos.ts` (`ArquivoMd`, `ImportacaoApostilasReq`, `ArquivoRecusadoRes`, `PreviaImportacaoApostilasRes`);
+  - `core/conteudos/` (`lerEnvioApostilas`, `codigoDaApostila`, a trilha pelo nome, `analisarApostilas`);
+  - `db/consultas/conteudos.ts` (`lerReferenciasApostilas`, `listarApostilasParaComparar`);
+  - `servidor/conteudos/` (prévia), rota `importacoes/previa`;
+  - `ImportadorCsv` com `aceita`, `multiplos` e `montarCorpo`; página `admin/(painel)/conteudos/` com o painel da prévia de apostilas; `'admin-conteudos'` em `DISPONIVEIS`.
+
+  Gate also runs: os testes ARVORE-* e IMPQ-* listados acima, `apps/web/app/admin/(painel)/_casca/casca-admin.test.tsx`, `apps/web/app/(aluno)/_casca/casca-aluno.test.tsx`.
+- [ ] **S2** As regras de cada arquivo na prévia: subtópico do Raio X, título, codificação, caractere nulo, tamanho do título e repetição no envio - CONTEUDO-04, CONTEUDO-05, CONTEUDO-06
+  Where: `validarApostilas`, `lerApostila` e `duracaoPelasPalavras` em `core/conteudos/` (ordem de design.md, Error Handling).
+- [ ] **S3** Confirmar: importação "Em andamento", job do worker em pacotes de 50, gravação das novas com o vínculo e a tela de acompanhamento - CONTEUDO-02, CONTEUDO-08, CONTEUDO-09, CONTEUDO-15
+  Where:
+  - `TipoImportacao` com `'conteudos'`, `ACOES_DO_TIPO.conteudos` e `tipoDaLinha` em `db/consultas/importacoes.ts`; `ResumoImportacao.recusadas` e `UltimaImportacaoRes.recusadas` com a união de `ArquivoRecusado`;
+  - `lerConteudoGuardado`, `FILA_IMPORTAR_APOSTILAS`, `TAMANHO_PACOTE_APOSTILAS` e `emPacotes` com o tamanho; `gravarImportacaoApostilas` com o `INSERT ... ON CONFLICT` e as contagens acumuladas (`GravacaoImportacao.contagens` como função);
+  - `unidadePacote` no `AcompanhamentoDeImportacao`;
+  - `PassosImportacao` com `Leitura<L>` em `apps/worker/src/jobs/importacao.ts`; `conteudos-importar.ts` e o registro em `fila.ts`;
+  - `iniciarImportacao` com `Leitura<unknown>` e o tipo `'conteudos'`; serviço e rotas `importacoes` e `importacoes/ultima`;
+  - ações `conteudos.importacao_*` em `core/auditoria/acoes.ts` (a confirmação e o fechamento as gravam; o teste CONTEUDO-23 fica na S7).
+
+  Gate also runs: os testes ARVORE-* e IMPQ-* listados acima, `apps/worker/src/fila.integration.test.ts`, `packages/core/src/auditoria/acoes.test.ts`.
+- [ ] **S4** Reimportação segura, falha e concorrência: alteradas com `versao + 1`, iguais sem toque, apostilas fora do envio intactas, tudo ou nada e o 409 - CONTEUDO-10, CONTEUDO-11, CONTEUDO-12, CONTEUDO-13, CONTEUDO-14
+  Where: o `DO UPDATE ... WHERE corpo_md IS DISTINCT FROM` em `gravarImportacaoApostilas`; `aoEsgotar` do job de apostilas; `importacao_apostilas_em_andamento` em `core/erros.ts` e `erroEmAndamento` em `TipoDeImportacao`.
+
+  Gate also runs: os testes ARVORE-* e IMPQ-* listados acima.
+- [ ] **S5** Lista de apostilas com busca, filtros e paginação no servidor - CONTEUDO-16, CONTEUDO-17
+  Where: `ListaApostilasReq`/`ListaApostilasRes`; `listarApostilas` com `f_unaccent` e o escape de `%` e `_`; `painelConteudos`; rota `GET /api/v1/admin/conteudos`; `BarraBusca`, `BarraFiltros` + `ChipFiltro` em `packages/ui`; `nuqs` em `apps/web` e o estado da lista na URL; estados vazio, vazio com filtros, carregando e erro.
+- [ ] **S6** Criar e editar apostila - CONTEUDO-18, CONTEUDO-19
+  Where: `CriarApostilaReq`, `EditarApostilaReq`, `ApostilaRes`; `criarApostila` (`ON CONFLICT DO NOTHING`, `apostila_ja_existe`), `editarApostila` (`FOR UPDATE`, versão só com o Markdown novo), `lerApostila`; os códigos `apostila_sem_titulo`, `apostila_fora_utf8`, `apostila_caractere_nulo`, `apostila_titulo_longo`; serviços; rotas `POST /` e `GET`/`PATCH [id]`; páginas `nova/` e `[id]/`; `CampoTextoLongo`, `CampoRadio` e `comBusca` no `CampoSelecao` em `packages/ui`.
+- [ ] **S7** Excluir com confirmação, acesso negado a quem não é Admin e a auditoria de tudo - CONTEUDO-20, CONTEUDO-21, CONTEUDO-22, CONTEUDO-23
+  Where: `excluirApostila` (`FOR UPDATE`, `conclusoes_aula`, `apostila_ja_lida`), rota `DELETE [id]`; `MenuAcoes` e `ModalConfirmacao` na lista; as ações `conteudos.criado/editado/excluido` com os rótulos; os testes de rota sem sessão e com sessão de aluno em todas as rotas de `api/v1/admin/conteudos/` e o teste da página.
+
+  Gate also runs: `packages/core/src/auditoria/acoes.test.ts`, `apps/web/servidor/rotas/rota.integration.test.ts`.
+
+## Checks
+
+**C1** - Carga real: o dono importa em `/admin/conteudos`, na base `kofi`, as 720 apostilas de `03_Apostilas_Livro_Vivo_720/` em levas de até 25 MB, acompanha os pacotes e vê "Concluída" em cada leva; os 7 arquivos sem linha "# " aparecem como recusados com "Sem título (# ) na primeira linha"; a base termina com 713 apostilas, cada uma com um vínculo ao subtópico do nome (CONTEUDO-05, CONTEUDO-08, CONTEUDO-09)
+Proof: walk feito pelo dono na `kofi` (só ele escreve nessa base fora das migrations), com o worker rodando
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** none
+**Walked:** none

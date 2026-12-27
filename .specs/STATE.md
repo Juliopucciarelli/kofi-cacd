@@ -113,3 +113,9 @@
 - **Reason**: Durante a S1 da req-018a, em 2026-12-24, o dono pediu: "gostaria de incluir um novo tipo de questão. As discursivas, que são questões abertas." Depois escolheu "Novo tipo em questoes", "As 447 também", "Padrão de resposta (Recommended)", "Sim, colunas novas (Recommended)" e "Remover e apontar para questoes (Recommended)".
 - **Trade-off**: A PRD (REQ-036, REQ-019, 3.1) fala em `discursivas_questoes`; quem ler a PRD precisa deste AD. `questoes` ganha colunas que só a discursiva usa, e as consultas de questões objetivas precisam lembrar do filtro por `tipo`.
 - **Status**: active
+
+### AD-017
+- **Decision**: O aluno Free escolhe qualquer uma das 720 apostilas e vê no máximo 8. A cota não usa um conjunto fixo: `conteudos.amostra_free` não é marcado nem editado, e fica com o padrão `false`. A regra da cota e a contagem das 8 ficam para a `007b` e a `029`. A pergunta 14 do roteiro fica respondida para as apostilas.
+- **Reason**: Na Specify da req-019a, em 2026-12-27, à pergunta sobre quais apostilas ficam com `amostra_free`, o dono respondeu: "O usuário free pode escolher qualquer apostila, porém ele só podem visuzaliar 8. "
+- **Trade-off**: A PRD (1.2, 3.1) e a pergunta 14 do roteiro falam em 8 apostilas abertas marcadas com `amostra_free`; quem ler a PRD precisa deste AD. A `007b` precisa guardar quais 8 o aluno já abriu.
+- **Status**: active

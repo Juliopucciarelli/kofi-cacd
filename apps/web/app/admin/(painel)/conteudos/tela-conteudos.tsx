@@ -5,14 +5,17 @@ import { CabecalhoPagina, classesBotao } from '@kofi/ui';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { AcompanhamentoDeImportacao, chaveDaUltimaImportacao } from '../_importacao/acompanhamento-importacao';
+import { AcompanhamentoDeImportacao } from '../_importacao/acompanhamento-importacao';
+import { FaixaUltimaImportacao } from '../_importacao/faixa-importacao';
 import { ModalImportacao } from '../_importacao/modal-importacao';
 import { SeletorConcurso } from '../_importacao/seletor-concurso';
 import { TelaImportacao } from '../_importacao/tela-importacao';
+import { chaveDaUltimaImportacao } from '../_importacao/ultima-importacao';
 import { ImportadorApostilas } from './importador-apostilas';
 
 const ROTULOS = ['Criadas', 'Alteradas', 'Mantidas', 'Recusadas'] as const;
 const ROTA = '/admin/conteudos';
+const URL_ULTIMA = `/api/v1${ROTA}/importacoes/ultima`;
 
 type PropsTela = {
   concursos: { valor: string; rotulo: string }[];
@@ -23,8 +26,9 @@ type PropsTela = {
 };
 
 /**
- * Conteúdos: "Importar" à esquerda de "Nova apostila", o concurso no topo e a lista de apostilas; a importação
- * dos .md e o acompanhamento completo ficam no modal (ADMIMP-01, ADMIMP-02, ADMIMP-05, ADMIMP-17).
+ * Conteúdos: "Importar" à esquerda de "Nova apostila", o concurso no topo, a faixa da última importação e a
+ * lista de apostilas; a importação dos .md e o acompanhamento completo ficam no modal (ADMIMP-01 a ADMIMP-03,
+ * ADMIMP-05, ADMIMP-17).
  */
 export function TelaConteudos({ concursos, concursoId, ultima, children }: PropsTela) {
   return (
@@ -46,7 +50,7 @@ export function TelaConteudos({ concursos, concursoId, ultima, children }: Props
                         inicial={ultima}
                         aoTerminar={aoTerminar}
                         tipo="conteudos"
-                        urlUltima={`/api/v1${ROTA}/importacoes/ultima`}
+                        urlUltima={URL_ULTIMA}
                         rotulosContagens={ROTULOS}
                         unidadePacote="50 apostilas"
                       />
@@ -68,6 +72,7 @@ export function TelaConteudos({ concursos, concursoId, ultima, children }: Props
       <div className="max-w-sm">
         <SeletorConcurso key={concursoId} concursos={concursos} concursoId={concursoId} rotaPagina={ROTA} />
       </div>
+      {concursoId && <FaixaUltimaImportacao tipo="conteudos" concursoId={concursoId} urlUltima={URL_ULTIMA} inicial={ultima} />}
       {children}
     </div>
   );

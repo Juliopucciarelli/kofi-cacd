@@ -1,6 +1,7 @@
 'use client';
 
-import { AcompanhamentoDeImportacao, chaveDaUltimaImportacao, type PropsAcompanhamento } from '../_importacao/acompanhamento-importacao';
+import { AcompanhamentoDeImportacao, type PropsAcompanhamento } from '../_importacao/acompanhamento-importacao';
+import { chaveDaUltimaImportacao } from '../_importacao/ultima-importacao';
 
 const ROTULOS = ['Criados', 'Alterados', 'Mantidos', 'Recusados'] as const;
 

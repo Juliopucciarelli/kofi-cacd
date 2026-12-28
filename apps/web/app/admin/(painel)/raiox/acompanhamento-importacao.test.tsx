@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProvedorDados } from '../../../../cliente/provedor-dados';
 import { responderFetch } from '../../../../teste/fetch-falso';
+import { FaixaUltimaImportacao } from '../_importacao/faixa-importacao';
 import { AcompanhamentoImportacao } from './acompanhamento-importacao';
 
 const roteador = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -24,10 +25,13 @@ afterEach(() => {
   roteador.refresh.mockReset();
 });
 
+/** O acompanhamento com a faixa da página, que é quem recarrega os totais ao fim (ADMIMP-09). */
 function abrir() {
+  const inicial = { importacao: EM_ANDAMENTO };
   render(
     <ProvedorDados>
-      <AcompanhamentoImportacao concursoId={CONCURSO} inicial={{ importacao: EM_ANDAMENTO }} />
+      <FaixaUltimaImportacao tipo="raiox" concursoId={CONCURSO} urlUltima="/api/v1/admin/raiox/importacoes/ultima" inicial={inicial} />
+      <AcompanhamentoImportacao concursoId={CONCURSO} inicial={inicial} />
     </ProvedorDados>,
   );
   return screen.getByRole('region', { name: 'Última importação' });

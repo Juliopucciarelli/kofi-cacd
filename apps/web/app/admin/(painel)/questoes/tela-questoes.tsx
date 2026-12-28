@@ -1,8 +1,9 @@
 'use client';
 
 import type { UltimaImportacaoRes } from '@kofi/contracts';
-import { AcompanhamentoDeImportacao, chaveDaUltimaImportacao } from '../_importacao/acompanhamento-importacao';
+import { AcompanhamentoDeImportacao } from '../_importacao/acompanhamento-importacao';
 import { TelaImportacao } from '../_importacao/tela-importacao';
+import { chaveDaUltimaImportacao } from '../_importacao/ultima-importacao';
 import { ImportadorQuestoes } from './importador-questoes';
 
 const ROTULOS = ['Criadas', 'Alteradas', 'Mantidas', 'Recusadas'] as const;

@@ -63,6 +63,31 @@ describe('FormularioPrecos', () => {
     expect([url, init?.method, JSON.parse(String(init?.body))]).toEqual(['/api/v1/admin/planos', 'PUT', { concursoId: CONCURSO, precoIniciante: 107_880 }]);
   });
 
+  it('PLANOS-05 "Salvar" envia o desconto do Pix em pontos-base e mostra "Preços salvos."', async () => {
+    const espiao = responderFetch({ ...GRAVADOS, descontoPixPontosBase: 725 });
+    const { digitar, salvar } = abrir();
+
+    await digitar(screen.getByLabelText('Desconto do Pix (%)'), '7,25');
+    await salvar();
+
+    expect(await screen.findByText('Preços salvos.')).toBeTruthy();
+    expect(JSON.parse(String(espiao.mock.calls[0]?.[1]?.body))).toEqual({ concursoId: CONCURSO, descontoPixPontosBase: 725 });
+  });
+
+  it('PLANOS-07 desconto acima de 50% ou vazio mostra a mensagem no campo e não chama o servidor', async () => {
+    const espiao = responderFetch({});
+    const { digitar, salvar } = abrir();
+    const campo = screen.getByLabelText('Desconto do Pix (%)');
+
+    for (const texto of ['50,01', '']) {
+      await digitar(campo, texto);
+      await salvar();
+      expect(await screen.findByText('Informe um desconto entre 0% e 50%, com até 2 casas decimais.')).toBeTruthy();
+      expect(campo.getAttribute('aria-invalid')).toBe('true');
+    }
+    expect(espiao).not.toHaveBeenCalled();
+  });
+
   it('PLANOS-06 preço vazio num plano que existe ou acima de R$ 100.000,00 mostra a mensagem no campo e não chama o servidor', async () => {
     const espiao = responderFetch({});
     const { precoDe, digitar, salvar } = abrir();

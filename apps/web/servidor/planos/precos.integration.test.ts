@@ -174,6 +174,61 @@ describe('salvamento do preço cheio', () => {
   });
 });
 
+/** O desconto gravado do concurso e as linhas de auditoria do desconto dele. */
+async function descontoGravado(concursoId: string) {
+  const prisma = obterPrisma();
+  const { desconto_pix_pontos_base: desconto } = await prisma.concursos.findUniqueOrThrow({ where: { id: concursoId } });
+  const auditoria = await prisma.auditoria.findMany({ where: { acao: 'concursos.desconto_pix_alterado', entidade_id: concursoId } });
+  return { desconto, auditoria };
+}
+
+describe('salvamento do desconto do Pix', () => {
+  it('PLANOS-05 o desconto enviado fica gravado no concurso escolhido, vale para os 2 Passaportes dele e não muda o de outro concurso', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_05');
+
+    const { status, corpo } = await salvarPorRota({ concursoId, descontoPixPontosBase: 725 });
+
+    expect([status, corpo.descontoPixPontosBase]).toEqual([200, 725]);
+    expect((await descontoGravado(concursoId)).desconto).toBe(725);
+    expect((await descontoGravado(cacdId)).desconto).toBe(0);
+    expect((await gravados(concursoId)).precos).toEqual([110_000, 90_000]);
+  });
+
+  it('PLANOS-07 desconto negativo, acima de 50%, com mais de 2 casas ou vazio dá 400 e nada do envio é gravado', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_07');
+    const invalidos = [-1, 5001, 72.5, '725', null];
+
+    const respostas = [];
+    for (const descontoPixPontosBase of invalidos) respostas.push(await salvarPorRota({ concursoId, precoIniciante: 95_000, descontoPixPontosBase }));
+
+    expect(respostas.map(({ status }) => status)).toEqual(invalidos.map(() => 400));
+    expect(await descontoGravado(concursoId)).toEqual({ desconto: 0, auditoria: [] });
+    expect(await gravados(concursoId)).toEqual({ precos: [110_000, 90_000], auditoria: [] });
+  });
+
+  it('PLANOS-07 as bordas 0% e 50% são aceitas', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_07_BORDA');
+    const respostas = [await salvarPorRota({ concursoId, descontoPixPontosBase: 5000 }), await salvarPorRota({ concursoId, descontoPixPontosBase: 0 })];
+    expect(respostas.map(({ status, corpo }) => [status, corpo.descontoPixPontosBase])).toEqual([
+      [200, 5000],
+      [200, 0],
+    ]);
+  });
+
+  it('PLANOS-08 o desconto mudado grava uma linha de auditoria com o Admin, o valor anterior e o novo, e a tela a mostra como "Desconto do Pix alterado"', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_08_PIX');
+
+    await salvarPorRota({ concursoId, descontoPixPontosBase: 1000 });
+
+    const { auditoria } = await descontoGravado(concursoId);
+    expect(auditoria.map((linha) => [linha.ator_id, linha.entidade, linha.antes_json, linha.depois_json])).toEqual([
+      [adminId, 'concursos', { codigo: 'PLANOS_08_PIX', desconto_pix_pontos_base: 0 }, { codigo: 'PLANOS_08_PIX', desconto_pix_pontos_base: 1000 }],
+    ]);
+    const tela = await listarAuditoriaDaTela(undefined);
+    expect(tela.linhas.filter((linha) => linha.acao === 'Desconto do Pix alterado').map((linha) => linha.alvo)).toContain('PLANOS_08_PIX');
+  });
+});
+
 describe('migration 10_planos_precos_onda1', () => {
   it('PLANOS-18 planos_precos fica sem as colunas de 12x fixo, cartão fixo e parcelas, e a tabela de acréscimo não existe', async () => {
     const colunas = await obterPrisma().$queryRaw<{ coluna: string }[]>`

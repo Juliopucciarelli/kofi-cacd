@@ -59,6 +59,10 @@ describe('rotuloDaAcao', () => {
     expect(rotuloDaAcao('planos.preco_alterado')).toBe('Preço do plano alterado');
   });
 
+  it('PLANOS-08 a mudança do desconto do Pix aparece na auditoria como "Desconto do Pix alterado"', () => {
+    expect(rotuloDaAcao('concursos.desconto_pix_alterado')).toBe('Desconto do Pix alterado');
+  });
+
   it('ADMAUTH-43 uma ação fora da lista aparece como foi gravada', () => {
     expect(rotuloDaAcao('outra.acao')).toBe('outra.acao');
   });

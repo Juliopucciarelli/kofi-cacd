@@ -35,14 +35,16 @@ type Ator = { id: string; ip: string | null };
 type LinhaPreco = { id: string; produto_codigo: string; preco_vista_centavos: number };
 
 /**
- * Grava os preços cheios enviados, com a linha do concurso travada (`FOR UPDATE`) até o fim: dois salvamentos
- * do mesmo concurso entram em fila. Cada preço mudado grava a auditoria `planos.preco_alterado` na mesma
- * transação, com o valor anterior e o novo (PLANOS-04, PLANOS-08). Preço esvaziado num plano que existe dá
- * `entrada_invalida` antes de qualquer escrita (PLANOS-06). Concurso que não existe dá `nao_encontrado`.
+ * Grava os preços cheios e o desconto do Pix enviados, com a linha do concurso travada (`FOR UPDATE`) até o
+ * fim: dois salvamentos do mesmo concurso entram em fila. Cada valor mudado grava a auditoria na mesma
+ * transação, com o valor anterior e o novo: `planos.preco_alterado` ou `concursos.desconto_pix_alterado`
+ * (PLANOS-04, PLANOS-05, PLANOS-08). Preço esvaziado num plano que existe dá `entrada_invalida` antes de
+ * qualquer escrita (PLANOS-06). Concurso que não existe dá `nao_encontrado`.
  */
 export async function salvarPrecos(pedido: SalvarPrecosReq, ator: Ator): Promise<void> {
   await obterPrisma().$transaction(async (tx) => {
-    const [concurso] = await tx.$queryRaw<{ sigla: string }[]>`SELECT sigla FROM concursos WHERE id = ${pedido.concursoId}::uuid FOR UPDATE`;
+    const [concurso] = await tx.$queryRaw<{ sigla: string; desconto_pix_pontos_base: number }[]>`
+      SELECT sigla, desconto_pix_pontos_base FROM concursos WHERE id = ${pedido.concursoId}::uuid FOR UPDATE`;
     if (!concurso) throw new ErroDominio('nao_encontrado');
     const linhas: LinhaPreco[] = await tx.planos_precos.findMany({
       where: { concurso_id: pedido.concursoId, produto_codigo: { in: [...CODIGOS_PASSAPORTE] } },
@@ -67,5 +69,18 @@ export async function salvarPrecos(pedido: SalvarPrecosReq, ator: Ator): Promise
         ip: ator.ip,
       });
     }
+    const desconto = pedido.descontoPixPontosBase;
+    if (desconto === undefined) return;
+    // O desconto vale para os 2 Passaportes do concurso e só dele (PLANOS-05).
+    await tx.concursos.update({ where: { id: pedido.concursoId }, data: { desconto_pix_pontos_base: desconto } });
+    await registrarAuditoria(tx, {
+      atorId: ator.id,
+      acao: 'concursos.desconto_pix_alterado',
+      entidade: 'concursos',
+      entidadeId: pedido.concursoId,
+      antes: { codigo: concurso.sigla, desconto_pix_pontos_base: concurso.desconto_pix_pontos_base },
+      depois: { codigo: concurso.sigla, desconto_pix_pontos_base: desconto },
+      ip: ator.ip,
+    });
   });
 }

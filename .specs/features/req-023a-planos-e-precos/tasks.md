@@ -19,7 +19,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   - `CampoMoeda`, `CampoPercentual` e `CampoNumeroFormatado` em `packages/ui`; `admin/(painel)/planos/` (`page.tsx`, `tela-planos.tsx`, `formulario-precos.tsx` só com os valores carregados).
 - [x] **S2** Salvar o preço cheio, com o Pix ao vivo, a recusa do preço inválido e a auditoria - PLANOS-02, PLANOS-04, PLANOS-06, PLANOS-08, PLANOS-13
   Where: `salvarPrecos` (preço de plano existente, trava do concurso, auditoria `planos.preco_alterado`), `entidade` nova em `RegistroAuditoria`, o rótulo em `core/auditoria/acoes.ts`, `salvarPrecosDoAdmin`, a rota `PUT`, o envio e o "Pix: R$ …" no `formulario-precos.tsx`, `SUCESSOS.precos_salvos`.
-- [ ] **S3** Salvar o desconto do Pix do concurso - PLANOS-05, PLANOS-07
+- [x] **S3** Salvar o desconto do Pix do concurso - PLANOS-05, PLANOS-07
   Where: o passo do desconto em `salvarPrecos` (auditoria `concursos.desconto_pix_alterado`), o rótulo em `acoes.ts`, o `CampoPercentual` no envio.
 - [ ] **S4** Só o que mudou: campo não tocado, valor igual, último salvamento e o que já foi vendido - PLANOS-09, PLANOS-10, PLANOS-12, PLANOS-19
   Where: o `dirtyFields` no envio do `formulario-precos.tsx`; a chave ausente e o valor igual pulados em `salvarPrecos`; teste com assinatura e pagamento gravados.

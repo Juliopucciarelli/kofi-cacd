@@ -13,7 +13,15 @@ const REMOVIDOS_PELAS_DISCURSIVAS = [
   'ck_questoes_me_alternativas',
   'questoes_gabarito_check',
 ];
-const vigentes = (regex: RegExp) => nomes(regex).filter((nome) => !REMOVIDOS_PELAS_DISCURSIVAS.includes(nome));
+// O que a migration 10_planos_precos_onda1 remove da linha de base (req-023a, Q14, AD-019).
+const REMOVIDOS_PELOS_PLANOS = [
+  'parcelamento_acrescimos',
+  'set_updated_at_parcelamento_acrescimos',
+  'parcelamento_acrescimos_acrescimo_pct_check',
+  'parcelamento_acrescimos_parcelas_check',
+  'planos_precos_parcelas_max_check',
+];
+const vigentes = (regex: RegExp) => nomes(regex).filter((nome) => ![...REMOVIDOS_PELAS_DISCURSIVAS, ...REMOVIDOS_PELOS_PLANOS].includes(nome));
 
 let cliente: pg.Client;
 

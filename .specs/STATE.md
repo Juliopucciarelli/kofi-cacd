@@ -119,3 +119,9 @@
 - **Reason**: Na Specify da req-019a, em 2026-12-27, à pergunta sobre quais apostilas ficam com `amostra_free`, o dono respondeu: "O usuário free pode escolher qualquer apostila, porém ele só podem visuzaliar 8. "
 - **Trade-off**: A PRD (1.2, 3.1) e a pergunta 14 do roteiro falam em 8 apostilas abertas marcadas com `amostra_free`; quem ler a PRD precisa deste AD. A `007b` precisa guardar quais 8 o aluno já abriu.
 - **Status**: active
+
+### AD-018
+- **Decision**: Da req-019a em diante, nenhuma feature tem Verifier nem `verification.md`, e o `validate_verification.py` não roda. A feature fecha com o `check_proofs.py` verde no último commit de código: cada requisito com um teste que passou e a linha `**Build**:` passando. Os checks com walk (C1 e afins) seguem sendo do dono. A req-019a, já verificada (PASS), é a última com Verifier.
+- **Reason**: Em 2026-12-27, depois do Verifier da req-019a, o dono pediu: "Quero remover a etapa do Verifier daqui pra frente". À pergunta sobre o que fecha uma feature sem ele, escolheu: "Só o check_proofs verde (Recommended)".
+- **Trade-off**: Ninguém além de quem escreveu o código lê o diff contra a spec. Um comportamento errado que os testes não pegam passa adiante. Os scripts da tlc continuam avisando que falta o Verifier; o aviso é ignorado.
+- **Status**: active

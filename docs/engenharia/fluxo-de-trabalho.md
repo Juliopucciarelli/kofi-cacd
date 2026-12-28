@@ -108,7 +108,7 @@ Ordem, dependências e tamanhos estão em `docs/engenharia/roteiro-onda-1.md`.
 ## 4. Checklist antes do push
 
 - [ ] Spec e tasks aprovadas pelo dev (linhas `**Approved**:` presentes)
-- [ ] `validate_verification.py` saiu com 0; o Verifier rodou
+- [ ] `check_proofs.py` verde no último commit de código (sem Verifier, AD-018)
 - [ ] `pnpm lint`, `typecheck`, `test`, `jscpd` e `knip` passam, sem problemas novos fora da linha de base
 - [ ] Nenhuma função ou componente duplicado; só bibliotecas de `bibliotecas.md`
 - [ ] Nenhum termo proibido na UI do aluno; nenhum dado pessoal, cartão, CPF ou prompt em log

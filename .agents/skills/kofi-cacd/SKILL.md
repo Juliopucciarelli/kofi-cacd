@@ -9,13 +9,15 @@ description: Regras do projeto Kofi CACD para qualquer trabalho no repositório 
 
 | Quem | Responde por | Exemplos |
 |---|---|---|
-| **`tlc-spec-driven`** | **o processo** | fases, auto-sizing, perguntas e aprovações, EARS, slices, gates em Python, commits por slice, Verifier independente, `.specs/` |
+| **`tlc-spec-driven`** | **o processo** | fases, auto-sizing, perguntas e aprovações, EARS, slices, gates em Python, commits por slice, `.specs/` |
 | **`kofi-cacd` (esta skill)** | **as regras do projeto** | PRD, IDs de requisito, o que nunca pode acontecer, camadas, padrões de código, design system, bibliotecas, colaboração |
 | **PRD** (`docs/engenharia/PRD_Kofi_CACD_v2.1.md`) | **o produto** | o que o sistema faz |
 
 Em caso de conflito:
 - Sobre **como trabalhar** (fases, aprovações, gates, commits, testes, verificação): vale a `tlc-spec-driven`.
-  Esta skill **nunca** dispensa, enfraquece ou pula um gate, uma aprovação ou o Verifier da tlc.
+  Esta skill **nunca** dispensa, enfraquece ou pula um gate ou uma aprovação da tlc. Exceção decidida
+  pelo dono (AD-018): o Verifier e o `validate_verification.py` não rodam; a feature fecha com o
+  `check_proofs.py` verde.
 - Sobre **o que construir e com quais convenções**: vale esta skill, e acima dela a PRD.
 - Se a PRD e o pedido do dev divergem: é uma decisão do dev, perguntada na fase Specify, registrada
   como `AD-NNN` e em `## Differences from the source` (ver `references/processo-tlc.md`).
@@ -48,7 +50,7 @@ Em caso de conflito:
 | **Design** | Camadas e lugar único de cada função; contrato Zod primeiro; busca obrigatória por funções e componentes que já existem; mecanismo Kofi para cada "Must never"; componentes do catálogo. | `references/backend.md`, `references/frontend.md`, `docs/engenharia/padroes-de-codigo.md` |
 | **Tasks** | `## Testing` do Kofi em `.specs/STATE.md`; comandos de teste que imprimem o nome de cada teste; slices verticais. | `references/processo-tlc.md` §6 |
 | **Execute** | Padrões de código, bibliotecas, design system e regras de front e back, slice a slice. | ver tabela abaixo |
-| **Validate** | Verifier independente; sem sub-agentes, a verificação roda em sessão nova. | `references/processo-tlc.md` §7 |
+| **Validate** | Sem Verifier (AD-018): a feature fecha com o `check_proofs.py` verde. | `references/processo-tlc.md` §7 |
 | **Depois do gate** | Checklist de entrega de `fluxo-de-trabalho.md`; push da `main` só com pedido. | `docs/engenharia/fluxo-de-trabalho.md` |
 
 **Durante Design e Execute, carregue só o que a slice precisa:**

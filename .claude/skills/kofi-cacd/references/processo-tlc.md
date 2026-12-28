@@ -127,10 +127,9 @@ no caminho mais fino. Nunca uma slice "só backend" seguida de outra "só fronte
 
 ## 7. Validate
 
-- O Verifier da tlc é sempre um agente que não escreveu o código.
-- Se a ferramenta não tiver sub-agentes (modo standalone da tlc), rode o `validate.md` da tlc em sessão
-  nova sobre o `HEAD` da `main`. Registre quem verificou no relatório.
-- A feature só está pronta depois de `validate_verification.py` sair com 0.
+- Sem Verifier (AD-018): não há `verification.md`, e o `validate_verification.py` não roda.
+- A feature está pronta com o `check_proofs.py` verde no último commit de código: todo requisito com um
+  teste que passou e o `**Build**:` passando. Os checks com walk seguem com o dono.
 
 ## 8. `.specs/` no Git
 

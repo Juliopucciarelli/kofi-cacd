@@ -1,7 +1,8 @@
+// @vitest-environment jsdom
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { criarApostilas } from '../../../../teste/conteudos';
-import { abrirPaginaDeImportacao, totalNaPagina } from '../../../../teste/pagina-importacao';
+import { abrirModalDeImportacao, abrirPaginaDeImportacao, totalNaPagina } from '../../../../teste/pagina-importacao';
 import { criarConcursoComSubtopicos } from '../../../../teste/questoes';
 import { criarConcursoTeste } from '../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../teste/sessao';
@@ -25,17 +26,17 @@ describe('página "Conteúdos"', () => {
     expect(html).toMatch(/<h1[^>]*>Conteúdos<\/h1>/);
     const cacd = await obterPrisma().concursos.findUniqueOrThrow({ where: { sigla: 'CACD' }, select: { id: true } });
     expect(html).toMatch(new RegExp(`<option value="${cacd.id}" selected="">`));
-    expect(html).toContain('Arquivos .md das apostilas');
-    expect(html).toMatch(/<input[^>]*type="file"[^>]*accept=".md,text\/markdown"[^>]*multiple=""/);
+    // O importador fica no modal "Importar" (ADMIMP-02).
+    const modal = await abrirModalDeImportacao(PaginaConteudos, cookie);
+    expect(modal.textContent).toContain('Arquivos .md das apostilas');
+    expect(modal.querySelector('input[type="file"][accept=".md,text/markdown"][multiple]')).not.toBeNull();
   });
 
   it('CONTEUDO-15 mostra a última importação de apostilas do concurso, não a de outro tipo, com o status e as contagens', async () => {
     const { cookie, usuarioId } = await entrarComo('admin', 'admin-ultima-apostilas@kofi.test');
     const concurso = await criarConcursoTeste('CONT15');
-    const pagina = async () => {
-      const aberta = await abrirPaginaDeImportacao(PaginaConteudos, cookie, { concurso });
-      return 'html' in aberta ? aberta.html : '';
-    };
+    // O acompanhamento completo fica no modal "Importar" (ADMIMP-02).
+    const pagina = async () => (await abrirModalDeImportacao(PaginaConteudos, cookie, { concurso })).innerHTML;
     expect(await pagina()).toContain('Nenhuma importação feita para este concurso.');
 
     const comum = { concurso_id: concurso, admin_id: usuarioId, total_linhas: 5 };

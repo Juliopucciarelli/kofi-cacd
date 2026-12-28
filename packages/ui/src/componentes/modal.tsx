@@ -9,21 +9,26 @@ type PropsModal = {
   aoMudar: (aberto: boolean) => void;
   /** Título visível do modal, em h2. */
   titulo: string;
+  /** `md` (560px, padrão) ou `lg` (720px, a importação do Admin). */
+  tamanho?: 'md' | 'lg';
   children: ReactNode;
 };
 
+const LARGURA = { md: 'md:max-w-modal', lg: 'md:max-w-modal-lg' } as const;
+
 /**
- * Modal para tarefa curta (Radix Dialog), largura `md` de 560px e tela toda abaixo de `md`
+ * Modal (Radix Dialog), largura `md` de 560px ou `lg` de 720px e tela toda abaixo de `md`
  * (front-componentes-e-layout.md §5). Fecha por X, Esc e clique fora; prende o foco e o devolve a quem abriu.
+ * O título fica fixo e o corpo rola quando passa da altura da tela.
  */
-export function Modal({ aberto, aoMudar, titulo, children }: PropsModal) {
+export function Modal({ aberto, aoMudar, titulo, tamanho = 'md', children }: PropsModal) {
   return (
     <Dialog.Root open={aberto} onOpenChange={aoMudar}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-fundo-sobreposicao" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed z-50 flex flex-col gap-4 bg-fundo p-6 shadow-flutuante max-md:inset-0 md:top-1/2 md:left-1/2 md:w-full md:max-w-modal md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-cartao md:border md:border-borda"
+          className={`fixed z-50 flex flex-col gap-4 bg-fundo p-6 shadow-flutuante max-md:inset-0 md:top-1/2 md:left-1/2 md:max-h-11/12 md:w-full ${LARGURA[tamanho]} md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-cartao md:border md:border-borda`}
         >
           <div className="flex items-center justify-between gap-4">
             <Dialog.Title asChild>
@@ -31,7 +36,7 @@ export function Modal({ aberto, aoMudar, titulo, children }: PropsModal) {
             </Dialog.Title>
             <FecharDialogo rotulo="Fechar" />
           </div>
-          {children}
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

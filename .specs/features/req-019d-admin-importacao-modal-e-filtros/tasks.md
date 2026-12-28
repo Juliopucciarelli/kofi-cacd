@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
 
 ## Slices
 
-- [ ] **S1** Conteúdos com a lista como página principal e a importação no modal: "Importar" ao lado de "Nova apostila", o concurso no topo e no modal, o modal `lg` e o "Descartar a importação?" - ADMIMP-01, ADMIMP-02, ADMIMP-04, ADMIMP-05, ADMIMP-17, ADMIMP-18
+- [x] **S1** Conteúdos com a lista como página principal e a importação no modal: "Importar" ao lado de "Nova apostila", o concurso no topo e no modal, o modal `lg` e o "Descartar a importação?" - ADMIMP-01, ADMIMP-02, ADMIMP-04, ADMIMP-05, ADMIMP-17, ADMIMP-18
   Where:
   - `Modal` com `tamanho` e o token `--container-modal-lg` em `packages/ui`;
   - `ModalImportacao` e `SeletorConcurso` em `_importacao/`; `aoMudarEstado` no `ImportadorCsv`;

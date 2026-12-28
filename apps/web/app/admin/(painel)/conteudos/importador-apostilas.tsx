@@ -2,7 +2,7 @@
 
 import { type ImportacaoApostilasReq, PreviaImportacaoApostilasRes } from '@kofi/contracts';
 import { TabelaDados } from '@kofi/ui';
-import { ImportadorCsv, textoDoArquivo } from '../_importacao/importador-csv';
+import { type EstadoImportador, ImportadorCsv, textoDoArquivo } from '../_importacao/importador-csv';
 import { GrupoDeTotais, PainelPrevia } from '../_importacao/painel-previa';
 
 type Previa = Extract<PreviaImportacaoApostilasRes, { tipo: 'previa' }>;
@@ -23,15 +23,17 @@ type PropsImportador = {
   concursoId: string;
   /** Chamado quando a confirmação cria a importação. */
   aoIniciar?: () => void;
+  aoMudarEstado?: (estado: EstadoImportador) => void;
 };
 
 /** Escolha do concurso e dos .md das apostilas, "Ver prévia" e o resumo do que a importação faria (CONTEUDO-01, CONTEUDO-07). */
-export function ImportadorApostilas({ concursos, concursoId, aoIniciar }: PropsImportador) {
+export function ImportadorApostilas({ concursos, concursoId, aoIniciar, aoMudarEstado }: PropsImportador) {
   return (
     <ImportadorCsv
       concursos={concursos}
       concursoId={concursoId}
       aoIniciar={aoIniciar}
+      aoMudarEstado={aoMudarEstado}
       rotuloArquivo="Arquivos .md das apostilas"
       rotaPagina="/admin/conteudos"
       urlApi="/api/v1/admin/conteudos/importacoes"

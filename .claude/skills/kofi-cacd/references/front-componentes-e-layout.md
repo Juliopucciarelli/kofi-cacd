@@ -124,14 +124,27 @@ Regras:
 Regras para todos:
 - **Nunca modal sobre modal.** A única exceção é a confirmação de "descartar alterações" ao fechar.
 - Modal não abre sozinho, exceto os previstos na PRD (Boas-Vindas). O NPS é painel não bloqueante.
-- Tamanhos fixos: `sm` 400px (confirmação), `md` 560px (padrão), `lg` 720px (Destravamento). Abaixo de
-  `md`, ocupa a tela toda.
+- Tamanhos fixos: `sm` 400px (confirmação), `md` 560px (padrão), `lg` 720px (Destravamento e importação do
+  Admin; `<Modal tamanho="lg">`, token `--container-modal-lg`). Abaixo de `md`, ocupa a tela toda. O título
+  fica fixo e o corpo rola quando passa da altura da tela.
 - Fecha por X, Esc e clique fora. Se houver formulário alterado, pede confirmação antes de fechar.
 - Título sempre presente (h2). Foco vai para o primeiro campo ou para o botão principal; ao fechar,
   volta ao elemento que abriu.
 - `ModalConfirmacao` descreve a consequência ("O reembolso de R$ 1.000,00 será estornado e seu acesso
   volta ao plano Gratuito.") e o botão repete o verbo ("Cancelar e reembolsar"), na variante `perigo`
   quando destrutivo.
+
+**Padrão de importação do Admin (req-019d, exceção à regra dos 5 campos).** Páginas com importação em massa
+(Conteúdos, Questões, Raio X) abrem no conteúdo principal (lista ou totais), nunca no importador:
+- Cabeçalho com o botão secundário "Importar" (ícone `Upload`), à esquerda do primário da página quando
+  houver (ex.: "Nova apostila"). O campo "Concurso" fica no topo da página e também dentro do modal; trocar
+  em qualquer um leva a página para `?concurso=<id>`, e o modal segue aberto.
+- Acima do conteúdo, uma faixa curta com o status da última importação; ela relê o andamento e recarrega a
+  página quando a importação termina.
+- "Importar" abre o `ModalImportacao` (`apps/web/app/admin/(painel)/_importacao/modal-importacao.tsx`),
+  `lg`, com o importador (escolha, "Ver prévia", "Confirmar importação") e o acompanhamento completo.
+- Fechar nunca cancela a importação confirmada. Com arquivo escolhido ou prévia sem confirmar, fechar pergunta
+  "Descartar a importação?" (a exceção do modal sobre modal); com a confirmação em voo, o modal não fecha.
 
 ## 6. Divisores, abas e sanfonas
 

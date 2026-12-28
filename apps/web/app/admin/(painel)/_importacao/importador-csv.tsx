@@ -5,8 +5,8 @@ import { ConfirmacaoImportacaoRes, type ImportacaoReq } from '@kofi/contracts';
 import { LIMITE_ARQUIVO_IMPORTACAO_BYTES } from '@kofi/core';
 import { Aviso, Botao, CampoArquivo, CampoSelecao, chaveDoErro, Formulario, useFeedback } from '@kofi/ui';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { type ReactNode, useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { apiCliente } from '../../../../cliente/api-cliente';
 
@@ -29,6 +29,9 @@ type EscolhaArquivo = z.infer<ReturnType<typeof esquemaEscolha>>;
 
 type Recusado = { tipo: 'recusado'; motivo: string };
 
+/** O que o importador tem à mostra, para o modal decidir se fecha (ADMIMP-18): nada a perder, arquivo ou prévia sem confirmar, ou a confirmação em voo. */
+export type EstadoImportador = 'livre' | 'pendente' | 'confirmando';
+
 /** O texto exato do arquivo: `File.text()` tiraria o BOM, e o arquivo é guardado como veio (ARVORE-29). */
 export async function textoDoArquivo(arquivo: File): Promise<string> {
   return new TextDecoder('utf-8', { ignoreBOM: true }).decode(await arquivo.arrayBuffer());
@@ -46,6 +49,8 @@ type PropsImportador<P extends { tipo: 'previa' }> = {
   concursoId: string;
   /** Chamado quando a confirmação cria a importação. */
   aoIniciar?: () => void;
+  /** Avisa o modal do que está à mostra; ao desmontar, volta a `livre`. */
+  aoMudarEstado?: (estado: EstadoImportador) => void;
   /** Rótulo do campo do arquivo, como "CSV do Raio X". */
   rotuloArquivo: string;
   /** A página, que a troca do concurso recarrega com `?concurso=`. */
@@ -73,6 +78,7 @@ export function ImportadorCsv<P extends { tipo: 'previa' }>({
   concursos,
   concursoId,
   aoIniciar,
+  aoMudarEstado,
   rotuloArquivo,
   rotaPagina,
   urlApi,
@@ -93,6 +99,18 @@ export function ImportadorCsv<P extends { tipo: 'previa' }>({
   const [confirmando, setConfirmando] = useState(false);
   const [esquema] = useState(() => esquemaEscolha(multiplos, mensagens));
   const form = useForm<EscolhaArquivo>({ resolver: zodResolver(esquema), mode: 'onTouched', defaultValues: { concursoId } });
+  const arquivos = useWatch({ control: form.control, name: 'arquivo' });
+
+  const temArquivo = typeof FileList !== 'undefined' && arquivos instanceof FileList && arquivos.length > 0;
+  const estado: EstadoImportador = confirmando
+    ? 'confirmando'
+    : resultado?.tipo !== 'iniciada' && (resultado?.tipo === 'previa' || temArquivo)
+      ? 'pendente'
+      : 'livre';
+  useEffect(() => {
+    aoMudarEstado?.(estado);
+    return () => aoMudarEstado?.('livre');
+  }, [estado, aoMudarEstado]);
 
   const trocarConcurso = (id: string) => {
     setResultado(null);

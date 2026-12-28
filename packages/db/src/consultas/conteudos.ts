@@ -91,13 +91,25 @@ export function listarFrentes(concursoId: string): Promise<Frente[]> {
   });
 }
 
-/** Os subtópicos (nível 3) do concurso, na ordem do edital, para o Admin escolher na criação (CONTEUDO-18). */
-export function listarSubtopicosParaApostila(concursoId: string): Promise<{ id: string; codigo: string; nome: string }[]> {
-  return obterPrisma().assuntos.findMany({
-    where: { concurso_id: concursoId, nivel_arvore: 3 },
-    orderBy: [{ ordem_edital: 'asc' }, { codigo: 'asc' }],
-    select: { id: true, codigo: true, nome: true },
-  });
+export type SubtopicoSugerido = { id: string; codigo: string; nome: string; frenteId: string };
+
+type BuscaSubtopicos = { concursoId: string; frenteId?: string; q?: string; limite: number };
+
+/**
+ * Os primeiros subtópicos (nível 3) do concurso, em ordem de código, com a frente de cada um: só os da
+ * frente dada e só os que têm o trecho no código ou no nome, sem diferença de maiúsculas e acentos (ADMIMP-11).
+ */
+export function buscarSubtopicos({ concursoId, frenteId, q, limite }: BuscaSubtopicos): Promise<SubtopicoSugerido[]> {
+  const condicoes = [Prisma.sql`s.concurso_id = ${concursoId}::uuid`, Prisma.sql`s.nivel_arvore = 3`];
+  if (frenteId) condicoes.push(Prisma.sql`i.pai_id = ${frenteId}::uuid`);
+  if (q) condicoes.push(trechoSemAcento(Prisma.sql`s.codigo || ' ' || s.nome`, q));
+  return obterPrisma().$queryRaw<SubtopicoSugerido[]>`
+    SELECT s.id::text AS id, s.codigo, s.nome, i.pai_id::text AS "frenteId"
+      FROM assuntos s
+      JOIN assuntos i ON i.id = s.pai_id
+     WHERE ${Prisma.join(condicoes, ' AND ')}
+     ORDER BY s.codigo
+     LIMIT ${limite}::int`;
 }
 
 export type ApostilaCompleta = ApostilaDaLista & { concursoId: string; corpoMd: string; subtopico: { codigo: string; nome: string } };

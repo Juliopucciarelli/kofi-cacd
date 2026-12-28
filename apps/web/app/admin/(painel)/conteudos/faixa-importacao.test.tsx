@@ -7,8 +7,8 @@ import { ProvedorDados } from '../../../../cliente/provedor-dados';
 import { responderFetch } from '../../../../teste/fetch-falso';
 import { TelaConteudos } from './tela-conteudos';
 
-const roteador = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => roteador }));
+const navegador = vi.hoisted(() => ({ refresh: vi.fn(), replace: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => navegador }));
 
 const CONCURSO = '01900000-0000-7000-8000-0000000000c1';
 const ANDAMENTO = {
@@ -26,7 +26,7 @@ const CONCLUIDA = { importacao: { ...ANDAMENTO, status: 'concluida', pacotesProc
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  roteador.refresh.mockReset();
+  navegador.refresh.mockReset();
 });
 
 function mostrar(ultima: UltimaImportacaoRes) {
@@ -72,13 +72,13 @@ describe('faixa da última importação', () => {
     responderFetch(CONCLUIDA);
     mostrar({ importacao: ANDAMENTO });
     expect(await within(faixa()).findByText('Concluída', {}, { timeout: 5000 })).toBeTruthy();
-    expect(roteador.refresh).toHaveBeenCalledTimes(1);
+    expect(navegador.refresh).toHaveBeenCalledTimes(1);
 
     cleanup();
-    roteador.refresh.mockReset();
+    navegador.refresh.mockReset();
     mostrar({ importacao: ANDAMENTO });
     await userEvent.click(screen.getByRole('button', { name: 'Importar' }));
     expect(await within(await screen.findByRole('dialog')).findByText('Concluída', {}, { timeout: 5000 })).toBeTruthy();
-    expect(roteador.refresh).toHaveBeenCalledTimes(1);
+    expect(navegador.refresh).toHaveBeenCalledTimes(1);
   });
 });

@@ -37,6 +37,9 @@ export const LINHAS_POR_PAGINA_AUDITORIA = 50;
 /** Apostilas por página na lista do Admin (PRD: 50 por página; CONTEUDO-16). */
 export const APOSTILAS_POR_PAGINA = 50;
 
+/** Sugestões por busca na autossugestão do subtópico da "Nova apostila" (req-019d Q2, ADMIMP-11). */
+export const SUGESTOES_DE_SUBTOPICO = 20;
+
 /** Tamanho máximo do CSV de importação, em bytes: 25 MB (req-017a Q10, ARVORE-15). */
 export const LIMITE_ARQUIVO_IMPORTACAO_BYTES = 25 * 1024 * 1024;
 

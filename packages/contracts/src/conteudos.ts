@@ -42,6 +42,22 @@ export const ListaApostilasReq = z.object({
 
 export type ListaApostilasReq = z.infer<typeof ListaApostilasReq>;
 
+/** A busca da autossugestão do subtópico: o concurso, a frente (ou todas) e o texto digitado (ADMIMP-11). */
+export const BuscaSubtopicosReq = z.object({
+  concursoId: z.uuid(),
+  frenteId: z.uuid().optional(),
+  q: z.string().trim().max(100).optional(),
+});
+
+export type BuscaSubtopicosReq = z.infer<typeof BuscaSubtopicosReq>;
+
+/** Até 20 subtópicos, em ordem de código, com a frente de cada um (ADMIMP-11, ADMIMP-13). */
+export const SubtopicosRes = z.object({
+  itens: z.array(z.object({ id: z.uuid(), codigo: z.string(), nome: z.string(), frenteId: z.uuid() })),
+});
+
+export type SubtopicosRes = z.infer<typeof SubtopicosRes>;
+
 const ApostilaResumoRes = z.object({
   id: z.uuid(),
   codigo: z.string(),

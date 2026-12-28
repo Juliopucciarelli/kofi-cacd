@@ -18,7 +18,7 @@ export {
   CriarApostilaReq,
   EditarApostilaReq,
   ImportacaoApostilasReq,
-  ListaApostilasReq, ListaApostilasRes, PreviaImportacaoApostilasRes, StatusApostila, TrilhaApostila } from './conteudos.js';
+  ListaApostilasReq, ListaApostilasRes, PreviaImportacaoApostilasRes, StatusApostila, TrilhaApostila, BuscaSubtopicosReq, SubtopicosRes } from './conteudos.js';
 export { PreviaImportacaoRaioXRes } from './raiox.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';

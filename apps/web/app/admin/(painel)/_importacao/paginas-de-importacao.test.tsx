@@ -2,16 +2,15 @@
 import type { UltimaImportacaoRes } from '@kofi/contracts';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ProvedorDados } from '../../../../cliente/provedor-dados';
-import { responderFetch } from '../../../../teste/fetch-falso';
 import { TelaQuestoes } from '../questoes/tela-questoes';
 import { TelaRaioX } from '../raiox/tela-raiox';
+import { ProvedorDados } from '../../../../cliente/provedor-dados';
+import { responderFetch } from '../../../../teste/fetch-falso';
 import { Totais } from './totais';
 
-const roteador = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => roteador }));
+const rota = vi.hoisted(() => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => rota }));
 
 const CONCURSO = '01900000-0000-7000-8000-0000000000d1';
 const RODANDO = {
@@ -25,7 +24,8 @@ const RODANDO = {
   recusadas: [],
 };
 
-type Tela = (props: { concursos: { valor: string; rotulo: string }[]; concursoId: string; ultima: UltimaImportacaoRes; children?: ReactNode }) => ReactNode;
+// As duas telas recebem as mesmas props.
+type Tela = typeof TelaQuestoes;
 
 const PAGINAS: { id: string; Tela: Tela; titulo: string; modal: string; campo: string; total: string; urlUltima: string }[] = [
   { id: 'ADMIMP-07', Tela: TelaQuestoes, titulo: 'Questões', modal: 'Importar questões', campo: 'CSV de questões', total: 'Discursiva', urlUltima: '/api/v1/admin/questoes/importacoes/ultima' },
@@ -35,7 +35,7 @@ const PAGINAS: { id: string; Tela: Tela; titulo: string; modal: string; campo: s
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  roteador.refresh.mockReset();
+  rota.refresh.mockReset();
 });
 
 function abrirPagina({ Tela, total }: (typeof PAGINAS)[number], ultima: UltimaImportacaoRes) {
@@ -77,6 +77,6 @@ describe('Questões e Raio X no padrão de importação', () => {
     abrirPagina(pagina, { importacao: RODANDO });
     expect(await within(screen.getByRole('region', { name: 'Situação da importação' })).findByText('Concluída', {}, { timeout: 5000 })).toBeTruthy();
     expect(espiao.mock.calls[0]?.[0]).toBe(`${pagina.urlUltima}?concursoId=${CONCURSO}`);
-    expect(roteador.refresh).toHaveBeenCalledTimes(1);
+    expect(rota.refresh).toHaveBeenCalledTimes(1);
   });
 });

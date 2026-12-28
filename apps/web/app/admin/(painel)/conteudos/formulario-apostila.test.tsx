@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { ProvedorFeedback } from '@kofi/ui';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ProvedorDados } from '../../../../cliente/provedor-dados';
 import { responderFetch } from '../../../../teste/fetch-falso';
 import { FormularioEditarApostila, FormularioNovaApostila } from './formulario-apostila';
 
@@ -23,9 +24,10 @@ const abrir = (formulario: ReactNode) =>
   );
 
 const CONCURSO = '01900000-0000-7000-8000-000000000c01';
+const FRENTE = '01900000-0000-7000-8000-0000000000f1';
 const SUBTOPICOS = [
-  { id: '01900000-0000-7000-8000-0000000000b1', codigo: 'DI-1.A', nome: 'Diplomação e Itamaraty' },
-  { id: '01900000-0000-7000-8000-0000000000b2', codigo: 'HB-2.C', nome: 'História do Brasil' },
+  { id: '01900000-0000-7000-8000-0000000000b1', codigo: 'DI-1.A', nome: 'Diplomação e Itamaraty', frenteId: FRENTE },
+  { id: '01900000-0000-7000-8000-0000000000b2', codigo: 'HB-2.C', nome: 'História do Brasil', frenteId: FRENTE },
 ];
 const APOSTILA = {
   id: '01900000-0000-7000-8000-0000000000a1',
@@ -42,7 +44,24 @@ const APOSTILA = {
 
 const erro = (codigo: string) => ({ erro: { codigo, mensagem: 'ignorada' } });
 
-const abrirNova = () => abrir(<FormularioNovaApostila concursoId={CONCURSO} subtopicos={SUBTOPICOS} />);
+/**
+ * Abre a criação. A busca de subtópicos (ADMIMP-11) responde à parte, filtrando sem acento como o servidor;
+ * o espião de `responderFetch` segue vendo só a criação.
+ */
+function abrirNova() {
+  const criacao = globalThis.fetch;
+  const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (!url.includes('/subtopicos')) return criacao(url, init);
+    const termo = semAcento(new URL(url, 'http://kofi.test').searchParams.get('q') ?? '');
+    return Response.json({ itens: SUBTOPICOS.filter(({ codigo, nome }) => semAcento(`${codigo} ${nome}`).includes(termo)) });
+  });
+  return abrir(
+    <ProvedorDados>
+      <FormularioNovaApostila concursoId={CONCURSO} frentes={[{ id: FRENTE, codigo: 'DI', nome: 'Diplomacia' }]} />
+    </ProvedorDados>,
+  );
+}
 
 /** Abre a edição; `duracao` troca a duração digitada no campo. */
 function abrirEdicao() {
@@ -59,11 +78,11 @@ function abrirEdicao() {
 
 async function preencherNova() {
   const usuario = userEvent.setup();
-  await usuario.type(screen.getByRole('searchbox', { name: 'Filtrar: Subtópico' }), 'diplomacao');
-  const subtopico = screen.getByRole('combobox', { name: 'Subtópico' });
-  // A busca sem acento deixa só o subtópico de Diplomação, além da opção vazia.
-  expect([...subtopico.querySelectorAll('option')].map((opcao) => opcao.textContent)).toEqual(['Escolha o subtópico', 'DI-1.A · Diplomação e Itamaraty']);
-  await usuario.selectOptions(subtopico, SUBTOPICOS[0]?.id ?? '');
+  // O subtópico é de autossugestão (ADMIMP-11): a busca sem acento deixa só o de Diplomação.
+  await usuario.type(screen.getByRole('combobox', { name: 'Subtópico' }), 'diplomacao');
+  const sugestoes = await screen.findByRole('listbox', { name: 'Subtópico' });
+  await waitFor(() => expect(within(sugestoes).getAllByRole('option').map((opcao) => opcao.textContent)).toEqual(['DI-1.A · Diplomação e Itamaraty']));
+  await usuario.click(within(sugestoes).getByRole('option', { name: 'DI-1.A · Diplomação e Itamaraty' }));
   await usuario.click(screen.getByRole('radio', { name: 'Avançada' }));
   await usuario.type(screen.getByRole('textbox', { name: /Markdown da apostila/ }), '# Diplomacia');
   await usuario.click(screen.getByRole('button', { name: 'Criar apostila' }));

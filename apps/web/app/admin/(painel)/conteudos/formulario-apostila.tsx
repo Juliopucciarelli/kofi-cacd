@@ -4,8 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { type ApostilaRes, ApostilaRes as EsquemaApostila, CriarApostilaReq, EditarApostilaReq } from '@kofi/contracts';
 import { Botao, CampoRadio, CampoSelecao, CampoTexto, CampoTextoLongo, chaveDoErro, Formulario, MENSAGENS, useFeedback } from '@kofi/ui';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { type FieldValues, type Path, type UseFormReturn, useForm } from 'react-hook-form';
 import { apiCliente } from '../../../../cliente/api-cliente';
+import { CampoSubtopico, type SubtopicoEscolhido } from './campo-subtopico';
 import { STATUS, TRILHAS } from './rotulos';
 
 // Erros do servidor que pertencem a um campo; os outros vão para o aviso da página.
@@ -49,25 +51,41 @@ function Rodape({ enviando, rotulo, voltar }: { enviando: boolean; rotulo: strin
   );
 }
 
-type PropsNova = { concursoId: string; subtopicos: { id: string; codigo: string; nome: string }[] };
+type PropsNova = { concursoId: string; frentes: { id: string; codigo: string; nome: string }[] };
 
-/** "Nova apostila": subtópico, trilha e Markdown; código, título e duração saem do Markdown (CONTEUDO-18). */
-export function FormularioNovaApostila({ concursoId, subtopicos }: PropsNova) {
+/**
+ * "Nova apostila": a frente (só restringe a busca), o subtópico com autossugestão, a trilha e o Markdown;
+ * código, título e duração saem do Markdown (CONTEUDO-18, ADMIMP-10 a ADMIMP-13).
+ */
+export function FormularioNovaApostila({ concursoId, frentes }: PropsNova) {
   const form = useForm<CriarApostilaReq>({
     resolver: zodResolver(CriarApostilaReq),
     mode: 'onTouched',
     defaultValues: { concursoId, subtopicoId: '', trilha: 'iniciante', corpoMd: '' },
   });
   const criar = useEnvioDaApostila(form, (corpo) => apiCliente('/api/v1/admin/conteudos', { metodo: 'POST', corpo, esquema: EsquemaApostila }), 'apostila_criada');
+  const [frenteId, setFrenteId] = useState('');
+  const [escolhido, setEscolhido] = useState<SubtopicoEscolhido | null>(null);
+
+  // O subtópico escolhido que não é da frente nova sai (ADMIMP-13); "Todas as frentes" o mantém.
+  const trocarFrente = (nova: string) => {
+    setFrenteId(nova);
+    if (nova && escolhido && escolhido.frenteId !== nova) {
+      setEscolhido(null);
+      form.setValue('subtopicoId', '');
+    }
+  };
+
   return (
     <Formulario form={form} aoEnviar={criar} className="flex max-w-3xl flex-col gap-6">
       <CampoSelecao
-        nome="subtopicoId"
-        rotulo="Subtópico"
-        comBusca
-        textoNenhuma="Escolha o subtópico"
-        opcoes={subtopicos.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))}
+        nome="frenteId"
+        rotulo="Frente"
+        textoNenhuma="Todas as frentes"
+        opcoes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))}
+        aoMudar={trocarFrente}
       />
+      <CampoSubtopico concursoId={concursoId} frenteId={frenteId} aoEscolher={setEscolhido} />
       <CampoRadio nome="trilha" rotulo="Trilha" opcoes={TRILHAS} />
       <CampoTextoLongo nome="corpoMd" rotulo="Markdown da apostila (a primeira linha é o título: # Título)" linhas={20} monoespacado />
       <Rodape enviando={form.formState.isSubmitting} rotulo="Criar apostila" voltar={`/admin/conteudos?concurso=${concursoId}`} />

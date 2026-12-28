@@ -57,7 +57,7 @@ reutilizado. Nunca crie componentes do catálogo antes de uma spec pedir.
 
 **Formulário** (ver `formularios-e-buscas.md`)
 - `Formulario`, `GrupoCampos`, `RodapeFormulario`
-- `CampoTexto`, `CampoTextoLongo`, `CampoSelecao`, `CampoBusca`, `CampoCheckbox`, `CampoRadio`,
+- `CampoTexto`, `CampoTextoLongo`, `CampoSelecao`, `CampoAutocompletar`, `CampoBusca`, `CampoCheckbox`, `CampoRadio`,
   `CampoInterruptor`, `CampoMoeda`, `CampoCPF`, `CampoCEP`, `CampoTelefone`, `CampoArquivo`
 - `CampoData`, `CampoPeriodo`, `CampoHora`, `CampoDataHora`
 

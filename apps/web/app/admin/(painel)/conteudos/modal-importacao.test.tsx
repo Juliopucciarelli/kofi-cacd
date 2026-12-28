@@ -37,7 +37,7 @@ afterEach(() => {
 
 /** Responde cada rota pelo fim do caminho: a prévia, a confirmação e a última importação. */
 function responderRotas(respostas: { previa?: unknown; confirmacao?: unknown; ultima?: unknown }) {
-  const espiao = vi.fn(async (url: string, _init?: RequestInit) => {
+  const espiao = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) => {
     const caminho = url.split('?')[0] ?? '';
     if (caminho.endsWith('/previa')) return Response.json(respostas.previa);
     if (caminho.endsWith('/ultima')) return Response.json(respostas.ultima ?? SEM_IMPORTACAO);

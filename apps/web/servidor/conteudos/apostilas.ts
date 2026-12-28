@@ -1,6 +1,6 @@
 import { CODIGO_DA_RECUSA, ErroDominio, lerApostila, recusaDoTexto } from '@kofi/core';
 import type { ApostilaRes, CriarApostilaReq, EditarApostilaReq } from '@kofi/contracts';
-import { buscarApostila, criarApostila, editarApostila, excluirApostila, listarSubtopicosParaApostila } from '@kofi/db';
+import { buscarApostila, criarApostila, editarApostila, excluirApostila, listarFrentes } from '@kofi/db';
 import { z } from 'zod';
 import { escolherConcurso, garantirConcurso } from '../importacao/concursos';
 
@@ -47,9 +47,12 @@ export async function editarApostilaDoAdmin(id: string, pedido: EditarApostilaRe
   return lerApostilaDoAdmin(id);
 }
 
-/** O que a página "Nova apostila" mostra: o concurso escolhido e os subtópicos dele (CONTEUDO-18). */
+/**
+ * O que a página "Nova apostila" mostra: o concurso escolhido e as frentes do Raio X dele; os subtópicos vêm
+ * da busca da autossugestão (CONTEUDO-18, ADMIMP-10).
+ */
 export async function paginaNovaApostila(concursoPedido: string | undefined) {
   const { escolhido } = await escolherConcurso(concursoPedido);
   if (!escolhido) throw new ErroDominio('nao_encontrado');
-  return { concurso: { id: escolhido.id, nome: escolhido.nome }, subtopicos: await listarSubtopicosParaApostila(escolhido.id) };
+  return { concurso: { id: escolhido.id, nome: escolhido.nome }, frentes: await listarFrentes(escolhido.id) };
 }

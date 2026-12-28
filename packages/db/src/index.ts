@@ -44,7 +44,7 @@ export {
   listarApostilasParaComparar,
   type Frente,
   listarFrentes,
-  listarSubtopicosParaApostila,
+  buscarSubtopicos,
 } from './consultas/conteudos.js';
 export { contarQuestoesPorTipo, gravarImportacaoQuestoes, lerReferenciasImportacao, listarQuestoesDoConcurso } from './consultas/questoes.js';
 export {

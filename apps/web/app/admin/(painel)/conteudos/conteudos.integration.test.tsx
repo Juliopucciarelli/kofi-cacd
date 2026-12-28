@@ -102,7 +102,8 @@ describe('página "Conteúdos"', () => {
     const pagina = await abrirPaginaDeImportacao(PaginaNovaApostila, cookie, { concurso });
     const html = 'html' in pagina ? pagina.html : '';
     expect(html).toMatch(/<h1[^>]*>Nova apostila<\/h1>/);
-    expect([...html.matchAll(/<option value="[^"]*"[^>]*>([^<]*)<\/option>/g)].map(([, rotulo]) => rotulo)).toEqual(['Escolha o subtópico', 'NOVA18-S1 · NOVA18-S1', 'NOVA18-S2 · NOVA18-S2']);
+    // Os subtópicos vêm da autossugestão (ADMIMP-11); a página traz as frentes do concurso para restringi-la (ADMIMP-10).
+    expect([...html.matchAll(/<option value="[^"]*"[^>]*>([^<]*)<\/option>/g)].map(([, rotulo]) => rotulo)).toEqual(['Todas as frentes', 'NOVA18-F · Frente']);
     expect(html).toContain('Avançada');
     expect(html).toContain('<textarea');
   });

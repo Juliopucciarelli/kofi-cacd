@@ -55,6 +55,7 @@ const form = useForm<SalvarNotaReq>({
 | 2 a 4 opções exclusivas | `CampoRadio` (todas visíveis) |
 | 5 a 15 opções | `CampoSelecao` |
 | Mais de 15, ou lista vinda do banco | `CampoSelecao` com busca (combobox) |
+| Lista do banco grande demais para ir inteira ao navegador (centenas de itens) | `CampoAutocompletar`: o servidor filtra pelo texto e devolve no máximo 20, em ordem; editar o texto depois da escolha limpa o valor (req-019d, subtópico da "Nova apostila") |
 | Vários itens de uma hierarquia (assuntos) | `ArvoreAssuntos` com checkboxes |
 
 **Campos com máscara** (via `react-number-format`): `CampoCPF` (000.000.000-00), `CampoCEP` (00000-000),

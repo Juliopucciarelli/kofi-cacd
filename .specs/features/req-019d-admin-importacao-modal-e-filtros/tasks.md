@@ -23,7 +23,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   Where: `questoes/page.tsx`, `raiox/page.tsx`, `TelaQuestoes` e `TelaRaioX` dentro do modal; o acompanhamento próprio do Raio X (`raiox/acompanhamento-importacao.tsx`) sobre o hook.
 - [x] **S4** Filtro por frente na lista de apostilas - ADMIMP-15, ADMIMP-16
   Where: `ListaApostilasReq.frente`, `PARAMETROS_LISTA.frente`, `listarFrentes`, o `EXISTS` em `listarApostilas`, a frente descartada em `listarApostilasDoAdmin`, as frentes em `painelConteudos`, o filtro "Frente" em `ListaApostilas`.
-- [ ] **S5** Frente e autossugestão do subtópico na "Nova apostila" - ADMIMP-10, ADMIMP-11, ADMIMP-12, ADMIMP-13, ADMIMP-14
+- [x] **S5** Frente e autossugestão do subtópico na "Nova apostila" - ADMIMP-10, ADMIMP-11, ADMIMP-12, ADMIMP-13, ADMIMP-14
   Where: `CampoAutocompletar` em `packages/ui`; `BuscaSubtopicosReq`, `SubtopicosRes`; `buscarSubtopicos` (e `trechoSemAcento`, também usado por `listarApostilas`); `buscarSubtopicosDoAdmin`; rota `GET /api/v1/admin/conteudos/subtopicos`; `paginaNovaApostila` com as frentes; o campo "Frente" e o `CampoSubtopico` no `FormularioNovaApostila`; `listarSubtopicosParaApostila` sai; a regra do autocompletar em `front-formularios-e-buscas.md`.
 
 ## Handoff

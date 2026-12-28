@@ -6,7 +6,7 @@ export interface RegistroAuditoria {
   /** Admin que fez a ação; nulo quando foi o sistema (ADMAUTH-43). */
   atorId: string | null;
   acao: AcaoAuditoria;
-  entidade: 'usuarios' | 'convites_admin' | 'importacoes' | 'questoes' | 'conteudos';
+  entidade: 'usuarios' | 'convites_admin' | 'importacoes' | 'questoes' | 'conteudos' | 'planos_precos';
   entidadeId: string;
   antes: Prisma.InputJsonObject | null;
   depois: Prisma.InputJsonObject | null;

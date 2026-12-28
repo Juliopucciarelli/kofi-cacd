@@ -24,6 +24,8 @@ const ROTULOS_ACAO_AUDITORIA = {
   'conteudos.criado': 'Apostila criada',
   'conteudos.editado': 'Apostila editada',
   'conteudos.excluido': 'Apostila excluída',
+  // Preços dos Passaportes (PLANOS-08).
+  'planos.preco_alterado': 'Preço do plano alterado',
 } as const;
 
 export type AcaoAuditoria = keyof typeof ROTULOS_ACAO_AUDITORIA;

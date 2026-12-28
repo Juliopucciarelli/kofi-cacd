@@ -1,5 +1,7 @@
-import { CODIGOS_PASSAPORTE, type CodigoPassaporte, type PrecosRes } from '@kofi/contracts';
+import { CAMPO_DO_PASSAPORTE, CODIGOS_PASSAPORTE, type CodigoPassaporte, type PrecosRes, type SalvarPrecosReq } from '@kofi/contracts';
+import { ErroDominio } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
+import { registrarAuditoria } from './auditoria.js';
 
 /** O nome de cada Passaporte na tela de preços (PLANOS-01). */
 const NOMES_PASSAPORTE: Readonly<Record<CodigoPassaporte, string>> = {
@@ -26,4 +28,44 @@ export async function lerPrecos(concursoId: string): Promise<PrecosRes | null> {
     planos: CODIGOS_PASSAPORTE.map((codigo) => ({ codigo, nome: NOMES_PASSAPORTE[codigo], precoCentavos: precoDe.get(codigo) ?? null })),
     descontoPixPontosBase: concurso.desconto_pix_pontos_base,
   };
+}
+
+type Ator = { id: string; ip: string | null };
+
+type LinhaPreco = { id: string; produto_codigo: string; preco_vista_centavos: number };
+
+/**
+ * Grava os preços cheios enviados, com a linha do concurso travada (`FOR UPDATE`) até o fim: dois salvamentos
+ * do mesmo concurso entram em fila. Cada preço mudado grava a auditoria `planos.preco_alterado` na mesma
+ * transação, com o valor anterior e o novo (PLANOS-04, PLANOS-08). Preço esvaziado num plano que existe dá
+ * `entrada_invalida` antes de qualquer escrita (PLANOS-06). Concurso que não existe dá `nao_encontrado`.
+ */
+export async function salvarPrecos(pedido: SalvarPrecosReq, ator: Ator): Promise<void> {
+  await obterPrisma().$transaction(async (tx) => {
+    const [concurso] = await tx.$queryRaw<{ sigla: string }[]>`SELECT sigla FROM concursos WHERE id = ${pedido.concursoId}::uuid FOR UPDATE`;
+    if (!concurso) throw new ErroDominio('nao_encontrado');
+    const linhas: LinhaPreco[] = await tx.planos_precos.findMany({
+      where: { concurso_id: pedido.concursoId, produto_codigo: { in: [...CODIGOS_PASSAPORTE] } },
+      select: { id: true, produto_codigo: true, preco_vista_centavos: true },
+    });
+    const mudancas = CODIGOS_PASSAPORTE.flatMap((codigo) => {
+      const novo = pedido[CAMPO_DO_PASSAPORTE[codigo]];
+      const linha = linhas.find((l) => l.produto_codigo === codigo);
+      if (novo === null && linha) throw new ErroDominio('entrada_invalida');
+      return typeof novo === 'number' && linha ? [{ linha, novo }] : [];
+    });
+    const retrato = (linha: LinhaPreco, preco: number) => ({ codigo: linha.produto_codigo, concurso: concurso.sigla, preco_vista_centavos: preco });
+    for (const { linha, novo } of mudancas) {
+      await tx.planos_precos.update({ where: { id: linha.id }, data: { preco_vista_centavos: novo, updated_at: new Date() } });
+      await registrarAuditoria(tx, {
+        atorId: ator.id,
+        acao: 'planos.preco_alterado',
+        entidade: 'planos_precos',
+        entidadeId: linha.id,
+        antes: retrato(linha, linha.preco_vista_centavos),
+        depois: retrato(linha, novo),
+        ip: ator.ip,
+      });
+    }
+  });
 }

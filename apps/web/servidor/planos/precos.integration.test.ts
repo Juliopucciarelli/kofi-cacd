@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GET } from '../../app/api/v1/admin/planos/route';
+import { GET, PUT } from '../../app/api/v1/admin/planos/route';
 import { criarAluno, darLicenca, idDoCacd } from '../../teste/acesso';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../teste/sessao';
+import { listarAuditoriaDaTela } from '../admins/listar-auditoria';
 import { lerPrecosDoAdmin } from './precos';
 
 const MIGRATION = new URL('../../../../packages/db/prisma/migrations/10_planos_precos_onda1/migration.sql', import.meta.url);
@@ -19,18 +20,52 @@ const desativarAvulsos = () => {
 };
 
 let admin: string;
+let adminId: string;
 let cacdId: string;
 
-async function lerPorRota(busca: Record<string, string>, cookie: string | null = admin) {
-  const url = `http://localhost:3000/api/v1/admin/planos?${new URLSearchParams(busca)}`;
-  const resposta = await GET(new Request(url, { headers: cookie ? { cookie } : {} }), { params: Promise.resolve({}) });
+const ROTA = 'http://localhost:3000/api/v1/admin/planos';
+
+/** A resposta da rota, com o status e o corpo lido. */
+async function respostaDe(resposta: Response) {
   return { status: resposta.status, corpo: (await resposta.json()) as Record<string, unknown> };
+}
+
+async function lerPorRota(busca: Record<string, string>, cookie: string | null = admin) {
+  const url = `${ROTA}?${new URLSearchParams(busca)}`;
+  return respostaDe(await GET(new Request(url, { headers: cookie ? { cookie } : {} }), { params: Promise.resolve({}) }));
+}
+
+async function salvarPorRota(corpo: Record<string, unknown>, cookie: string | null = admin) {
+  const headers = { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) };
+  return respostaDe(await PUT(new Request(ROTA, { method: 'PUT', headers, body: JSON.stringify(corpo) }), { params: Promise.resolve({}) }));
+}
+
+/** Um concurso só dos testes de salvamento, com os 2 Passaportes a R$ 900,00 e R$ 1.100,00. */
+async function concursoComPassaportes(sigla: string): Promise<string> {
+  const prisma = obterPrisma();
+  const { id } = await prisma.concursos.create({ data: { sigla, nome: `Concurso ${sigla}` } });
+  const base = { concurso_id: id, tipo_produto: 'passaporte', duracao_dias: 365, ativo: true };
+  await prisma.planos_precos.createMany({
+    data: [
+      { ...base, produto_codigo: 'PASSAPORTE_INICIANTE', nome_exibicao: 'Iniciante', preco_vista_centavos: 90_000 },
+      { ...base, produto_codigo: 'PASSAPORTE_AVANCADO', nome_exibicao: 'Avançado', preco_vista_centavos: 110_000 },
+    ],
+  });
+  return id;
+}
+
+/** Os preços gravados dos 2 Passaportes, Avançado e Iniciante, e as linhas de auditoria de preço. */
+async function gravados(concursoId: string) {
+  const prisma = obterPrisma();
+  const planos = await prisma.planos_precos.findMany({ where: { concurso_id: concursoId }, orderBy: { produto_codigo: 'asc' } });
+  const auditoria = await prisma.auditoria.findMany({ where: { acao: 'planos.preco_alterado', entidade_id: { in: planos.map((p) => p.id) } } });
+  return { precos: planos.map((p) => p.preco_vista_centavos), auditoria };
 }
 
 beforeAll(async () => {
   await semear(obterPrisma());
   usarAmbienteWebDeTeste();
-  ({ cookie: admin } = await entrarComo('admin', 'admin-planos@kofi.test'));
+  ({ cookie: admin, usuarioId: adminId } = await entrarComo('admin', 'admin-planos@kofi.test'));
   cacdId = await idDoCacd();
 });
 
@@ -72,6 +107,70 @@ describe('preços dos Passaportes do Admin', () => {
       ['PASSAPORTE_INICIANTE', 100_000, true],
     ]);
     expect(concurso.desconto_pix_pontos_base).toBe(0);
+  });
+});
+
+describe('salvamento do preço cheio', () => {
+  it('PLANOS-04 o preço cheio enviado em centavos fica gravado no plano e a rota devolve os preços do concurso', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_04');
+
+    const { status, corpo } = await salvarPorRota({ concursoId, precoIniciante: 107_880 });
+
+    expect(status).toBe(200);
+    expect(corpo.planos).toEqual([
+      { codigo: 'PASSAPORTE_INICIANTE', nome: 'Passaporte Iniciante Anual', precoCentavos: 107_880 },
+      { codigo: 'PASSAPORTE_AVANCADO', nome: 'Passaporte Avançado Anual', precoCentavos: 110_000 },
+    ]);
+    expect((await gravados(concursoId)).precos).toEqual([110_000, 107_880]);
+  });
+
+  it('PLANOS-06 preço zero, negativo, acima de R$ 100.000,00, com fração de centavo ou vazio num plano que existe dá 400 e nada do envio é gravado', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_06');
+    const invalidos = [0, -100, 10_000_001, 1_000.5, '1000', null];
+
+    const respostas = [];
+    for (const precoIniciante of invalidos) respostas.push(await salvarPorRota({ concursoId, precoAvancado: 120_000, precoIniciante }));
+
+    expect(respostas.map(({ status, corpo }) => [status, (corpo.erro as { codigo: string }).codigo])).toEqual(invalidos.map(() => [400, 'entrada_invalida']));
+    expect(await gravados(concursoId)).toEqual({ precos: [110_000, 90_000], auditoria: [] });
+  });
+
+  it('PLANOS-06 as bordas R$ 0,01 e R$ 100.000,00 são aceitas', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_06_BORDA');
+    const { status } = await salvarPorRota({ concursoId, precoIniciante: 10_000_000, precoAvancado: 1 });
+    expect([status, (await gravados(concursoId)).precos]).toEqual([200, [1, 10_000_000]]);
+  });
+
+  it('PLANOS-08 cada preço mudado grava uma linha de auditoria com o Admin, o valor anterior e o novo, e a tela de auditoria a mostra como "Preço do plano alterado"', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_08');
+
+    await salvarPorRota({ concursoId, precoIniciante: 95_000, precoAvancado: 130_000 });
+
+    const { auditoria } = await gravados(concursoId);
+    const resumo = auditoria.map((linha) => [linha.ator_id, linha.entidade, linha.antes_json, linha.depois_json, linha.created_at instanceof Date]);
+    expect(resumo).toEqual(
+      expect.arrayContaining([
+        [adminId, 'planos_precos', { codigo: 'PASSAPORTE_INICIANTE', concurso: 'PLANOS_08', preco_vista_centavos: 90_000 }, { codigo: 'PASSAPORTE_INICIANTE', concurso: 'PLANOS_08', preco_vista_centavos: 95_000 }, true],
+        [adminId, 'planos_precos', { codigo: 'PASSAPORTE_AVANCADO', concurso: 'PLANOS_08', preco_vista_centavos: 110_000 }, { codigo: 'PASSAPORTE_AVANCADO', concurso: 'PLANOS_08', preco_vista_centavos: 130_000 }, true],
+      ]),
+    );
+    expect(resumo).toHaveLength(2);
+    const tela = await listarAuditoriaDaTela(undefined);
+    expect(tela.linhas.filter((linha) => linha.acao === 'Preço do plano alterado').map((linha) => linha.alvo)).toEqual(
+      expect.arrayContaining(['PASSAPORTE_INICIANTE', 'PASSAPORTE_AVANCADO']),
+    );
+  });
+
+  it('PLANOS-13 o salvamento sem sessão dá 401 e com sessão de aluno 403, e nenhum preço muda', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_13');
+    const { cookie: aluno } = await entrarComo('aluno', 'aluno-salva-planos@kofi.test');
+
+    const semSessao = await salvarPorRota({ concursoId, precoIniciante: 1 }, null);
+    const comAluno = await salvarPorRota({ concursoId, precoIniciante: 1 }, aluno);
+
+    expect([semSessao.status, comAluno.status]).toEqual([401, 403]);
+    expect([semSessao.corpo.planos, comAluno.corpo.planos]).toEqual([undefined, undefined]);
+    expect(await gravados(concursoId)).toEqual({ precos: [110_000, 90_000], auditoria: [] });
   });
 });
 

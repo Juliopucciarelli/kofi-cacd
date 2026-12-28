@@ -79,7 +79,7 @@ sequenceDiagram
 - `CODIGOS_PASSAPORTE = ['PASSAPORTE_INICIANTE', 'PASSAPORTE_AVANCADO']`.
 - `PrecoCentavos = z.number().int().min(1).max(10_000_000)` com a mensagem "Informe um preço entre R$ 0,01 e R$ 100.000,00." (PLANOS-06).
 - `DescontoPixPontosBase = z.number().int().min(0).max(5000)` com a mensagem "Informe um desconto entre 0% e 50%, com até 2 casas decimais." (PLANOS-07). O desconto trafega em pontos-base inteiros (7,25% = 725), então "mais de 2 casas" chega como número não inteiro e é recusado pelo `int()`.
-- `SalvarPrecosReq = { concursoId: uuid, precos: { PASSAPORTE_INICIANTE?: PrecoCentavos | null, PASSAPORTE_AVANCADO?: PrecoCentavos | null }, descontoPixPontosBase?: DescontoPixPontosBase }`. Chave ausente = campo que o Admin não alterou: o servidor não lê nem grava esse valor (PLANOS-19); `null` = campo esvaziado pelo Admin.
+- `SalvarPrecosReq = { concursoId: uuid, precoIniciante?: PrecoCentavos | null, precoAvancado?: PrecoCentavos | null, descontoPixPontosBase?: DescontoPixPontosBase }`, plano, com os mesmos nomes dos campos do formulário (`CAMPO_DO_PASSAPORTE` liga cada código ao campo): o erro de cada campo é lido pelo nome plano (`useErroDoCampo`), decidido na S2. Chave ausente = campo que o Admin não alterou: o servidor não lê nem grava esse valor (PLANOS-19); `null` = campo esvaziado pelo Admin.
 - `PrecosRes = { concurso: { id, nome }, planos: { codigo, nome, precoCentavos: number | null }[], descontoPixPontosBase }`.
 
 ### Consultas (packages/db/src/consultas/planos.ts)

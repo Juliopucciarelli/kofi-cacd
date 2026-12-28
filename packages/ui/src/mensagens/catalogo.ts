@@ -57,6 +57,8 @@ export const SUCESSOS = {
   apostila_criada: { tipo: 'sucesso', texto: 'Apostila {codigo} criada.' },
   apostila_salva: { tipo: 'sucesso', texto: 'Apostila {codigo} salva.' },
   apostila_excluida: { tipo: 'sucesso', texto: 'Apostila {codigo} excluída.' },
+  // Preços e desconto do Pix do concurso (PLANOS-04, PLANOS-05).
+  precos_salvos: { tipo: 'sucesso', texto: 'Preços salvos.' },
 } as const satisfies Record<string, Mensagem>;
 
 export type ChaveSucesso = keyof typeof SUCESSOS;

@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import type { PrecosRes } from '@kofi/contracts';
+import { ProvedorFeedback } from '@kofi/ui';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { responderFetch } from '../../../../teste/fetch-falso';
+import { FormularioPrecos } from './formulario-precos';
+
+afterEach(() => [cleanup(), vi.unstubAllGlobals()]);
+
+const CONCURSO = '01900000-0000-7000-8000-00000000c0de';
+const preco = (codigo: PrecosRes['planos'][number]['codigo'], nome: string, precoCentavos: number) => ({ codigo, nome, precoCentavos });
+const GRAVADOS: PrecosRes = {
+  concurso: { id: CONCURSO, nome: 'CACD' },
+  planos: [preco('PASSAPORTE_INICIANTE', 'Passaporte Iniciante Anual', 100_000), preco('PASSAPORTE_AVANCADO', 'Passaporte Avançado Anual', 126_000)],
+  descontoPixPontosBase: 0,
+};
+
+/** Abre o formulário com o aviso da página; `digitar` troca o texto de um campo. */
+function abrir() {
+  const usuario = userEvent.setup();
+  render(
+    <>
+      <ProvedorFeedback />
+      <FormularioPrecos precos={GRAVADOS} />
+    </>,
+  );
+  const regiao = (nome: string) => screen.getByRole('region', { name: nome });
+  const precoDe = (plano: string) => within(regiao(plano)).getByLabelText('Preço cheio') as HTMLInputElement;
+  const digitar = async (campo: HTMLElement, texto: string) => {
+    await usuario.clear(campo);
+    if (texto) await usuario.type(campo, texto);
+  };
+  const salvar = () => usuario.click(screen.getByRole('button', { name: 'Salvar' }));
+  return { regiao, precoDe, digitar, salvar };
+}
+
+describe('FormularioPrecos', () => {
+  it('PLANOS-02 o "Pix: R$ …" de cada Passaporte acompanha o preço e o desconto digitados, antes de salvar', async () => {
+    const espiao = responderFetch({});
+    const { regiao, precoDe, digitar } = abrir();
+    expect(within(regiao('Passaporte Iniciante Anual')).getByText('Pix: R$ 1.000,00')).toBeTruthy();
+
+    await digitar(precoDe('Passaporte Iniciante Anual'), '1078,80');
+    await digitar(screen.getByLabelText('Desconto do Pix (%)'), '7,25');
+
+    expect(precoDe('Passaporte Iniciante Anual').value).toBe('R$ 1.078,80');
+    expect(within(regiao('Passaporte Iniciante Anual')).getByText('Pix: R$ 1.000,59')).toBeTruthy();
+    expect(within(regiao('Passaporte Avançado Anual')).getByText('Pix: R$ 1.168,65')).toBeTruthy();
+    expect(espiao).not.toHaveBeenCalled();
+  });
+
+  it('PLANOS-04 "Salvar" envia o preço cheio em centavos pelo PUT e mostra "Preços salvos."', async () => {
+    const espiao = responderFetch({ ...GRAVADOS, planos: [preco('PASSAPORTE_INICIANTE', 'Passaporte Iniciante Anual', 107_880), GRAVADOS.planos[1]] });
+    const { precoDe, digitar, salvar } = abrir();
+
+    await digitar(precoDe('Passaporte Iniciante Anual'), '1078,80');
+    await salvar();
+
+    expect(await screen.findByText('Preços salvos.')).toBeTruthy();
+    const [url, init] = espiao.mock.calls[0] ?? [];
+    expect([url, init?.method, JSON.parse(String(init?.body))]).toEqual(['/api/v1/admin/planos', 'PUT', { concursoId: CONCURSO, precoIniciante: 107_880 }]);
+  });
+
+  it('PLANOS-06 preço vazio num plano que existe ou acima de R$ 100.000,00 mostra a mensagem no campo e não chama o servidor', async () => {
+    const espiao = responderFetch({});
+    const { precoDe, digitar, salvar } = abrir();
+    const mensagem = 'Informe um preço entre R$ 0,01 e R$ 100.000,00.';
+
+    await digitar(precoDe('Passaporte Iniciante Anual'), '');
+    await digitar(precoDe('Passaporte Avançado Anual'), '100000,01');
+    await salvar();
+
+    expect(await screen.findAllByText(mensagem)).toHaveLength(2);
+    expect([precoDe('Passaporte Iniciante Anual'), precoDe('Passaporte Avançado Anual')].map((campo) => campo.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
+    expect(espiao).not.toHaveBeenCalled();
+  });
+});

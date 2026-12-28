@@ -21,7 +21,7 @@ function lerPagina(valor: string | undefined): number {
 }
 
 // As ações de admin gravam o e-mail do admin ou do convite afetado em `depois` ou `antes` (N4); as de
-// apostila, o código dela (CONTEUDO-23).
+// apostila, o código dela (CONTEUDO-23); as de preço, o código do plano (PLANOS-08).
 function alvoDe(linha: LinhaAuditoria): string {
   for (const campo of ['email', 'codigo']) {
     for (const lado of [linha.depois, linha.antes]) {

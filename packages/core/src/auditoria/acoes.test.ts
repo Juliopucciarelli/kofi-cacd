@@ -55,6 +55,10 @@ describe('rotuloDaAcao', () => {
     ]);
   });
 
+  it('PLANOS-08 a mudança do preço cheio aparece na auditoria como "Preço do plano alterado"', () => {
+    expect(rotuloDaAcao('planos.preco_alterado')).toBe('Preço do plano alterado');
+  });
+
   it('ADMAUTH-43 uma ação fora da lista aparece como foi gravada', () => {
     expect(rotuloDaAcao('outra.acao')).toBe('outra.acao');
   });

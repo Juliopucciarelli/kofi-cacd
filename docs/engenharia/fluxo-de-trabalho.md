@@ -30,7 +30,7 @@ Ordem, dependências e tamanhos estão em `docs/engenharia/roteiro-onda-1.md`.
 | `req-001-login-google-lgpd` | REQ-001 | M1 | Concluída |
 | `req-017a-arvore-carga-edital` | REQ-017 (carga) | M1 | Concluída (C1 feita na `kofi`; ferramenta renomeada para "Raio X", AD-015) |
 | `req-018a-importacao-questoes` | REQ-018 (importação) | M1 | Concluída sem a carga real: C1 pulada pelo dono, a `kofi` segue sem questões; discursivas como tipo de `questoes` (AD-016) |
-| `req-019a-importacao-apostilas` | REQ-019 (apostilas) | M1 | Não iniciada |
+| `req-019a-importacao-apostilas` | REQ-019 (apostilas) | M1 | Concluída sem a carga real: C1 (as 720 na `kofi`) pendente com o dono; título sem limite de tamanho (Q18, migration 9); Free vê 8 apostilas quaisquer (AD-017) |
 | `req-023a-planos-e-precos` | REQ-023 (preços) | M2 | Não iniciada |
 | `req-011a-modal-destravamento` | REQ-011 (modal) | M2 | Não iniciada |
 | `req-011b-checkout-pix-ativacao` | REQ-011 (Pix) | M2 | Não iniciada |

@@ -56,7 +56,7 @@ sequenceDiagram
 
 | System | Integration Method |
 | --- | --- |
-| `planos_precos` | Lê e grava só `preco_vista_centavos` dos códigos `PASSAPORTE_INICIANTE` e `PASSAPORTE_AVANCADO`; cria a linha com `INSERT ... ON CONFLICT (concurso_id, produto_codigo)` (PLANOS-17) |
+| `planos_precos` | Lê e grava só `preco_vista_centavos` dos códigos `PASSAPORTE_INICIANTE` e `PASSAPORTE_AVANCADO`; cria a linha com um `INSERT` simples, já que a trava do concurso põe em fila quem cria o mesmo plano, e `uq_planos_concurso_codigo` segura o resto (PLANOS-17; decidido na S5) |
 | `concursos` | Coluna nova `desconto_pix_pontos_base`; a linha do concurso é a trava do salvamento |
 | `pagamentos`, `assinaturas` | Nenhuma escrita: `assinaturas.plano_preco_id` aponta para a linha, que só muda o preço; cada pagamento guarda os próprios valores (PLANOS-10) |
 | Features seguintes (`011a`, `011b`, `011c`, `023b`, `030`) | Leem o preço cheio de `planos_precos.preco_vista_centavos` e o Pix por `calcularPrecoPix(preço, concursos.desconto_pix_pontos_base)` |

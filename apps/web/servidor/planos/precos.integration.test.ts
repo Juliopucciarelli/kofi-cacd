@@ -292,6 +292,44 @@ describe('salvamento só do que mudou', () => {
   });
 });
 
+describe('concurso sem os Passaportes', () => {
+  /** Um concurso novo, sem planos e sem desconto gravado. */
+  const concursoSemPlanos = async (sigla: string) => (await obterPrisma().concursos.create({ data: { sigla, nome: `Concurso ${sigla}` } })).id;
+
+  it('PLANOS-11 mostra os 2 Passaportes com o preço vazio e o desconto 0, e salvar com os preços vazios não cria plano', async () => {
+    const concursoId = await concursoSemPlanos('PLANOS_11');
+
+    const { precos } = await lerPrecosDoAdmin(concursoId);
+    const { status } = await salvarPorRota({ concursoId, precoIniciante: null, precoAvancado: null });
+
+    expect([precos?.planos.map((plano) => plano.precoCentavos), precos?.descontoPixPontosBase, status]).toEqual([[null, null], 0, 200]);
+    expect(await gravados(concursoId)).toEqual({ precos: [], auditoria: [] });
+  });
+
+  it('PLANOS-17 salvar o preço de um Passaporte que o concurso não tem cria o plano anual, ativo, com a auditoria sem valor anterior', async () => {
+    const concursoId = await concursoSemPlanos('PLANOS_17');
+
+    const { corpo } = await salvarPorRota({ concursoId, precoIniciante: 80_000 });
+
+    const planos = await obterPrisma().planos_precos.findMany({ where: { concurso_id: concursoId } });
+    expect(planos.map((p) => [p.produto_codigo, p.tipo_produto, p.nome_exibicao, p.duracao_dias, p.ativo, p.preco_vista_centavos])).toEqual([
+      ['PASSAPORTE_INICIANTE', 'passaporte', 'Passaporte Iniciante Anual (365 dias)', 365, true, 80_000],
+    ]);
+    expect((corpo.planos as { precoCentavos: number | null }[]).map((plano) => plano.precoCentavos)).toEqual([80_000, null]);
+    const { auditoria } = await gravados(concursoId);
+    expect(auditoria.map((linha) => [linha.ator_id, linha.entidade_id, linha.antes_json, linha.depois_json])).toEqual([
+      [adminId, planos[0]?.id, null, { codigo: 'PASSAPORTE_INICIANTE', concurso: 'PLANOS_17', preco_vista_centavos: 80_000 }],
+    ]);
+  });
+
+  it('PLANOS-17 o Avançado criado leva o nome "Passaporte Avançado Anual (365 dias)"', async () => {
+    const concursoId = await concursoSemPlanos('PLANOS_17_AV');
+    await salvarPorRota({ concursoId, precoAvancado: 120_000 });
+    const plano = await obterPrisma().planos_precos.findFirstOrThrow({ where: { concurso_id: concursoId } });
+    expect([plano.produto_codigo, plano.nome_exibicao, plano.preco_vista_centavos]).toEqual(['PASSAPORTE_AVANCADO', 'Passaporte Avançado Anual (365 dias)', 120_000]);
+  });
+});
+
 describe('migration 10_planos_precos_onda1', () => {
   it('PLANOS-18 planos_precos fica sem as colunas de 12x fixo, cartão fixo e parcelas, e a tabela de acréscimo não existe', async () => {
     const colunas = await obterPrisma().$queryRaw<{ coluna: string }[]>`

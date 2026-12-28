@@ -36,7 +36,8 @@ type LinhaPreco = { id: string; produto_codigo: string; preco_vista_centavos: nu
 
 /**
  * Grava os preços cheios e o desconto do Pix enviados, com a linha do concurso travada (`FOR UPDATE`) até o
- * fim: dois salvamentos do mesmo concurso entram em fila, e o último vence (PLANOS-12). Cada valor mudado grava a auditoria na mesma
+ * fim: dois salvamentos do mesmo concurso entram em fila, e o último vence (PLANOS-12); a trava também impede
+ * que o mesmo Passaporte seja criado duas vezes (PLANOS-17). Cada valor mudado grava a auditoria na mesma
  * transação, com o valor anterior e o novo: `planos.preco_alterado` ou `concursos.desconto_pix_alterado`
  * (PLANOS-04, PLANOS-05, PLANOS-08). Preço esvaziado num plano que existe dá `entrada_invalida` antes de
  * qualquer escrita (PLANOS-06). Concurso que não existe dá `nao_encontrado`.
@@ -54,19 +55,34 @@ export async function salvarPrecos(pedido: SalvarPrecosReq, ator: Ator): Promise
       const novo = pedido[CAMPO_DO_PASSAPORTE[codigo]];
       const linha = linhas.find((l) => l.produto_codigo === codigo);
       if (novo === null && linha) throw new ErroDominio('entrada_invalida');
-      // Chave ausente (campo que o Admin não alterou) e valor igual ao gravado não escrevem nada (PLANOS-09, PLANOS-19).
-      return typeof novo === 'number' && linha && novo !== linha.preco_vista_centavos ? [{ linha, novo }] : [];
+      // Chave ausente (campo que o Admin não alterou), vazio de plano que não existe e valor igual ao gravado
+      // não escrevem nada (PLANOS-09, PLANOS-11, PLANOS-19).
+      return typeof novo === 'number' && novo !== linha?.preco_vista_centavos ? [{ codigo, linha, novo }] : [];
     });
-    const retrato = (linha: LinhaPreco, preco: number) => ({ codigo: linha.produto_codigo, concurso: concurso.sigla, preco_vista_centavos: preco });
-    for (const { linha, novo } of mudancas) {
-      await tx.planos_precos.update({ where: { id: linha.id }, data: { preco_vista_centavos: novo, updated_at: new Date() } });
+    const retrato = (codigo: CodigoPassaporte, preco: number) => ({ codigo, concurso: concurso.sigla, preco_vista_centavos: preco });
+    for (const { codigo, linha, novo } of mudancas) {
+      // Plano que o concurso não tem nasce com o preço salvo: Passaporte anual, 365 dias, ativo (PLANOS-17).
+      const { id } = linha
+        ? await tx.planos_precos.update({ where: { id: linha.id }, data: { preco_vista_centavos: novo, updated_at: new Date() }, select: { id: true } })
+        : await tx.planos_precos.create({
+            data: {
+              concurso_id: pedido.concursoId,
+              produto_codigo: codigo,
+              tipo_produto: 'passaporte',
+              nome_exibicao: `${NOMES_PASSAPORTE[codigo]} (365 dias)`,
+              preco_vista_centavos: novo,
+              duracao_dias: 365,
+              ativo: true,
+            },
+            select: { id: true },
+          });
       await registrarAuditoria(tx, {
         atorId: ator.id,
         acao: 'planos.preco_alterado',
         entidade: 'planos_precos',
-        entidadeId: linha.id,
-        antes: retrato(linha, linha.preco_vista_centavos),
-        depois: retrato(linha, novo),
+        entidadeId: id,
+        antes: linha ? retrato(codigo, linha.preco_vista_centavos) : null,
+        depois: retrato(codigo, novo),
         ip: ator.ip,
       });
     }

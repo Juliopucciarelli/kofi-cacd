@@ -16,14 +16,16 @@ const GRAVADOS: PrecosRes = {
   planos: [preco('PASSAPORTE_INICIANTE', 'Passaporte Iniciante Anual', 100_000), preco('PASSAPORTE_AVANCADO', 'Passaporte Avançado Anual', 126_000)],
   descontoPixPontosBase: 0,
 };
+/** O concurso sem o Passaporte Avançado (PLANOS-11). */
+const SEM_AVANCADO: PrecosRes = { ...GRAVADOS, planos: [GRAVADOS.planos[0], { ...preco('PASSAPORTE_AVANCADO', 'Passaporte Avançado Anual', 0), precoCentavos: null }] };
 
 /** Abre o formulário com o aviso da página; `digitar` troca o texto de um campo. */
-function abrir() {
+function abrir(precos: PrecosRes = GRAVADOS) {
   const usuario = userEvent.setup();
   render(
     <>
       <ProvedorFeedback />
-      <FormularioPrecos precos={GRAVADOS} />
+      <FormularioPrecos precos={precos} />
     </>,
   );
   const regiao = (nome: string) => screen.getByRole('region', { name: nome });
@@ -34,6 +36,12 @@ function abrir() {
   };
   const salvar = () => usuario.click(screen.getByRole('button', { name: 'Salvar' }));
   return { regiao, precoDe, digitar, salvar };
+}
+
+/** O corpo JSON do único envio ao servidor, esperado até chegar. */
+async function corpoEnviado(espiao: ReturnType<typeof responderFetch>): Promise<unknown> {
+  await waitFor(() => expect(espiao).toHaveBeenCalledTimes(1));
+  return JSON.parse(String(espiao.mock.calls[0]?.[1]?.body));
 }
 
 describe('FormularioPrecos', () => {
@@ -103,6 +111,30 @@ describe('FormularioPrecos', () => {
 
     await waitFor(() => expect(espiao).toHaveBeenCalledTimes(1));
     expect(JSON.parse(String(espiao.mock.calls[0]?.[1]?.body))).toEqual({ concursoId: CONCURSO, precoAvancado: 130_000 });
+  });
+
+  it('PLANOS-11 o Passaporte que o concurso não tem aparece vazio e sem Pix, o desconto não gravado mostra 0, e salvar não o envia', async () => {
+    const espiao = responderFetch(SEM_AVANCADO);
+    const { regiao, precoDe, digitar, salvar } = abrir(SEM_AVANCADO);
+
+    expect([precoDe('Passaporte Avançado Anual').value, (screen.getByLabelText('Desconto do Pix (%)') as HTMLInputElement).value]).toEqual(['', '0 %']);
+    expect(within(regiao('Passaporte Avançado Anual')).queryByText(/^Pix:/)).toBeNull();
+
+    await digitar(precoDe('Passaporte Iniciante Anual'), '950,00');
+    await salvar();
+
+    expect(await corpoEnviado(espiao)).toEqual({ concursoId: CONCURSO, precoIniciante: 95_000 });
+  });
+
+  it('PLANOS-17 o preço digitado no Passaporte vazio vai ao servidor, que cria o plano', async () => {
+    const espiao = responderFetch(GRAVADOS);
+    const { regiao, precoDe, digitar, salvar } = abrir(SEM_AVANCADO);
+
+    await digitar(precoDe('Passaporte Avançado Anual'), '1260,00');
+    expect(within(regiao('Passaporte Avançado Anual')).getByText('Pix: R$ 1.260,00')).toBeTruthy();
+    await salvar();
+
+    expect([await corpoEnviado(espiao), await screen.findByText('Preços salvos.')]).toEqual([{ concursoId: CONCURSO, precoAvancado: 126_000 }, expect.anything()]);
   });
 
   it('PLANOS-06 preço vazio num plano que existe ou acima de R$ 100.000,00 mostra a mensagem no campo e não chama o servidor', async () => {

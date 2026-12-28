@@ -59,18 +59,26 @@ function plural(total: number, comFiltros: boolean): string {
   return `${base} ${total === 1 ? 'encontrada' : 'encontradas'}, em ordem de código`;
 }
 
+type PropsLista = {
+  lista: ListaApostilasRes;
+  /** As frentes do Raio X do concurso, para o filtro "Frente" (ADMIMP-15); sem Raio X, nenhuma. */
+  frentes?: { valor: string; rotulo: string }[];
+};
+
 /**
- * A lista de apostilas do concurso: busca, filtros de trilha e status e a página, todos na URL; o servidor
- * filtra, ordena por código e conta (CONTEUDO-16, CONTEUDO-17).
+ * A lista de apostilas do concurso: busca, filtros de trilha, status e frente e a página, todos na URL; o
+ * servidor filtra, ordena por código e conta (CONTEUDO-16, CONTEUDO-17, ADMIMP-15).
  */
-export function ListaApostilas({ lista }: { lista: ListaApostilasRes }) {
+export function ListaApostilas({ lista, frentes = [] }: PropsLista) {
   const [carregando, iniciar] = useTransition();
   const [parametros, mudar] = useQueryStates(PARAMETROS_LISTA, { shallow: false, startTransition: iniciar });
   const termo = parametros.q ?? '';
-  const comFiltros = Boolean(parametros.trilha || parametros.status || termo);
+  // A frente que não é do concurso o servidor ignora, e a tela também (ADMIMP-16).
+  const frenteValida = frentes.some(({ valor }) => valor === parametros.frente);
+  const comFiltros = Boolean(parametros.trilha || parametros.status || frenteValida || termo);
 
   const aoBuscar = useCallback((novo: string) => void mudar({ q: novo || null, pagina: null }), [mudar]);
-  const limpar = () => void mudar({ trilha: null, status: null, q: null, pagina: null });
+  const limpar = () => void mudar({ trilha: null, status: null, frente: null, q: null, pagina: null });
 
   const router = useRouter();
   const feedback = useFeedback();
@@ -137,6 +145,7 @@ export function ListaApostilas({ lista }: { lista: ListaApostilasRes }) {
         filtros={[
           { nome: 'trilha', rotulo: 'Trilha', rotuloTodos: 'Todas', opcoes: TRILHAS, valor: parametros.trilha, aoMudar: (valor) => void mudar({ trilha: valor as typeof parametros.trilha, pagina: null }) },
           { nome: 'status', rotulo: 'Status', rotuloTodos: 'Todos', opcoes: STATUS, valor: parametros.status, aoMudar: (valor) => void mudar({ status: valor as typeof parametros.status, pagina: null }) },
+          { nome: 'frente', rotulo: 'Frente', rotuloTodos: 'Todas', opcoes: frentes, valor: frenteValida ? parametros.frente : null, aoMudar: (valor) => void mudar({ frente: valor, pagina: null }) },
         ]}
       />
       <div aria-busy={carregando || undefined} className={carregando ? 'opacity-60' : undefined}>

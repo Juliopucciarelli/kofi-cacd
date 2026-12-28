@@ -35,6 +35,8 @@ export const ListaApostilasReq = z.object({
   pagina: z.coerce.number().int().min(1).optional(),
   trilha: TrilhaApostila.optional(),
   status: StatusApostila.optional(),
+  /** A frente (assunto de nível 1) do concurso; outra é ignorada (ADMIMP-15, ADMIMP-16). */
+  frente: z.uuid().optional(),
   q: z.string().trim().min(2).max(100).optional(),
 });
 

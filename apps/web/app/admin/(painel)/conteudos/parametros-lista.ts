@@ -1,12 +1,13 @@
 import { StatusApostila, TrilhaApostila } from '@kofi/contracts';
 import { createLoader, createSerializer, parseAsInteger, parseAsString, parseAsStringLiteral } from 'nuqs/server';
 
-/** O que a URL de /admin/conteudos guarda: o concurso, a página, a trilha, o status e a busca (CONTEUDO-16, CONTEUDO-17). */
+/** O que a URL de /admin/conteudos guarda: o concurso, a página, a trilha, o status, a frente e a busca (CONTEUDO-16, CONTEUDO-17, ADMIMP-15). */
 export const PARAMETROS_LISTA = {
   concurso: parseAsString,
   pagina: parseAsInteger,
   trilha: parseAsStringLiteral(TrilhaApostila.options),
   status: parseAsStringLiteral(StatusApostila.options),
+  frente: parseAsString,
   q: parseAsString,
 };
 

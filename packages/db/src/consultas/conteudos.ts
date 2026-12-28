@@ -35,22 +35,36 @@ type FiltrosApostilas = {
   porPagina: number;
   trilha?: ApostilaDaLista['trilha'];
   status?: ApostilaDaLista['status'];
+  /** Só as apostilas cujo subtópico está sob esta frente (nível 1). */
+  frenteId?: string;
   /** Trecho do código ou do título; `%`, `_` e `\` valem como letras. */
   q?: string;
 };
 
+/** O texto tem o trecho, sem diferença de maiúsculas e acentos; `%`, `_` e `\` do trecho valem como letras. */
+function trechoSemAcento(texto: Prisma.Sql, trecho: string): Prisma.Sql {
+  const literal = trecho.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
+  return Prisma.sql`f_unaccent(${texto}) ILIKE '%' || f_unaccent(${literal}) || '%' ESCAPE '\\'`;
+}
+
 /**
  * Uma página das apostilas do concurso, em ordem de código, e o total com os mesmos filtros: trilha,
- * status e o trecho no código ou no título, sem diferença de maiúsculas e acentos (CONTEUDO-16, CONTEUDO-17).
+ * status, frente e o trecho no código ou no título, sem diferença de maiúsculas e acentos (CONTEUDO-16,
+ * CONTEUDO-17, ADMIMP-15).
  */
 export async function listarApostilas(filtros: FiltrosApostilas): Promise<{ linhas: ApostilaDaLista[]; total: number }> {
   const condicoes = [Prisma.sql`concurso_id = ${filtros.concursoId}::uuid`];
   if (filtros.trilha) condicoes.push(Prisma.sql`trilha = ${filtros.trilha}::trilha_estudo`);
   if (filtros.status) condicoes.push(Prisma.sql`status = ${filtros.status}::status_publicacao`);
-  if (filtros.q) {
-    const literal = filtros.q.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
-    condicoes.push(Prisma.sql`f_unaccent(codigo || ' ' || titulo) ILIKE '%' || f_unaccent(${literal}) || '%' ESCAPE '\\'`);
+  if (filtros.frenteId) {
+    // O vínculo é com o subtópico (nível 3); o pai dele é o item, e o pai do item é a frente.
+    condicoes.push(Prisma.sql`EXISTS (
+      SELECT 1 FROM conteudo_assuntos ca
+        JOIN assuntos s ON s.id = ca.assunto_id
+        JOIN assuntos i ON i.id = s.pai_id
+       WHERE ca.conteudo_id = conteudos.id AND i.pai_id = ${filtros.frenteId}::uuid)`);
   }
+  if (filtros.q) condicoes.push(trechoSemAcento(Prisma.sql`codigo || ' ' || titulo`, filtros.q));
   const onde = Prisma.join(condicoes, ' AND ');
   const prisma = obterPrisma();
   const [linhas, [contagem]] = await Promise.all([
@@ -64,6 +78,17 @@ export async function listarApostilas(filtros: FiltrosApostilas): Promise<{ linh
     prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM conteudos WHERE ${onde}`,
   ]);
   return { linhas, total: contagem?.total ?? 0 };
+}
+
+export type Frente = { id: string; codigo: string; nome: string };
+
+/** As frentes (assuntos sem pai, nível 1) do Raio X do concurso, em ordem de código (ADMIMP-10, ADMIMP-15). */
+export function listarFrentes(concursoId: string): Promise<Frente[]> {
+  return obterPrisma().assuntos.findMany({
+    where: { concurso_id: concursoId, nivel_arvore: 1 },
+    orderBy: { codigo: 'asc' },
+    select: { id: true, codigo: true, nome: true },
+  });
 }
 
 /** Os subtópicos (nível 3) do concurso, na ordem do edital, para o Admin escolher na criação (CONTEUDO-18). */

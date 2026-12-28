@@ -21,6 +21,37 @@ export async function criarApostilas(concursoId: string, apostilas: readonly Apo
   });
 }
 
+/**
+ * Um concurso com o Raio X dado: cada frente (nível 1) com um item (nível 2) e os subtópicos (nível 3) dela.
+ * Devolve o concurso e o id de cada frente e de cada subtópico, pelo código.
+ */
+export async function criarConcursoComFrentes(sigla: string, frentes: Record<string, readonly string[]>) {
+  const prisma = obterPrisma();
+  const { id: concursoId } = await prisma.concursos.create({ data: { sigla, nome: `Concurso ${sigla}` }, select: { id: true } });
+  const ids: Record<string, string> = {};
+  for (const [codigoFrente, subtopicos] of Object.entries(frentes)) {
+    const frente = await prisma.assuntos.create({ data: { concurso_id: concursoId, codigo: codigoFrente, nivel_arvore: 1, nome: `Frente ${codigoFrente}` } });
+    const item = await prisma.assuntos.create({
+      data: { concurso_id: concursoId, codigo: `${codigoFrente}.1`, nivel_arvore: 2, nome: `Item de ${codigoFrente}`, pai_id: frente.id },
+    });
+    ids[codigoFrente] = frente.id;
+    for (const codigo of subtopicos) {
+      const subtopico = await prisma.assuntos.create({
+        data: { concurso_id: concursoId, codigo, nivel_arvore: 3, nome: `Subtópico ${codigo}`, pai_id: item.id, faixa_incidencia_ref: 'A' },
+      });
+      ids[codigo] = subtopico.id;
+    }
+  }
+  return { concursoId, ids };
+}
+
+/** Liga cada apostila do concurso, pelo código, ao subtópico dado. */
+export async function ligarApostilas(concursoId: string, vinculos: Record<string, string>): Promise<void> {
+  const prisma = obterPrisma();
+  const apostilas = await prisma.conteudos.findMany({ where: { concurso_id: concursoId, codigo: { in: Object.keys(vinculos) } }, select: { id: true, codigo: true } });
+  await prisma.conteudo_assuntos.createMany({ data: apostilas.map(({ id, codigo }) => ({ conteudo_id: id, assunto_id: vinculos[codigo] ?? '' })) });
+}
+
 /** Quantas linhas há nas tabelas que a importação de apostilas poderia tocar. */
 export async function contarTabelasDaImportacaoDeApostilas() {
   const prisma = obterPrisma();

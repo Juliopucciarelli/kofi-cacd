@@ -26,7 +26,7 @@ export async function semear(prisma: PrismaClient): Promise<void> {
   });
 
   await prisma.planos_precos.createMany({
-    data: PRECOS_CACD.map((preco) => ({ ...preco, concurso_id: cacdId, duracao_dias: 365, ativo: true })),
+    data: PRECOS_CACD.map((preco) => ({ ...preco, concurso_id: cacdId, duracao_dias: 365 })),
     skipDuplicates: true,
   });
 

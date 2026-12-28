@@ -20,6 +20,7 @@ export {
   ImportacaoApostilasReq,
   ListaApostilasReq, ListaApostilasRes, PreviaImportacaoApostilasRes, StatusApostila, TrilhaApostila, BuscaSubtopicosReq, SubtopicosRes } from './conteudos.js';
 export { PreviaImportacaoRaioXRes } from './raiox.js';
+export { CODIGOS_PASSAPORTE, type CodigoPassaporte, LerPrecosReq, PrecosRes } from './planos.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';
 export { EVENTOS_PRODUTO, type NomeEventoProduto } from './eventos.js';

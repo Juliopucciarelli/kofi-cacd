@@ -59,7 +59,8 @@ const form = useForm<SalvarNotaReq>({
 | Vários itens de uma hierarquia (assuntos) | `ArvoreAssuntos` com checkboxes |
 
 **Campos com máscara** (via `react-number-format`): `CampoCPF` (000.000.000-00), `CampoCEP` (00000-000),
-`CampoTelefone` ((00) 00000-0000), `CampoMoeda` (R$, guarda **centavos inteiros**).
+`CampoTelefone` ((00) 00000-0000), `CampoMoeda` (R$, guarda **centavos inteiros**), `CampoPercentual`
+(até 2 casas, `7,25 %`, guarda **pontos-base inteiros**: 725). Campo vazio guarda `null`.
 
 ## 2. Datas e horas (componente único em toda a aplicação)
 

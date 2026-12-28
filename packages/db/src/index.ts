@@ -58,6 +58,7 @@ export {
   ultimaImportacao,
 } from './consultas/importacoes.js';
 export { semear } from './seed/semear.js';
+export { lerPrecos } from './consultas/planos.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';
 export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './consultas/limites.js';
 export {

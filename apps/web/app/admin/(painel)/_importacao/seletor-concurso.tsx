@@ -12,7 +12,7 @@ type PropsSeletor = {
 };
 
 /**
- * O campo "Concurso" do topo das páginas de importação (ADMIMP-05). Quem usa o monta com `key={concursoId}`,
+ * O campo "Concurso" do topo das páginas do Admin por concurso: as de importação (ADMIMP-05) e a de planos (PLANOS-01). Quem usa o monta com `key={concursoId}`,
  * para o campo seguir o concurso da URL.
  */
 export function SeletorConcurso({ concursos, concursoId, rotaPagina }: PropsSeletor) {

@@ -2,20 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { obterPrisma } from '../cliente.ts';
 import { semear } from './semear.ts';
 
-// Valores esperados copiados da base kofi em 2026-12-21: [código, à vista, 12x fixo, cartão fixo, parcelas].
+// Valores esperados copiados da base kofi em 2026-12-21: [código, preço cheio, ativo]. Só os Passaportes
+// ficam ativos (AD-019, PLANOS-14); as colunas de 12x fixo, cartão fixo e parcelas saíram (PLANOS-18, Q15).
 const PRECOS_DA_KOFI = [
-  ['PASSAPORTE_INICIANTE', 100000, 107880, null, 12],
-  ['PASSAPORTE_AVANCADO', 126000, 137880, null, 12],
-  ['AVULSO_QUESTOES', 45000, 50280, null, 12],
-  ['AVULSO_APOSTILAS', 49000, 53880, null, 12],
-  ['AVULSO_FLASHCARDS', 19000, 21480, null, 12],
-  ['AVULSO_DISCURSIVAS', 42000, 46680, null, 12],
-  ['AVULSO_ATUALIDADES', 29000, 32280, null, 12],
-  ['AVULSO_SIM_INI_CICLO', 29000, 32280, null, 12],
-  ['AVULSO_SIM_ADV_CICLO', 29000, 32280, null, 12],
-  ['AVULSO_IDIOMAS_4', 36000, 40680, null, 12],
-  ['AVULSO_IDIOMA_1', 12000, null, 13140, 6],
-  ['AVULSO_SIM_UNIT', 2500, null, 3000, 1],
+  ['PASSAPORTE_INICIANTE', 100000, true],
+  ['PASSAPORTE_AVANCADO', 126000, true],
+  ['AVULSO_QUESTOES', 45000, false],
+  ['AVULSO_APOSTILAS', 49000, false],
+  ['AVULSO_FLASHCARDS', 19000, false],
+  ['AVULSO_DISCURSIVAS', 42000, false],
+  ['AVULSO_ATUALIDADES', 29000, false],
+  ['AVULSO_SIM_INI_CICLO', 29000, false],
+  ['AVULSO_SIM_ADV_CICLO', 29000, false],
+  ['AVULSO_IDIOMAS_4', 36000, false],
+  ['AVULSO_IDIOMA_1', 12000, false],
+  ['AVULSO_SIM_UNIT', 2500, false],
 ] as const;
 
 const FERIADOS = ['01-01', '03-26', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].map((dia) => `2027-${dia}`);
@@ -45,9 +46,9 @@ describe('pnpm db:seed', () => {
     expect([edital.numero, edital.concursos.sigla, edital.bancas?.sigla, edital.proxima_prova]).toEqual(['2026', 'CACD', 'CEBRASPE', true]);
 
     const precos = await prisma.planos_precos.findMany({ include: { concursos: true } });
-    const lidos = precos.map((p) => [p.produto_codigo, p.preco_vista_centavos, p.preco_12x_fixo_centavos, p.preco_cartao_fixo_centavos, p.parcelas_max]);
+    const lidos = precos.map((p) => [p.produto_codigo, p.preco_vista_centavos, p.ativo]);
     expect(lidos).toEqual(expect.arrayContaining(PRECOS_DA_KOFI.map((linha) => [...linha])));
-    expect(precos.every((p) => p.concursos.sigla === 'CACD' && p.duracao_dias === 365 && p.ativo)).toBe(true);
+    expect(precos.every((p) => p.concursos.sigla === 'CACD' && p.duracao_dias === 365)).toBe(true);
 
     const feriados = await prisma.feriados.findMany({ orderBy: { data_feriado: 'asc' } });
     expect(feriados.map((f) => f.data_feriado.toISOString().slice(0, 10))).toEqual(FERIADOS);

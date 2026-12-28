@@ -43,51 +43,35 @@ interface Preco {
   tipo_produto: TipoProduto;
   nome_exibicao: string;
   preco_vista_centavos: number;
-  preco_12x_fixo_centavos: number | null;
-  preco_cartao_fixo_centavos: number | null;
-  parcelas_max: number;
+  ativo: boolean;
 }
 
-const modulo = (produto_codigo: string, nome_exibicao: string, vista: number, dozeVezes: number): Preco => ({
+// Os avulsos ficam fora de venda na Onda 1 (AD-019, PLANOS-14).
+const avulso = (produto_codigo: string, nome_exibicao: string, vista: number, tipo_produto: TipoProduto = 'avulso_modulo'): Preco => ({
   produto_codigo,
-  tipo_produto: 'avulso_modulo',
+  tipo_produto,
   nome_exibicao,
   preco_vista_centavos: vista,
-  preco_12x_fixo_centavos: dozeVezes,
-  preco_cartao_fixo_centavos: null,
-  parcelas_max: 12,
+  ativo: false,
 });
 
-/** Os 12 preços do CACD, como estão na kofi. Todos duram 365 dias e estão ativos. */
+/**
+ * Os 12 produtos do CACD, como estão na kofi. Todos duram 365 dias; só os 2 Passaportes estão ativos, com o
+ * preço cheio em `preco_vista_centavos` (AD-019, PLANOS-16).
+ */
 export const PRECOS_CACD: Preco[] = [
-  { ...modulo('PASSAPORTE_INICIANTE', 'Passaporte Iniciante Anual (365 dias)', 100000, 107880), tipo_produto: 'passaporte' },
-  { ...modulo('PASSAPORTE_AVANCADO', 'Passaporte Avançado Anual (365 dias)', 126000, 137880), tipo_produto: 'passaporte' },
-  modulo('AVULSO_QUESTOES', 'Banco de 16.306 Questões Comentadas — 12 meses', 45000, 50280),
-  modulo('AVULSO_APOSTILAS', 'Apostilas em Dupla Trilha (720 apostilas) — 12 meses', 49000, 53880),
-  modulo('AVULSO_FLASHCARDS', '360 Baralhos de Flashcards FSRS (6.480 cartões) — 12 meses', 19000, 21480),
-  modulo('AVULSO_DISCURSIVAS', 'Treinamento e Banca de Discursivas 2ª Fase com IA — 12 meses', 42000, 46680),
-  modulo('AVULSO_ATUALIDADES', 'Radar de Atualidades & Conjuntura Diplomática Semanal — 12m', 29000, 32280),
-  modulo('AVULSO_SIM_INI_CICLO', 'Pacote Anual Simulados Iniciantes (17 edições) — 12 meses', 29000, 32280),
-  modulo('AVULSO_SIM_ADV_CICLO', 'Pacote Anual Simulados Avançados (17 edições) — 12 meses', 29000, 32280),
-  modulo('AVULSO_IDIOMAS_4', 'Pacote Completo Laboratório IA (3 Idiomas + Literatura) — 12m', 36000, 40680),
-  {
-    produto_codigo: 'AVULSO_IDIOMA_1',
-    tipo_produto: 'avulso_modulo',
-    nome_exibicao: 'Laboratório IA — 1 Frente Individual (ING/ESP/FR/LIT) — 12m',
-    preco_vista_centavos: 12000,
-    preco_12x_fixo_centavos: null,
-    preco_cartao_fixo_centavos: 13140,
-    parcelas_max: 6,
-  },
-  {
-    produto_codigo: 'AVULSO_SIM_UNIT',
-    tipo_produto: 'avulso_simulado_unit',
-    nome_exibicao: 'Simulado Inédito Avulso Unitário (1 edição)',
-    preco_vista_centavos: 2500,
-    preco_12x_fixo_centavos: null,
-    preco_cartao_fixo_centavos: 3000,
-    parcelas_max: 1,
-  },
+  { produto_codigo: 'PASSAPORTE_INICIANTE', tipo_produto: 'passaporte', nome_exibicao: 'Passaporte Iniciante Anual (365 dias)', preco_vista_centavos: 100000, ativo: true },
+  { produto_codigo: 'PASSAPORTE_AVANCADO', tipo_produto: 'passaporte', nome_exibicao: 'Passaporte Avançado Anual (365 dias)', preco_vista_centavos: 126000, ativo: true },
+  avulso('AVULSO_QUESTOES', 'Banco de 16.306 Questões Comentadas — 12 meses', 45000),
+  avulso('AVULSO_APOSTILAS', 'Apostilas em Dupla Trilha (720 apostilas) — 12 meses', 49000),
+  avulso('AVULSO_FLASHCARDS', '360 Baralhos de Flashcards FSRS (6.480 cartões) — 12 meses', 19000),
+  avulso('AVULSO_DISCURSIVAS', 'Treinamento e Banca de Discursivas 2ª Fase com IA — 12 meses', 42000),
+  avulso('AVULSO_ATUALIDADES', 'Radar de Atualidades & Conjuntura Diplomática Semanal — 12m', 29000),
+  avulso('AVULSO_SIM_INI_CICLO', 'Pacote Anual Simulados Iniciantes (17 edições) — 12 meses', 29000),
+  avulso('AVULSO_SIM_ADV_CICLO', 'Pacote Anual Simulados Avançados (17 edições) — 12 meses', 29000),
+  avulso('AVULSO_IDIOMAS_4', 'Pacote Completo Laboratório IA (3 Idiomas + Literatura) — 12m', 36000),
+  avulso('AVULSO_IDIOMA_1', 'Laboratório IA — 1 Frente Individual (ING/ESP/FR/LIT) — 12m', 12000),
+  avulso('AVULSO_SIM_UNIT', 'Simulado Inédito Avulso Unitário (1 edição)', 2500, 'avulso_simulado_unit'),
 ];
 
 /** Parâmetros de configuracoes. `concurso` nulo é global. */

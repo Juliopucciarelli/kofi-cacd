@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
 
 ## Slices
 
-- [ ] **S1** A base da regra nova e a página que lê os preços: migration, carga inicial, `calcularPrecoPix`, contratos, `lerPrecos`, `GET /api/v1/admin/planos` e `/admin/planos` com o seletor de concurso, os 2 Passaportes e o desconto - PLANOS-01, PLANOS-03, PLANOS-14, PLANOS-15, PLANOS-16, PLANOS-18
+- [x] **S1** A base da regra nova e a página que lê os preços: migration, carga inicial, `calcularPrecoPix`, contratos, `lerPrecos`, `GET /api/v1/admin/planos` e `/admin/planos` com o seletor de concurso, os 2 Passaportes e o desconto - PLANOS-01, PLANOS-03, PLANOS-14, PLANOS-15, PLANOS-16, PLANOS-18
   Where:
   - migration `10_planos_precos_onda1` e `schema.prisma`; `seed/dados.ts` e `seed/semear.ts` (sem as 3 colunas, `ativo` por produto); ajuste de `semear.integration.test.ts`;
   - `core/planos/preco-pix.ts`, `core/formatacao/moeda.ts`; `contracts/planos.ts`;

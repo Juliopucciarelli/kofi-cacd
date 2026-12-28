@@ -26,6 +26,8 @@ export {
   MAX_SESSOES_ALUNO,
 } from './constantes.js';
 export { formatarDataHora } from './formatacao/data-hora.js';
+export { formatarMoeda } from './formatacao/moeda.js';
+export { calcularPrecoPix } from './planos/preco-pix.js';
 export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './raiox/faixas.js';
 export type { Leitura, LeituraCsv, LinhaCsv } from './importacao/ler-csv.js';
 export { lerConteudoGuardado, lerEnvioApostilas } from './conteudos/envio.js';

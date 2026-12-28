@@ -5,6 +5,8 @@ export { BarraProgresso } from './componentes/barra-progresso.js';
 export { Botao, classesBotao } from './componentes/botao.js';
 export { CampoArquivo } from './componentes/campo-arquivo.js';
 export { CampoAutocompletar } from './componentes/campo-autocompletar.js';
+export { CampoMoeda } from './componentes/campo-moeda.js';
+export { CampoPercentual } from './componentes/campo-percentual.js';
 export { CampoRadio } from './componentes/campo-radio.js';
 export { CampoSelecao } from './componentes/campo-selecao.js';
 export { CampoTexto } from './componentes/campo-texto.js';

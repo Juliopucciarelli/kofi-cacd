@@ -47,7 +47,9 @@ describe('tela do Raio X', () => {
         <TelaRaioX concursos={[{ valor: CONCURSO_CACD, rotulo: 'CACD' }]} concursoId={CONCURSO_CACD} ultima={{ importacao: null }} />
       </ProvedorDados>,
     );
-    const secao = screen.getByRole('region', { name: 'Última importação' });
+    // O acompanhamento completo e o importador ficam no modal "Importar" (ADMIMP-08).
+    await usuario.click(screen.getByRole('button', { name: 'Importar' }));
+    const secao = await screen.findByRole('region', { name: 'Última importação' });
     expect(within(secao).getByText('Nenhuma importação feita para este concurso.')).toBeTruthy();
 
     await usuario.upload(screen.getByLabelText('CSV do Raio X'), new File([CSV_UMA_FRENTE], 'arvore.csv', { type: 'text/csv' }));

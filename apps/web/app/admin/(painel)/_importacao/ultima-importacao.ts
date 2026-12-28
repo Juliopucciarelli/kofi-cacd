@@ -34,6 +34,8 @@ export function useUltimaImportacao({ tipo, concursoId, urlUltima, inicial }: Op
     queryKey: chaveDaUltimaImportacao(tipo, concursoId),
     queryFn: () => apiCliente(`${urlUltima}?concursoId=${encodeURIComponent(concursoId)}`, { esquema: UltimaImportacaoRes }),
     initialData: inicial,
+    // O dado inicial acabou de vir do servidor: a primeira releitura é a do intervalo, não a da montagem.
+    staleTime: INTERVALO_MS,
     refetchInterval: (consulta) => (consulta.state.data?.importacao?.status === 'em_andamento' ? INTERVALO_MS : false),
   });
   return data.importacao;

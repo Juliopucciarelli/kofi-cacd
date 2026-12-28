@@ -19,7 +19,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   - o padrão do modal de importação em `front-componentes-e-layout.md` §5 (cópia oficial em `.agents/skills/kofi-cacd/`, `node scripts/sync-skills.mjs`).
 - [x] **S2** A faixa da última importação na página e o recarregar ao terminar - ADMIMP-03, ADMIMP-06
   Where: `useUltimaImportacao` e `FaixaUltimaImportacao` em `_importacao/`; `AcompanhamentoDeImportacao` usa o hook e deixa o `router.refresh()` para a faixa.
-- [ ] **S3** Questões e Raio X no mesmo padrão - ADMIMP-07, ADMIMP-08, ADMIMP-09
+- [x] **S3** Questões e Raio X no mesmo padrão - ADMIMP-07, ADMIMP-08, ADMIMP-09
   Where: `questoes/page.tsx`, `raiox/page.tsx`, `TelaQuestoes` e `TelaRaioX` dentro do modal; o acompanhamento próprio do Raio X (`raiox/acompanhamento-importacao.tsx`) sobre o hook.
 - [ ] **S4** Filtro por frente na lista de apostilas - ADMIMP-15, ADMIMP-16
   Where: `ListaApostilasReq.frente`, `PARAMETROS_LISTA.frente`, `listarFrentes`, o `EXISTS` em `listarApostilas`, a frente descartada em `listarApostilasDoAdmin`, as frentes em `painelConteudos`, o filtro "Frente" em `ListaApostilas`.

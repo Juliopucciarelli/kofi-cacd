@@ -1,7 +1,9 @@
+// @vitest-environment jsdom
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ProvedorDados } from '../../../../cliente/provedor-dados';
 import { idDoCacd } from '../../../../teste/acesso';
+import { abrirModalDeImportacao } from '../../../../teste/pagina-importacao';
 import { criarConcursoTeste } from '../../../../teste/raiox';
 import { usarCabecalhos } from '../../../../teste/cabecalhos-falsos';
 import { cabecalhosCom, renderizarLayout } from '../../../../teste/paginas';
@@ -45,8 +47,10 @@ describe('página "Raio X"', () => {
     expect(html).toMatch(/<h1[^>]*>Raio X<\/h1>/);
     expect(html).toMatch(new RegExp(`<option value="${cacd}" selected="">`));
     expect(html).toContain(`<option value="${outro}">Concurso ARVORE01</option>`);
-    expect(html).toContain('CSV do Raio X');
-    expect(html).toMatch(/<input[^>]*type="file"[^>]*accept=".csv,text\/csv"/);
+    // O importador fica no modal "Importar" (ADMIMP-08).
+    const modal = await abrirModalDeImportacao(PaginaRaioX, cookie);
+    expect(modal.textContent).toContain('CSV do Raio X');
+    expect(modal.querySelector('input[type="file"][accept=".csv,text/csv"]')).not.toBeNull();
     expect([total(html, 'Frentes'), total(html, 'Itens'), total(html, 'Subtópicos')]).toEqual(['0', '0', '0']);
 
     const escolhido = await abrir(cookie, { concurso: outro });
@@ -58,8 +62,9 @@ describe('página "Raio X"', () => {
   it('ARVORE-26 mostra a última importação do concurso escolhido com status, data, Admin e as contagens quando concluída', async () => {
     const { cookie, usuarioId } = await entrarComo('admin', 'admin-ultima@kofi.test');
     const concurso = await criarConcursoTeste('ARVORE26');
-    const vazio = await abrir(cookie, { concurso });
-    expect('html' in vazio ? vazio.html : '').toContain('Nenhuma importação feita para este concurso.');
+    // O acompanhamento completo fica no modal "Importar" (ADMIMP-08).
+    const htmlDoModal = async () => (await abrirModalDeImportacao(PaginaRaioX, cookie, { concurso })).innerHTML;
+    expect(await htmlDoModal()).toContain('Nenhuma importação feita para este concurso.');
 
     const prisma = obterPrisma();
     const comum = { concurso_id: concurso, admin_id: usuarioId, tipo_ativo: 'assuntos', arquivo_nome: 'arvore.csv', total_linhas: 3 };
@@ -69,8 +74,7 @@ describe('página "Raio X"', () => {
     });
     const { nome } = await prisma.usuarios.findUniqueOrThrow({ where: { id: usuarioId }, select: { nome: true } });
 
-    const pagina = await abrir(cookie, { concurso });
-    const html = 'html' in pagina ? pagina.html : '';
+    const html = await htmlDoModal();
     expect(html).toContain('Concluída');
     expect(html).not.toContain('Falhou');
     expect(html).toContain(`Confirmada em 02/12/2026 às 10:05 por ${nome}`);

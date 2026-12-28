@@ -2,7 +2,7 @@
 
 import { PreviaImportacaoRaioXRes } from '@kofi/contracts';
 import { Aviso } from '@kofi/ui';
-import { ImportadorCsv } from '../_importacao/importador-csv';
+import { type EstadoImportador, ImportadorCsv } from '../_importacao/importador-csv';
 import { GrupoDeTotais, PainelPrevia as PainelPreviaComum } from '../_importacao/painel-previa';
 
 type Previa = Extract<PreviaImportacaoRaioXRes, { tipo: 'previa' }>;
@@ -12,15 +12,17 @@ type PropsImportador = {
   concursoId: string;
   /** Chamado quando a confirmação cria a importação. */
   aoIniciar?: () => void;
+  aoMudarEstado?: (estado: EstadoImportador) => void;
 };
 
 /** Escolha do concurso e do CSV, "Ver prévia", o resumo do que a importação faria e "Confirmar importação" (ARVORE-01, ARVORE-02, ARVORE-04, ARVORE-15, ARVORE-19). */
-export function ImportadorRaioX({ concursos, concursoId, aoIniciar }: PropsImportador) {
+export function ImportadorRaioX({ concursos, concursoId, aoIniciar, aoMudarEstado }: PropsImportador) {
   return (
     <ImportadorCsv
       concursos={concursos}
       concursoId={concursoId}
       aoIniciar={aoIniciar}
+      aoMudarEstado={aoMudarEstado}
       rotuloArquivo="CSV do Raio X"
       rotaPagina="/admin/raiox"
       urlApi="/api/v1/admin/raiox/importacoes"

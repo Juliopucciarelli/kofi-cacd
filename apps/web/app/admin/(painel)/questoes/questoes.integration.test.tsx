@@ -1,7 +1,8 @@
+// @vitest-environment jsdom
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { idDoCacd } from '../../../../teste/acesso';
-import { abrirPaginaDeImportacao, totalNaPagina } from '../../../../teste/pagina-importacao';
+import { abrirModalDeImportacao, abrirPaginaDeImportacao, totalNaPagina } from '../../../../teste/pagina-importacao';
 import { criarConcursoTeste } from '../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../teste/sessao';
 import PaginaQuestoes from './page';
@@ -48,8 +49,10 @@ describe('página "Questões"', () => {
     expect(html).toMatch(/<h1[^>]*>Questões<\/h1>/);
     expect(html).toMatch(new RegExp(`<option value="${cacd}" selected="">`));
     expect(html).toContain(`<option value="${outro}">Concurso IMPQ01</option>`);
-    expect(html).toContain('CSV de questões');
-    expect(html).toMatch(/<input[^>]*type="file"[^>]*accept=".csv,text\/csv"/);
+    // O importador fica no modal "Importar" (ADMIMP-07).
+    const modal = await abrirModalDeImportacao(PaginaQuestoes, cookie);
+    expect(modal.textContent).toContain('CSV de questões');
+    expect(modal.querySelector('input[type="file"][accept=".csv,text/csv"]')).not.toBeNull();
 
     const htmlOutro = await htmlDaPagina(cookie, { concurso: outro });
     expect(htmlOutro).toMatch(new RegExp(`<option value="${outro}" selected="">`));
@@ -59,7 +62,9 @@ describe('página "Questões"', () => {
   it('IMPQ-19 mostra a última importação de questões do concurso com status, data, Admin que confirmou e as contagens', async () => {
     const { cookie, usuarioId } = await entrarComo('admin', 'admin-ultima-questoes@kofi.test');
     const concurso = await criarConcursoTeste('IMPQ19');
-    expect(await htmlDaPagina(cookie, { concurso })).toContain('Nenhuma importação feita para este concurso.');
+    // O acompanhamento completo fica no modal "Importar" (ADMIMP-07).
+    const htmlDoModal = async () => (await abrirModalDeImportacao(PaginaQuestoes, cookie, { concurso })).innerHTML;
+    expect(await htmlDoModal()).toContain('Nenhuma importação feita para este concurso.');
 
     const dados = { concurso_id: concurso, admin_id: usuarioId, arquivo_nome: 'questoes.csv', total_linhas: 10 };
     await obterPrisma().importacoes.createMany({
@@ -78,7 +83,7 @@ describe('página "Questões"', () => {
         },
       ],
     });
-    const html = await htmlDaPagina(cookie, { concurso });
+    const html = await htmlDoModal();
     expect(html).toContain('Concluída');
     expect(html).toMatch(/Confirmada em 02\/12\/2026 às 10:05(<!-- -->)? por [^<]+/);
     expect(['Criadas', 'Alteradas', 'Mantidas', 'Recusadas'].map((rotulo) => totalNaPagina(html, rotulo))).toEqual(['7', '2', '1', '3']);

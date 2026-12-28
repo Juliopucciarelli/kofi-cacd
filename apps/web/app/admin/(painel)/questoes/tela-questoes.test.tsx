@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProvedorDados } from '../../../../cliente/provedor-dados';
 import { responderFetch } from '../../../../teste/fetch-falso';
@@ -36,7 +37,9 @@ describe('tela de questões', () => {
         <TelaQuestoes concursos={[{ valor: CONCURSO, rotulo: 'CACD' }]} concursoId={CONCURSO} ultima={{ importacao: importacaoDeQuestoes('em_andamento') }} />
       </ProvedorDados>,
     );
-    const ultima = screen.getByRole('region', { name: 'Última importação' });
+    // O acompanhamento completo e o importador ficam no modal "Importar" (ADMIMP-07).
+    await userEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    const ultima = await screen.findByRole('region', { name: 'Última importação' });
     expect(within(ultima).getByText('2 de 4 pacotes de 500 linhas processados')).toBeTruthy();
     expect(within(ultima).getByText('Confirmada em 25/12/2026 às 09:30 por Bruno Admin')).toBeTruthy();
 

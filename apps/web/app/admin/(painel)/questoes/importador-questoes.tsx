@@ -2,7 +2,7 @@
 
 import { PreviaImportacaoQuestoesRes } from '@kofi/contracts';
 import { TabelaDados } from '@kofi/ui';
-import { ImportadorCsv } from '../_importacao/importador-csv';
+import { type EstadoImportador, ImportadorCsv } from '../_importacao/importador-csv';
 import { GrupoDeTotais, PainelPrevia } from '../_importacao/painel-previa';
 
 type Previa = Extract<PreviaImportacaoQuestoesRes, { tipo: 'previa' }>;
@@ -22,15 +22,17 @@ type PropsImportador = {
   concursoId: string;
   /** Chamado quando a confirmação cria a importação. */
   aoIniciar?: () => void;
+  aoMudarEstado?: (estado: EstadoImportador) => void;
 };
 
 /** Escolha do concurso e do CSV de questões, "Ver prévia", o resumo do que a importação faria e "Confirmar importação" (IMPQ-01 a IMPQ-04, IMPQ-15). */
-export function ImportadorQuestoes({ concursos, concursoId, aoIniciar }: PropsImportador) {
+export function ImportadorQuestoes({ concursos, concursoId, aoIniciar, aoMudarEstado }: PropsImportador) {
   return (
     <ImportadorCsv
       concursos={concursos}
       concursoId={concursoId}
       aoIniciar={aoIniciar}
+      aoMudarEstado={aoMudarEstado}
       rotuloArquivo="CSV de questões"
       rotaPagina="/admin/questoes"
       urlApi="/api/v1/admin/questoes/importacoes"

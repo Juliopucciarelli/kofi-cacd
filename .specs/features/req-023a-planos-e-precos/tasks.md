@@ -21,7 +21,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review, tasks
   Where: `salvarPrecos` (preço de plano existente, trava do concurso, auditoria `planos.preco_alterado`), `entidade` nova em `RegistroAuditoria`, o rótulo em `core/auditoria/acoes.ts`, `salvarPrecosDoAdmin`, a rota `PUT`, o envio e o "Pix: R$ …" no `formulario-precos.tsx`, `SUCESSOS.precos_salvos`.
 - [x] **S3** Salvar o desconto do Pix do concurso - PLANOS-05, PLANOS-07
   Where: o passo do desconto em `salvarPrecos` (auditoria `concursos.desconto_pix_alterado`), o rótulo em `acoes.ts`, o `CampoPercentual` no envio.
-- [ ] **S4** Só o que mudou: campo não tocado, valor igual, último salvamento e o que já foi vendido - PLANOS-09, PLANOS-10, PLANOS-12, PLANOS-19
+- [x] **S4** Só o que mudou: campo não tocado, valor igual, último salvamento e o que já foi vendido - PLANOS-09, PLANOS-10, PLANOS-12, PLANOS-19
   Where: o `dirtyFields` no envio do `formulario-precos.tsx`; a chave ausente e o valor igual pulados em `salvarPrecos`; teste com assinatura e pagamento gravados.
 - [ ] **S5** Concurso sem os Passaportes: campo vazio e plano criado ao salvar - PLANOS-11, PLANOS-17
   Where: o `INSERT ... ON CONFLICT` e `NOMES_PASSAPORTE` em `db/consultas/planos.ts`; o Passaporte vazio e o Pix escondido no `formulario-precos.tsx`.

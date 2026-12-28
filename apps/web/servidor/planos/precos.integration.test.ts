@@ -229,6 +229,69 @@ describe('salvamento do desconto do Pix', () => {
   });
 });
 
+describe('salvamento só do que mudou', () => {
+  it('PLANOS-09 salvar os valores iguais aos gravados não regrava o plano nem o concurso e não cria auditoria', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_09');
+    const prisma = obterPrisma();
+    const linhasAntes = await prisma.planos_precos.findMany({ where: { concurso_id: concursoId }, orderBy: { produto_codigo: 'asc' } });
+
+    const { status } = await salvarPorRota({ concursoId, precoIniciante: 90_000, precoAvancado: 110_000, descontoPixPontosBase: 0 });
+
+    expect(status).toBe(200);
+    expect(await prisma.planos_precos.findMany({ where: { concurso_id: concursoId }, orderBy: { produto_codigo: 'asc' } })).toEqual(linhasAntes);
+    expect((await gravados(concursoId)).auditoria).toEqual([]);
+    expect((await descontoGravado(concursoId)).auditoria).toEqual([]);
+  });
+
+  it('PLANOS-10 mudar o preço e o desconto não altera os pagamentos nem as assinaturas já gravados', async () => {
+    const prisma = obterPrisma();
+    const concursoId = await concursoComPassaportes('PLANOS_10');
+    const aluno = await criarAluno('aluno-vendido-planos@kofi.test');
+    await darLicenca({ usuarioId: aluno, concursoId, produto: 'PASSAPORTE_INICIANTE' });
+    const assinatura = await prisma.assinaturas.findFirstOrThrow({ where: { usuario_id: aluno } });
+    await prisma.pagamentos.create({
+      data: { usuario_id: aluno, concurso_id: concursoId, assinatura_id: assinatura.id, meio_pagamento: 'pix', valor_bruto_centavos: 90_000, valor_liquido_centavos: 90_000, status: 'confirmado' },
+    });
+    const pagamentosAntes = await prisma.pagamentos.findMany({ where: { usuario_id: aluno } });
+
+    expect((await salvarPorRota({ concursoId, precoIniciante: 150_000, descontoPixPontosBase: 1000 })).status).toBe(200);
+
+    expect(await prisma.pagamentos.findMany({ where: { usuario_id: aluno } })).toEqual(pagamentosAntes);
+    expect(await prisma.assinaturas.findMany({ where: { usuario_id: aluno } })).toEqual([assinatura]);
+  });
+
+  it('PLANOS-12 dois salvamentos do mesmo preço gravam o último, e a auditoria do último tem como anterior o valor do primeiro', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_12');
+
+    await salvarPorRota({ concursoId, precoIniciante: 95_000 });
+    await salvarPorRota({ concursoId, precoIniciante: 97_000 });
+    // Ao mesmo tempo, a trava do concurso põe os dois em fila: cada anterior é o valor gravado pelo outro.
+    await Promise.all([salvarPorRota({ concursoId, precoIniciante: 98_000 }), salvarPorRota({ concursoId, precoIniciante: 99_000 })]);
+
+    // O `created_at` é o início de cada transação, então a ordem sai da cadeia de valores: cada anterior é o novo de outra linha.
+    const { precos, auditoria } = await gravados(concursoId);
+    const valor = (lado: unknown) => (lado as { preco_vista_centavos: number }).preco_vista_centavos;
+    const proximo = new Map(auditoria.map((linha) => [valor(linha.antes_json), valor(linha.depois_json)]));
+    const cadeia = [90_000];
+    for (let atual = proximo.get(90_000); atual !== undefined; atual = proximo.get(atual)) cadeia.push(atual);
+    expect(auditoria).toHaveLength(4);
+    expect(cadeia.slice(0, 3)).toEqual([90_000, 95_000, 97_000]);
+    expect([cadeia.length, cadeia.slice(3).sort()]).toEqual([5, [98_000, 99_000]]);
+    expect(precos[1]).toBe(cadeia[4]);
+  });
+
+  it('PLANOS-19 um campo que não veio no envio não é lido nem gravado, mesmo que outro Admin o tenha mudado depois que a tela abriu', async () => {
+    const concursoId = await concursoComPassaportes('PLANOS_19');
+    const { cookie: outroAdmin } = await entrarComo('admin', 'outro-admin-planos@kofi.test');
+
+    await salvarPorRota({ concursoId, precoAvancado: 120_000, descontoPixPontosBase: 500 }, outroAdmin);
+    const { status, corpo } = await salvarPorRota({ concursoId, precoIniciante: 95_000 });
+
+    expect(status).toBe(200);
+    expect([(await gravados(concursoId)).precos, (await descontoGravado(concursoId)).desconto, corpo.descontoPixPontosBase]).toEqual([[120_000, 95_000], 500, 500]);
+  });
+});
+
 describe('migration 10_planos_precos_onda1', () => {
   it('PLANOS-18 planos_precos fica sem as colunas de 12x fixo, cartão fixo e parcelas, e a tabela de acréscimo não existe', async () => {
     const colunas = await obterPrisma().$queryRaw<{ coluna: string }[]>`

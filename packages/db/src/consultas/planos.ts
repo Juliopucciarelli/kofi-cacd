@@ -36,7 +36,7 @@ type LinhaPreco = { id: string; produto_codigo: string; preco_vista_centavos: nu
 
 /**
  * Grava os preços cheios e o desconto do Pix enviados, com a linha do concurso travada (`FOR UPDATE`) até o
- * fim: dois salvamentos do mesmo concurso entram em fila. Cada valor mudado grava a auditoria na mesma
+ * fim: dois salvamentos do mesmo concurso entram em fila, e o último vence (PLANOS-12). Cada valor mudado grava a auditoria na mesma
  * transação, com o valor anterior e o novo: `planos.preco_alterado` ou `concursos.desconto_pix_alterado`
  * (PLANOS-04, PLANOS-05, PLANOS-08). Preço esvaziado num plano que existe dá `entrada_invalida` antes de
  * qualquer escrita (PLANOS-06). Concurso que não existe dá `nao_encontrado`.
@@ -54,7 +54,8 @@ export async function salvarPrecos(pedido: SalvarPrecosReq, ator: Ator): Promise
       const novo = pedido[CAMPO_DO_PASSAPORTE[codigo]];
       const linha = linhas.find((l) => l.produto_codigo === codigo);
       if (novo === null && linha) throw new ErroDominio('entrada_invalida');
-      return typeof novo === 'number' && linha ? [{ linha, novo }] : [];
+      // Chave ausente (campo que o Admin não alterou) e valor igual ao gravado não escrevem nada (PLANOS-09, PLANOS-19).
+      return typeof novo === 'number' && linha && novo !== linha.preco_vista_centavos ? [{ linha, novo }] : [];
     });
     const retrato = (linha: LinhaPreco, preco: number) => ({ codigo: linha.produto_codigo, concurso: concurso.sigla, preco_vista_centavos: preco });
     for (const { linha, novo } of mudancas) {
@@ -70,7 +71,7 @@ export async function salvarPrecos(pedido: SalvarPrecosReq, ator: Ator): Promise
       });
     }
     const desconto = pedido.descontoPixPontosBase;
-    if (desconto === undefined) return;
+    if (desconto === undefined || desconto === concurso.desconto_pix_pontos_base) return;
     // O desconto vale para os 2 Passaportes do concurso e só dele (PLANOS-05).
     await tx.concursos.update({ where: { id: pedido.concursoId }, data: { desconto_pix_pontos_base: desconto } });
     await registrarAuditoria(tx, {

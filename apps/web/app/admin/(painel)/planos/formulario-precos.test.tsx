@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { PrecosRes } from '@kofi/contracts';
 import { ProvedorFeedback } from '@kofi/ui';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { responderFetch } from '../../../../teste/fetch-falso';
@@ -86,6 +86,23 @@ describe('FormularioPrecos', () => {
       expect(campo.getAttribute('aria-invalid')).toBe('true');
     }
     expect(espiao).not.toHaveBeenCalled();
+  });
+
+  it('PLANOS-19 só os campos alterados vão ao servidor; o campo que voltou ao valor gravado fica de fora, e sem alteração nada é enviado', async () => {
+    const espiao = responderFetch({ ...GRAVADOS, planos: [GRAVADOS.planos[0], preco('PASSAPORTE_AVANCADO', 'Passaporte Avançado Anual', 130_000)] });
+    const { precoDe, digitar, salvar } = abrir();
+
+    await salvar();
+    expect(await screen.findByText('Preços salvos.')).toBeTruthy();
+    expect(espiao).not.toHaveBeenCalled();
+
+    await digitar(screen.getByLabelText('Desconto do Pix (%)'), '5');
+    await digitar(screen.getByLabelText('Desconto do Pix (%)'), '0');
+    await digitar(precoDe('Passaporte Avançado Anual'), '1300,00');
+    await salvar();
+
+    await waitFor(() => expect(espiao).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(String(espiao.mock.calls[0]?.[1]?.body))).toEqual({ concursoId: CONCURSO, precoAvancado: 130_000 });
   });
 
   it('PLANOS-06 preço vazio num plano que existe ou acima de R$ 100.000,00 mostra a mensagem no campo e não chama o servidor', async () => {

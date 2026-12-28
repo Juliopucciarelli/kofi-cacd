@@ -53,7 +53,8 @@ describe('lista de apostilas', () => {
 
     await userEvent.type(busca, '{Escape}');
     await waitFor(() => expect(ultimaUrl()).toBe('?concurso=c1'));
-    expect((busca as HTMLInputElement).value).toBe('');
+    // No adaptador de teste do nuqs o termo da URL oscila antes de assentar; o campo termina vazio.
+    await waitFor(() => expect((busca as HTMLInputElement).value).toBe(''));
   });
 
   it('CONTEUDO-17 trilha e status vão para a URL na hora, cada filtro ativo sai no X e "Limpar filtros" tira todos', async () => {

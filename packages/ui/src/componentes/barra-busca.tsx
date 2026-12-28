@@ -52,7 +52,8 @@ export function BarraBusca({ rotulo, valor, aoBuscar, resultado, placeholder }: 
 
   const limpar = () => {
     setTexto('');
-    if (valor !== '') aoBuscar('');
+    // O campo pode ter termo que a URL ainda não mostra (digitado, ou a URL atrasada): limpa os dois.
+    if (valor !== '' || texto.trim() !== '') aoBuscar('');
     campo.current?.focus();
   };
 

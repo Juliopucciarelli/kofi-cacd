@@ -69,7 +69,7 @@ export {
   ultimaImportacao,
 } from './consultas/importacoes.js';
 export { semear } from './seed/semear.js';
-export { lerPrecos, salvarPrecos } from './consultas/planos.js';
+export { lerPassaportesAVenda, lerPrecos, salvarPrecos } from './consultas/planos.js';
 export { gravarConcursoEscolhido, lerConcursoEscolhido, listarConcursosAtivos } from './consultas/concurso-do-aluno.js';
 export { type EventoProduto, inserirEventoProduto } from './consultas/eventos.js';
 export { type DecisaoLimite, consumirLimite, limparLimitesVencidos } from './consultas/limites.js';

@@ -1,6 +1,6 @@
 import { obterPrisma, semear } from '@kofi/db';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { idDoCacd } from '../teste/acesso';
+import { darLicenca, idDoCacd } from '../teste/acesso';
 import { cabecalhosCom, renderizarLayout } from '../teste/paginas';
 import { entrarComo, usarAmbienteWebDeTeste } from '../teste/sessao';
 import PaginaEscolhaConcurso from './(escolha)/concurso/page';
@@ -35,6 +35,32 @@ beforeAll(async () => {
 
 beforeEach(() => {
   usarAmbienteWebDeTeste();
+});
+
+/** Aluno com o CACD escolhido e as licenças dadas, ativas no CACD. */
+async function alunoCom(email: string, produtos: string[]) {
+  const { cookie, usuarioId } = await entrarComo('aluno', email);
+  const concursoId = await idDoCacd();
+  await obterPrisma().usuarios.update({ where: { id: usuarioId }, data: { concurso_escolhido_id: concursoId } });
+  for (const produto of produtos) await darLicenca({ usuarioId, concursoId, produto });
+  return cookie;
+}
+
+const temUpgrade = async (cookie: string) => /<button[^>]*>Upgrade<\/button>/.test(html(await abrirInicio(cookie)));
+
+describe('botão "Upgrade" no cabeçalho do aluno', () => {
+  it('CHECKOUT-07 o aluno sem Passaporte vê o botão "Upgrade"', async () => {
+    expect(await temUpgrade(await alunoCom('checkout07-free@kofi.test', []))).toBe(true);
+  });
+
+  it('CHECKOUT-07 o aluno com o Passaporte Iniciante vê o botão "Upgrade", mesmo com um avulso', async () => {
+    expect(await temUpgrade(await alunoCom('checkout07-iniciante@kofi.test', ['PASSAPORTE_INICIANTE', 'AVULSO_DISCURSIVAS']))).toBe(true);
+  });
+
+  it('CHECKOUT-08 o aluno com o Passaporte Avançado não vê o botão "Upgrade"', async () => {
+    expect(await temUpgrade(await alunoCom('checkout08-avancado@kofi.test', ['PASSAPORTE_AVANCADO']))).toBe(false);
+    expect(await temUpgrade(await alunoCom('checkout08-ambos@kofi.test', ['PASSAPORTE_INICIANTE', 'PASSAPORTE_AVANCADO']))).toBe(false);
+  });
 });
 
 // Os casos mudam os concursos ativos da base: a ordem importa (um ativo → dois ativos → nenhum ativo).

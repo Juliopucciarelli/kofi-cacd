@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { garantirConcursoEscolhido } from '../../servidor/concurso/concurso-do-aluno';
 import { acessoDaArea } from '../../servidor/acesso/decidir-acesso-pagina';
+import { lerBotaoUpgrade } from '../../servidor/destravamento/oferta';
 import { CascaAluno } from './_casca/casca-aluno';
 
 /**
@@ -15,5 +16,10 @@ export default async function LayoutAluno({ children }: { children: ReactNode })
   const { id, name, email } = acesso.sessao.user;
   const concurso = await garantirConcursoEscolhido(id);
   if (concurso.tipo === 'escolher') redirect('/concurso');
-  return <CascaAluno usuario={{ nome: name, email }}>{children}</CascaAluno>;
+  const mostrarUpgrade = await lerBotaoUpgrade(id, concurso.concursoId);
+  return (
+    <CascaAluno usuario={{ nome: name, email }} mostrarUpgrade={mostrarUpgrade}>
+      {children}
+    </CascaAluno>
+  );
 }

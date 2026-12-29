@@ -29,6 +29,8 @@ export {
 export { formatarDataHora } from './formatacao/data-hora.js';
 export { formatarMoeda } from './formatacao/moeda.js';
 export { calcularPrecoPix } from './planos/preco-pix.js';
+export { montarOferta, mostrarUpgrade, type Oferta, type Passaporte, passaporteAtivo } from './planos/oferta.js';
+export { textoDoPrecoEmLinha, textoDoPrecoNoCartao } from './planos/texto-preco.js';
 export { FAIXAS, type Faixa, ROTULOS_FAIXA } from './raiox/faixas.js';
 export type { Leitura, LeituraCsv, LinhaCsv } from './importacao/ler-csv.js';
 export { lerConteudoGuardado, lerEnvioApostilas } from './conteudos/envio.js';

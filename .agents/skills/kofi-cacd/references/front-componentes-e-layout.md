@@ -188,6 +188,9 @@ disposição. A spec da feature pode refinar, nunca contrariar sem decisão do d
 - Barra superior: altura fixa `h-16` (64px), `fundo`, borda inferior 1px `borda`. Logo Kofi CACD à
   esquerda, busca em pílula ao centro (`rounded-full`, `fundo-sutil`), à direita a sineta de Alertas
   de Atualização, Ajuda e o avatar.
+- `acaoTopo` põe uma ação antes desses itens, no canto direito da barra superior. No aluno é o botão
+  "Upgrade" (primário), que abre o modal de destravamento e só aparece para quem não tem o Passaporte
+  Avançado no concurso escolhido (req-011a).
 - Menu lateral na ordem: Tela Inicial, Raio-X do Edital, Cronograma, Questões, Simulados, Flashcards,
   Idiomas & Lit IA, Discursivas IA, Atualidades, Meu Caderno. Os itens 100% gratuitos (Raio-X do
   Edital, Cronograma, Meu Caderno) levam o `Selo` `gratis`, discreto.

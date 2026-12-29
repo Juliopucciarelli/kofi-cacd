@@ -23,13 +23,15 @@ type PropsCasca = {
   aoSair: () => Promise<void>;
   /** Aviso acima do conteúdo, sem escondê-lo (o de tela pequena do Admin, CASCA-16). */
   avisoTopo?: ReactNode;
+  /** Ação no canto direito da barra superior, antes dos recursos e da conta (o "Upgrade" do aluno, CHECKOUT-07). */
+  acaoTopo?: ReactNode;
   children: ReactNode;
 };
 
 const BOTAO_ICONE = 'flex size-11 items-center justify-center rounded-controle text-texto-secundario hover:bg-fundo-hover';
 
 /** Moldura das páginas logadas: barra superior, menu lateral e conteúdo (front-componentes-e-layout.md §9). */
-export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair, avisoTopo, children }: PropsCasca) {
+export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair, avisoTopo, acaoTopo, children }: PropsCasca) {
   const ativo = itemAtivo(usePathname(), itens);
   const [painelAberto, setPainelAberto] = useState(false);
   return (
@@ -62,6 +64,7 @@ export function CascaAplicacao({ variante, itens, recursosTopo, usuario, aoSair,
           </nav>
           {/* Recursos e conta: no DOM depois do menu, para o Tab seguir logo → itens → conta (CASCA-15); na tela, no canto da barra superior. */}
           <div data-barra-superior className="absolute right-6 top-0 flex h-16 items-center gap-2 max-md:right-3">
+            {acaoTopo}
             {recursosTopo.map(({ chave, rotulo, icone: Icone }) => (
               <button key={chave} type="button" aria-label={rotulo} className={BOTAO_ICONE}>
                 <Icone aria-hidden strokeWidth={1.75} className="size-5" />

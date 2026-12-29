@@ -9,19 +9,42 @@ const NOMES_PASSAPORTE: Readonly<Record<CodigoPassaporte, string>> = {
   PASSAPORTE_AVANCADO: 'Passaporte Avançado Anual',
 };
 
+/** O concurso e as linhas dos 2 Passaportes dele; só os códigos de `CODIGOS_PASSAPORTE` são lidos. `null` sem concurso. */
+async function lerPassaportesDoConcurso(concursoId: string) {
+  const prisma = obterPrisma();
+  const concurso = await prisma.concursos.findUnique({ where: { id: concursoId }, select: { id: true, nome: true, desconto_pix_pontos_base: true } });
+  if (!concurso) return null;
+  const linhas = await prisma.planos_precos.findMany({
+    where: { concurso_id: concursoId, produto_codigo: { in: [...CODIGOS_PASSAPORTE] } },
+    select: { produto_codigo: true, preco_vista_centavos: true, ativo: true },
+  });
+  return { concurso, linhas };
+}
+
+/**
+ * Os Passaportes do concurso para o modal do aluno: código, preço cheio e se está ativo, e o desconto do Pix.
+ * Lido a cada abertura, sem cache (CHECKOUT-14); nenhum produto além dos 2 Passaportes (CHECKOUT-16).
+ */
+export async function lerPassaportesAVenda(
+  concursoId: string,
+): Promise<{ descontoPixPontosBase: number; planos: { codigo: string; precoCentavos: number; ativo: boolean }[] } | null> {
+  const lidos = await lerPassaportesDoConcurso(concursoId);
+  if (!lidos) return null;
+  return {
+    descontoPixPontosBase: lidos.concurso.desconto_pix_pontos_base,
+    planos: lidos.linhas.map((linha) => ({ codigo: linha.produto_codigo, precoCentavos: linha.preco_vista_centavos, ativo: linha.ativo })),
+  };
+}
+
 /**
  * Os preços de um concurso para o Admin: o desconto do Pix dele e os 2 Passaportes em ordem, cada um com o
  * preço cheio gravado ou `null` quando o concurso ainda não o tem (PLANOS-01, PLANOS-11). `null` quando o
  * concurso não existe.
  */
 export async function lerPrecos(concursoId: string): Promise<PrecosRes | null> {
-  const prisma = obterPrisma();
-  const concurso = await prisma.concursos.findUnique({ where: { id: concursoId }, select: { id: true, nome: true, desconto_pix_pontos_base: true } });
-  if (!concurso) return null;
-  const linhas = await prisma.planos_precos.findMany({
-    where: { concurso_id: concursoId, produto_codigo: { in: [...CODIGOS_PASSAPORTE] } },
-    select: { produto_codigo: true, preco_vista_centavos: true },
-  });
+  const lidos = await lerPassaportesDoConcurso(concursoId);
+  if (!lidos) return null;
+  const { concurso, linhas } = lidos;
   const precoDe = new Map(linhas.map((linha) => [linha.produto_codigo, linha.preco_vista_centavos]));
   return {
     concurso: { id: concurso.id, nome: concurso.nome },

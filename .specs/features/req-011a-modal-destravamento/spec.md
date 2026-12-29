@@ -1,6 +1,6 @@
 # req-011a-modal-destravamento Specification
 
-**Approved**: 2026-12-29 - user: "Aprovo a spec, pode seguir com o design e continuar sem parar."
+**Approved**: 2026-12-29 - user: "Aprovo a spec, pode seguir com o design e continuar sem parar."; emenda de 2026-12-29 com Q13 (só concursos ativos contam) - user: "qualquer outra decisão que surgir da 011a você pode seguir com o recomendado"
 
 ## Problem Statement
 
@@ -62,6 +62,7 @@ None - os preços, o concurso escolhido e o evento ficam no Postgres do próprio
 - Q9 Onde entra a escolha do concurso: "Dentro da 011a (Recommended)" - a opção dizia: a 011a grava o concurso do aluno no primeiro acesso; com um só concurso cadastrado, grava sem perguntar; com mais de um, mostra uma tela 'Escolha seu concurso' antes da Tela Inicial; não há troca de concurso; o modal usa esse concurso - criteria CHECKOUT-01 a CHECKOUT-06; AD-021
 - Q10 O que nunca pode acontecer: "Preço diferente do Admin, Pagamento ou aceite gravado, Plano já comprado ou avulso, Outro concurso" - criteria CHECKOUT-04, CHECKOUT-06, CHECKOUT-08, CHECKOUT-11 a CHECKOUT-14, CHECKOUT-16, CHECKOUT-17, CHECKOUT-23, CHECKOUT-25 (Must never N1 a N4)
 - Q11 Tela de escolha do concurso: "Página /concurso simples (Recommended)" - a opção dizia: antes de qualquer página do aluno, /concurso mostra 'Escolha seu concurso' e um botão por concurso, em ordem de nome; um clique grava a escolha e leva à Tela Inicial; sem concurso cadastrado, mostra 'Nenhum concurso disponível no momento.'; quem já escolheu e abre /concurso vai para a Tela Inicial; o layout segue o design system - criteria CHECKOUT-02 a CHECKOUT-05; AD-021
+- Q13 Quais concursos contam como "cadastrados" para a escolha (achado do Design: a base tem o CACD `ativo` e o TJSP em `rascunho`): decidido pela opção recomendada, sob a delegação "qualquer outra decisão que surgir da 011a você pode seguir com o recomendado" - só os concursos com status `ativo` contam e aparecem em `/concurso`; um concurso em rascunho ou inativo nunca é oferecido nem gravado - criteria CHECKOUT-01, CHECKOUT-02, CHECKOUT-05, CHECKOUT-06
 - Q12 Carregamento, falha e tela pequena: "Padrão do design system (Recommended)" - a opção dizia: enquanto carrega, esqueleto no lugar dos cartões; se falhar, EstadoErro com 'Não foi possível carregar os planos.' e 'Tentar novamente'; abaixo de 768 px, os cartões ficam um embaixo do outro e o modal rola; fecha com Esc, com o X ou clicando fora - criteria CHECKOUT-20, CHECKOUT-21
 
 ## User Stories
@@ -74,12 +75,12 @@ None - os preços, o concurso escolhido e o evento ficam no Postgres do próprio
 
 **Acceptance Criteria**:
 
-1. **CHECKOUT-01** WHEN um aluno sem concurso escolhido abre uma página da área do aluno e há exatamente um concurso cadastrado THEN o sistema SHALL gravar esse concurso como o concurso escolhido do aluno e mostrar a página pedida, sem passar por `/concurso`.
-2. **CHECKOUT-02** WHEN um aluno sem concurso escolhido abre uma página da área do aluno e há mais de um concurso cadastrado THEN o sistema SHALL levá-lo a `/concurso`, que mostra o título "Escolha seu concurso" e um botão com o nome de cada concurso cadastrado, em ordem alfabética de nome.
+1. **CHECKOUT-01** WHEN um aluno sem concurso escolhido abre uma página da área do aluno e há exatamente um concurso ativo THEN o sistema SHALL gravar esse concurso como o concurso escolhido do aluno e mostrar a página pedida, sem passar por `/concurso`.
+2. **CHECKOUT-02** WHEN um aluno sem concurso escolhido abre uma página da área do aluno e não há exatamente um concurso ativo THEN o sistema SHALL levá-lo a `/concurso`, que mostra o título "Escolha seu concurso" e um botão com o nome de cada concurso ativo, em ordem alfabética de nome; concurso em rascunho ou inativo SHALL não aparecer (Q13).
 3. **CHECKOUT-03** WHEN o aluno usa o botão de um concurso em `/concurso` THEN o sistema SHALL gravar esse concurso como o concurso escolhido do aluno e levá-lo a `/inicio`.
 4. **CHECKOUT-04** WHEN um aluno com concurso escolhido abre `/concurso`, sai e entra de novo, ou abre qualquer página do aluno THEN o sistema SHALL manter o mesmo concurso escolhido, sem oferecer troca, e levar quem abriu `/concurso` a `/inicio`.
-5. **CHECKOUT-05** IF não há concurso cadastrado THEN `/concurso` SHALL mostrar "Nenhum concurso disponível no momento." e nenhum botão.
-6. **CHECKOUT-06** IF o pedido de gravar a escolha traz um concurso que não existe THEN o sistema SHALL responder 400 (`entrada_invalida`) sem gravar nada; IF o aluno já tem concurso escolhido THEN o pedido SHALL ser recusado com 409 e o concurso gravado SHALL ficar o mesmo.
+5. **CHECKOUT-05** IF não há concurso ativo THEN `/concurso` SHALL mostrar "Nenhum concurso disponível no momento." e nenhum botão.
+6. **CHECKOUT-06** IF o pedido de gravar a escolha traz um concurso que não existe ou não está ativo THEN o sistema SHALL responder 400 (`entrada_invalida`) sem gravar nada; IF o aluno já tem concurso escolhido THEN o pedido SHALL ser recusado com 409 e o concurso gravado SHALL ficar o mesmo.
 
 **Independent Test**: Com só o CACD cadastrado, um aluno novo entra e chega a `/inicio` com o CACD gravado; com um segundo concurso, outro aluno novo cai em `/concurso`, escolhe e não consegue trocar depois.
 

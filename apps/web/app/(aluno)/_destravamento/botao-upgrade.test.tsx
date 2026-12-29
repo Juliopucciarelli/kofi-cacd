@@ -133,6 +133,70 @@ describe('botão "Upgrade" e modal de destravamento', () => {
     expect(screen.queryByText('Não foi possível carregar os planos.')).toBeNull();
   });
 
+  it.each([
+    ['Assinar Passaporte Iniciante →', 'Passaporte Iniciante Anual', INICIANTE, 'R$ 900,00 no Pix ou R$ 1.000,00 no cartão, em até 12x'],
+    ['Assinar Passaporte Avançado →', 'Passaporte Avançado Anual', { ...AVANCADO, precoPixCentavos: 126000 }, 'R$ 1.260,00 no Pix ou no cartão, em até 12x'],
+  ])('CHECKOUT-22 "%s" mostra o passo de aceite no mesmo modal, com o aceite desmarcado', async (botao, titulo, passaporte, preco) => {
+    responderFetch({ passaportes: [passaporte], avisoUpgradeProporcional: false });
+    const usuario = await abrirModal();
+    await usuario.click(await screen.findByRole('button', { name: botao }));
+
+    const modal = screen.getByRole('dialog');
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(within(modal).getByRole('heading', { level: 2 }).textContent).toBe(titulo);
+    expect(within(modal).getByText('Assinatura segura · Pix ou Cartão (Asaas)')).toBeTruthy();
+    expect(within(modal).getByText(preco)).toBeTruthy();
+    expect(within(modal).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '✓ Liberação imediata de 100% do acervo na sua conta',
+      '✓ Garantia integral de reembolso em até 7 dias corridos (Art. 49 do CDC) · Licença anual definitiva a partir do 8º dia',
+    ]);
+    expect(modal.textContent).not.toContain('NFS-e');
+    const aceite = within(modal).getByRole('checkbox') as HTMLInputElement;
+    expect(aceite.checked).toBe(false);
+    expect(aceite.labels?.[0]?.textContent).toBe(
+      'Li e aceito os Termos de Uso, a Política de Privacidade e a Política de Reembolso, ciente de que, a partir do 8º dia, a licença anual não tem reembolso e as parcelas do cartão contratadas continuam devidas.',
+    );
+    const links = within(modal)
+      .getAllByRole('link')
+      .map((link) => [link.textContent, link.getAttribute('href'), link.getAttribute('target')]);
+    expect(links).toEqual([
+      ['Termos de Uso', '/termos', '_blank'],
+      ['Política de Privacidade', '/privacidade', '_blank'],
+      ['Política de Reembolso', '/reembolso', '_blank'],
+    ]);
+  });
+
+  it('CHECKOUT-23 marcar o aceite deixa "Prosseguir para pagamento →" desabilitado, com "Pagamento disponível em breve"', async () => {
+    const espiao = responderFetch({ passaportes: [INICIANTE], avisoUpgradeProporcional: false });
+    const usuario = await abrirModal();
+    await usuario.click(await screen.findByRole('button', { name: 'Assinar Passaporte Iniciante →' }));
+
+    const prosseguir = screen.getByRole('button', { name: 'Prosseguir para pagamento →' }) as HTMLButtonElement;
+    const aviso = () => document.getElementById(prosseguir.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(prosseguir.disabled).toBe(true);
+    expect(aviso()).toBe('Pagamento disponível em breve');
+
+    await usuario.click(screen.getByRole('checkbox'));
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+    expect(prosseguir.disabled).toBe(true);
+    expect(aviso()).toBe('Pagamento disponível em breve');
+    await usuario.click(prosseguir);
+    expect(espiao).toHaveBeenCalledTimes(1);
+  });
+
+  it('CHECKOUT-24 "Continuar explorando grátis" fecha o modal; abrir de novo volta aos cartões', async () => {
+    responderFetch({ passaportes: [INICIANTE], avisoUpgradeProporcional: false });
+    const usuario = await abrirModal();
+    await usuario.click(await screen.findByRole('button', { name: 'Assinar Passaporte Iniciante →' }));
+
+    await usuario.click(screen.getByRole('button', { name: 'Continuar explorando grátis' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Upgrade' })).toBeTruthy();
+
+    await usuario.click(screen.getByRole('button', { name: 'Upgrade' }));
+    expect(within(screen.getByRole('dialog')).getByRole('heading', { level: 2 }).textContent).toBe('Passaportes Anuais (Pacotes Completos)');
+  });
+
   it('CHECKOUT-21 Esc e o X fecham o modal; os cartões ficam lado a lado só a partir de md', async () => {
     responderFetch({ passaportes: [INICIANTE, AVANCADO], avisoUpgradeProporcional: false });
     const usuario = await abrirModal();

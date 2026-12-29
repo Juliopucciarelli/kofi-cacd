@@ -129,7 +129,8 @@ Regras para todos:
   Admin; `<Modal tamanho="lg">`, token `--container-modal-lg`). Abaixo de `md`, ocupa a tela toda. O título
   fica fixo e o corpo rola quando passa da altura da tela.
 - Fecha por X, Esc e clique fora. Se houver formulário alterado, pede confirmação antes de fechar.
-- Título sempre presente (h2). Foco vai para o primeiro campo ou para o botão principal; ao fechar,
+- Título sempre presente (h2). `sobretitulo` põe uma linha curta em maiúsculas, cor `primaria`, acima
+  dele (o passo de aceite do Destravamento). Foco vai para o primeiro campo ou para o botão principal; ao fechar,
   volta ao elemento que abriu.
 - `ModalConfirmacao` descreve a consequência ("O reembolso de R$ 1.000,00 será estornado e seu acesso
   volta ao plano Gratuito.") e o botão repete o verbo ("Cancelar e reembolsar"), na variante `perigo`
@@ -239,3 +240,6 @@ disposição. A spec da feature pode refinar, nunca contrariar sem decisão do d
 
 **Modal de Destravamento (REQ-011)**
 - Fundo `fundo`, tipografia limpa, comparação objetiva entre Passaportes e Avulsos, fecha por Esc e X.
+- Fica em `apps/web/app/(aluno)/_destravamento/`. `useModalDestravamento(pontoBloqueio)` abre o modal e lê
+  a oferta no servidor a cada abertura. "Assinar" troca os cartões pelo passo de aceite no mesmo `Modal`;
+  fechar volta aos cartões (req-011a).

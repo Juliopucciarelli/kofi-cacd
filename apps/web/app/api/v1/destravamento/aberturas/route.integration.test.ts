@@ -5,6 +5,7 @@ import { darLicenca, idDoCacd } from '../../../../../teste/acesso';
 import { postarELer } from '../../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../../teste/sessao';
 import { salvarPrecosDoAdmin } from '../../../../../servidor/planos/precos';
+import { POST as escolher } from '../../concurso/route';
 import { POST as abrir } from './route';
 
 // A gravação do evento pode ser forçada a falhar (CHECKOUT-19); nos outros casos é a de verdade.
@@ -165,6 +166,24 @@ describe('POST /api/v1/destravamento/aberturas', () => {
     expect(resposta.status).toBe(200);
     expect(resposta.corpo.passaportes).toHaveLength(2);
     expect(await obterPrisma().eventos_produto.count({ where: { usuario_id: usuarioId } })).toBe(0);
+  });
+
+  it('CHECKOUT-25 escolher o concurso e abrir o modal não gravam pagamento, licença nem dados fiscais, e não chamam rede', async () => {
+    const prisma = obterPrisma();
+    // Os dados fiscais só passam pela consulta que cifra (N10); para contar as linhas basta o SQL.
+    const fiscais = async () => (await prisma.$queryRaw<[{ n: bigint }]>`SELECT count(*) AS n FROM dados_fiscais_usuario`)[0].n;
+    const contar = () => Promise.all([prisma.pagamentos.count(), prisma.assinaturas.count(), fiscais()]);
+    const rede = vi.spyOn(globalThis, 'fetch');
+    const antes = await contar();
+    const { cookie } = await entrarComo('aluno', 'checkout25@kofi.test');
+
+    expect((await postarELer(escolher, '/api/v1/concurso', { concursoId: cacd }, cookie)).status).toBe(200);
+    expect((await postarELer(abrir, CAMINHO, CORPO, cookie)).status).toBe(200);
+    expect((await postarELer(abrir, CAMINHO, CORPO, cookie)).status).toBe(200);
+
+    expect(await contar()).toEqual(antes);
+    expect(rede).not.toHaveBeenCalled();
+    rede.mockRestore();
   });
 
   it('CHECKOUT-26 sem sessão responde 401 e com sessão de Admin responde 403, sem gravar evento', async () => {

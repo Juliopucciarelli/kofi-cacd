@@ -45,3 +45,16 @@ export const TITULO_MODAL = 'Passaportes Anuais (Pacotes Completos)';
 export const AVISO_UPGRADE = 'O upgrade com desconto proporcional aos dias restantes chega em breve.';
 export const SEM_PLANOS = 'Os planos deste concurso ainda não estão à venda.';
 export const FALHA_PLANOS = 'Não foi possível carregar os planos.';
+
+/** Textos do passo de aceite, do protótipo sem a linha da NFS-e (captures/aceite-desmarcado.png, Q8). */
+export const TEXTOS_ACEITE = {
+  sobretitulo: 'Assinatura segura · Pix ou Cartão (Asaas)',
+  linhas: [
+    'Liberação imediata de 100% do acervo na sua conta',
+    'Garantia integral de reembolso em até 7 dias corridos (Art. 49 do CDC) · Licença anual definitiva a partir do 8º dia',
+  ],
+  ciente: ', ciente de que, a partir do 8º dia, a licença anual não tem reembolso e as parcelas do cartão contratadas continuam devidas.',
+  continuar: 'Continuar explorando grátis',
+  prosseguir: 'Prosseguir para pagamento →',
+  emBreve: 'Pagamento disponível em breve',
+} as const;

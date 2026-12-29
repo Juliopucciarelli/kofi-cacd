@@ -15,7 +15,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com design e tasks. A S1 traz a
   Where: migration e `schema.prisma` (`usuarios.concurso_escolhido_id`); `EscolherConcursoReq`/`ConcursoEscolhidoRes` em `contracts/destravamento.ts`; `concurso_ja_escolhido` em `core/erros.ts` e no catálogo de mensagens do `packages/ui` se o catálogo exigir; `consultas/concurso-do-aluno.ts`; `servidor/concurso/concurso-do-aluno.ts`; `POST /api/v1/concurso`; guard no `(aluno)/layout.tsx`; `(escolha)/concurso/page.tsx` e `lista-concursos.tsx`.
 - [x] **S2** Botão "Upgrade" e modal com os Passaportes do concurso, com o evento - CHECKOUT-07, CHECKOUT-08, CHECKOUT-09, CHECKOUT-10, CHECKOUT-11, CHECKOUT-12, CHECKOUT-13, CHECKOUT-14, CHECKOUT-15, CHECKOUT-16, CHECKOUT-17, CHECKOUT-18, CHECKOUT-19, CHECKOUT-20, CHECKOUT-21, CHECKOUT-26
   Where: `AbrirModalReq`, `OfertaRes`, `PONTOS_BLOQUEIO_MODAL`; `modal_destravamento_aberto` em `EVENTOS_PRODUTO`; `core/planos/oferta.ts` e `texto-preco.ts`; `lerPassaportesAVenda` em `consultas/planos.ts`; `servidor/destravamento/oferta.ts`; `POST /api/v1/destravamento/aberturas`; prop `acaoTopo` na `CascaAplicacao` (e o registro em `front-componentes-e-layout.md`); `mostrarUpgrade` no layout e na `CascaAluno`; `_destravamento/` (botão, modal, cartão, textos).
-- [ ] **S3** Passo de aceite sem pagamento - CHECKOUT-22, CHECKOUT-23, CHECKOUT-24, CHECKOUT-25
+- [x] **S3** Passo de aceite sem pagamento - CHECKOUT-22, CHECKOUT-23, CHECKOUT-24, CHECKOUT-25
   Where: `_destravamento/passo-aceite.tsx` e a troca de passo no modal; teste de integração que conta `pagamentos`, `assinaturas` e `dados_fiscais_usuario` antes e depois das ações da feature.
 
 ## Handoff

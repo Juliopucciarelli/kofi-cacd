@@ -26,4 +26,5 @@ export const catalogo = {
   apostila_fora_utf8: { tipo: 'erro', texto: 'a' },
   apostila_caractere_nulo: { tipo: 'erro', texto: 'a' },
   apostila_ja_lida: { tipo: 'erro', texto: 'a' },
+  concurso_ja_escolhido: { tipo: 'erro', texto: 'a' },
 } as const satisfies CatalogoMensagens;

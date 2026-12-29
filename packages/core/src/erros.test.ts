@@ -16,6 +16,7 @@ describe('ErroDominio', () => {
       'apostila_ja_existe',
       'apostila_ja_lida',
       'apostila_sem_titulo',
+      'concurso_ja_escolhido',
       'conta_desativada',
       'convite_invalido',
       'credenciais_invalidas',

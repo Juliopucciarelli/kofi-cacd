@@ -19,7 +19,8 @@ export {
   EditarApostilaReq,
   ImportacaoApostilasReq,
   ListaApostilasReq, ListaApostilasRes, PreviaImportacaoApostilasRes, StatusApostila, TrilhaApostila, BuscaSubtopicosReq, SubtopicosRes } from './conteudos.js';
-export { PreviaImportacaoRaioXRes } from './raiox.js';
+export { NoDoRaioX, PreviaImportacaoRaioXRes } from './raiox.js';
+export { AcaoEmMassaReq, ExclusaoRaioXRes, type MotivoRecusa, Recusado } from './em-massa.js';
 export { CAMPO_DO_PASSAPORTE, CODIGOS_PASSAPORTE, type CodigoPassaporte, LerPrecosReq, PrecosRes, SalvarPrecosReq } from './planos.js';
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';

@@ -32,7 +32,7 @@ export {
   type TransacaoAdmins,
 } from './consultas/admins.js';
 export { type LinhaAuditoria, listarAuditoria, registrarAuditoria } from './consultas/auditoria.js';
-export { atualizarAtlas, contarRaioX, listarAssuntosDoConcurso, listarConcursos } from './consultas/raiox.js';
+export { atualizarAtlas, contarRaioX, excluirAssuntos, listarArvore, listarAssuntosDoConcurso, listarConcursos, REFERENCIAS_DE_ASSUNTO } from './consultas/raiox.js';
 export {
   buscarApostila,
   criarApostila,

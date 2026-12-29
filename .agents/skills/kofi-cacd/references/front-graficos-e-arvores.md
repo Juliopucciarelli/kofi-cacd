@@ -14,7 +14,13 @@ Proibido montar árvore com sanfonas aninhadas, listas recursivas feitas à mão
 | Raio-X do Edital (REQ-007) | `modo="leitura"` | expandir/recolher, checkbox Concluído, busca, gaveta de detalhes |
 | Cronograma, etapa 2 (REQ-004) | `modo="selecao"` | checkboxes com estado parcial, atalhos "1ª Fase TPS (381)" e "Todo o Edital (389)" |
 | Filtro de assuntos no Treino Livre e no Meu Caderno | `modo="selecao"` | dentro de `PainelLateral` ou `CampoSelecao` de árvore |
-| Admin — Árvore de Assuntos (REQ-017) | `modo="edicao"` | arrastar e soltar (mouse e teclado), renomear, edição em massa |
+| Admin — Árvore de Assuntos (REQ-017, `017c`) | `modo="edicao"` | arrastar e soltar (mouse e teclado), renomear |
+
+**Exceção: o Raio X do Admin em colunas (`017b`, Q5).** Em `/admin/raiox`, o Raio X aparece em três
+colunas lado a lado, "Frentes", "Itens" e "Subtópicos": escolher uma frente mostra os itens dela, e escolher
+um item mostra os subtópicos. Não é árvore: são três listas planas, uma por nível, montadas da mesma lista
+plana da API (`NoDoRaioX`). Cada nó tem caixa de marcar, para a exclusão em massa. A `ArvoreAssuntos` em
+`modo="edicao"` entra na `017c`.
 
 **Regras**
 - Os dados chegam **planos** da API (`id`, `pai_id`, `ordem`, `nivel_arvore`) e o componente monta a

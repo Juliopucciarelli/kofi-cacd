@@ -3,6 +3,7 @@ import { obterPrisma } from '../cliente.js';
 import type { Prisma } from '../gerado/prisma/client.js';
 import { registrarAuditoria } from './auditoria.js';
 import { gravarAssuntosEmPacote, idsDosAssuntos } from './raiox.js';
+import { travarImportacoesDoConcurso } from './travas.js';
 
 /** O tipo gravado em `importacoes.tipo_ativo`: a tabela que a importação grava (Raio X em `assuntos`, apostilas em `conteudos`). */
 export type TipoImportacao = 'assuntos' | 'questoes' | 'conteudos';
@@ -242,7 +243,7 @@ export async function gravarImportacao<T>(gravacao: GravacaoImportacao<T>): Prom
   const { importacao } = gravacao;
   await obterPrisma().$transaction(
     async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`importacao:${importacao.concursoId}`}))`;
+      await travarImportacoesDoConcurso(tx, importacao.concursoId);
       const atual = await tx.importacoes.findUnique({ where: { id: importacao.id }, select: { status: true } });
       if (atual?.status !== 'em_andamento') return;
       const gravarPacote = await gravacao.abrirGravacao(tx);

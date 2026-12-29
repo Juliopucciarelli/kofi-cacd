@@ -11,7 +11,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
 
 ## Slices
 
-- [ ] **S1** Raio X em colunas e exclusão em massa de nós, ponta a ponta - ARVORE-32, ARVORE-33, ARVORE-34, ARVORE-35, ARVORE-36, ARVORE-37, ARVORE-38, ARVORE-39
+- [x] **S1** Raio X em colunas e exclusão em massa de nós, ponta a ponta - ARVORE-32, ARVORE-33, ARVORE-34, ARVORE-35, ARVORE-36, ARVORE-37, ARVORE-38, ARVORE-39
   Where:
   - `contracts/em-massa.ts` (`AcaoEmMassaReq`, `Recusado`, `MOTIVOS_RECUSA`, `ExclusaoRaioXRes`), `NoDoRaioX` em `contracts/raiox.ts`; `MOTIVOS_RECUSA_EM_MASSA` no catálogo de `packages/ui`;
   - `travarImportacoesDoConcurso` em `consultas/importacoes.ts` (e `gravarImportacao` passa a chamá-la); `listarArvore`, `excluirAssuntos` e `REFERENCIAS_DE_ASSUNTO` em `consultas/raiox.ts`; teste de cobertura contra o `pg_constraint`;

@@ -63,6 +63,16 @@ export const SUCESSOS = {
 
 export type ChaveSucesso = keyof typeof SUCESSOS;
 
+/** O motivo de cada item recusado numa ação em massa, pelo código do contrato (ARVORE-37, ARVORE-50, ARVORE-51, ARVORE-54). */
+export const MOTIVOS_RECUSA_EM_MASSA = {
+  nao_encontrado: 'Não encontrado.',
+  tem_filhos: 'Tem itens abaixo.',
+  tem_questoes_ou_apostilas: 'Tem questões ou apostilas.',
+  tem_dados: 'Tem dados ligados.',
+  ja_lida: 'Já lida por alunos.',
+  colide_no_destino: 'Já existe apostila desta trilha no subtópico.',
+} as const;
+
 /** Por que o login Google voltou para `/` com `?error=` (req-001, AUTH-06 a AUTH-09); a chave vem de `chaveDoAvisoDeEntrada`. */
 export const AVISOS_DE_ENTRADA = {
   login_email_nao_verificado: { tipo: 'aviso', texto: 'Seu e-mail ainda não foi verificado no Google. Verifique-o e tente de novo.' },

@@ -8,7 +8,7 @@
 
 ## Architecture Overview
 
-Três telas do Admin ganham ação em massa, e todas seguem o mesmo caminho: a página do servidor lê os dados por um serviço, inclusive o Raio X plano do concurso (`lerArvoreDoAdmin`); a seleção vive no navegador e vale só para a página visível (Q6); cada ação é um `POST` pelo `rotaAdmin` com até 50 ids; a consulta do `db` faz tudo numa transação só, com as linhas travadas, decide item a item (faz o que pode, Q8), grava a auditoria de cada item mudado (Q12) e devolve o resumo com os recusados.
+Três telas do Admin ganham ação em massa, e todas seguem o mesmo caminho: a página do servidor lê os dados por um serviço, inclusive o Raio X plano do concurso (`listarArvore`, chamada pelo painel de cada página); a seleção vive no navegador e vale só para a página visível (Q6); cada ação é um `POST` pelo `rotaAdmin` com até 50 ids; a consulta do `db` faz tudo numa transação só, com as linhas travadas, decide item a item (faz o que pode, Q8), grava a auditoria de cada item mudado (Q12) e devolve o resumo com os recusados.
 
 - `/admin/raiox` ganha as colunas Frentes, Itens e Subtópicos (Q5) e "Excluir selecionados".
 - `/admin/questoes` ganha a lista com filtros na URL (como Conteúdos), a seleção, "Mover" e "Excluir".
@@ -100,8 +100,8 @@ sequenceDiagram
 
 ### Serviços (apps/web/servidor)
 
-- `servidor/raiox/arvore.ts`: `lerArvoreDoAdmin(concursoId)` → `listarArvore`; `excluirDoRaioX(pedido, ator)` → `excluirAssuntos` e, com `excluidos > 0`, `atualizarAtlas()` depois do commit e antes de responder (o `REFRESH ... CONCURRENTLY` não roda dentro de transação) (ARVORE-38). Uma falha do recálculo é capturada e vai para `logger.error` (`servidor/log`), e a rota devolve o resumo normalmente: os nós já saíram e já foram auditados, e a `vw_atlas` se acerta no próximo recálculo (a próxima importação do Raio X ou a próxima exclusão).
-- `painelConteudos` (`conteudos/page.tsx`) e `painelQuestoes` (`questoes/page.tsx`) passam a devolver também `arvore: NoDoRaioX[]`, por `lerArvoreDoAdmin`; as páginas repassam `arvore` a `ListaApostilas` e `ListaQuestoes`, que a entregam ao `modal-mover.tsx`. A página do Raio X lê a mesma lista para as colunas.
+- `servidor/raiox/arvore.ts`: `excluirDoRaioX(pedido, ator)` → `excluirAssuntos` e, com `excluidos > 0`, `atualizarAtlas()` depois do commit e antes de responder (o `REFRESH ... CONCURRENTLY` não roda dentro de transação) (ARVORE-38). Uma falha do recálculo é capturada e vai para `logger.error` (`servidor/log`), e a rota devolve o resumo normalmente: os nós já saíram e já foram auditados, e a `vw_atlas` se acerta no próximo recálculo (a próxima importação do Raio X ou a próxima exclusão).
+- `painelConteudos` (`conteudos/page.tsx`) e `painelQuestoes` (`questoes/page.tsx`) passam a devolver também `arvore: NoDoRaioX[]`, por `listarArvore`, como `painelRaioX`; as páginas repassam `arvore` a `ListaApostilas` e `ListaQuestoes`, que a entregam ao `modal-mover.tsx`. A página do Raio X lê a mesma lista para as colunas.
 - `servidor/questoes/em-massa.ts`: `listarQuestoesDoAdmin`, `excluirQuestoesDoAdmin`, `moverQuestoesDoAdmin`.
 - `servidor/conteudos/em-massa.ts`: `excluirApostilasDoAdmin`, `moverApostilasDoAdmin`.
 - `Ator = { id, ip }`, como em `servidor/conteudos/apostilas.ts`.
@@ -141,7 +141,7 @@ Nenhuma migration: as colunas e os vínculos já existem (`questoes.ativo`, `que
 
 - Ordem: contrato no `rotaAdmin` (400) → destino do movimento (400, nada gravado) → trava → decisão por item (recusa não é erro) → escritas e auditoria. Um erro inesperado depois da trava desfaz a ação inteira (500), sem resumo parcial.
 - Os itens são travados em ordem de id, numa só consulta, para duas ações simultâneas sobre os mesmos itens não se travarem uma à outra.
-- Toda ação em massa abre a transação com a mesma trava consultiva das importações do concurso (`pg_advisory_xact_lock(hashtext('importacao:<concursoId>'))`, `consultas/importacoes.ts:245`): ação em massa e importação de Raio X ou de questões do mesmo concurso passam uma de cada vez, e a importação nunca lê um código→id que some no meio da gravação. A trava fica num helper exportado por `importacoes.ts` (`travarImportacoesDoConcurso(tx, concursoId)`), que `gravarImportacao` também passa a chamar.
+- Toda ação em massa abre a transação com a mesma trava consultiva das importações do concurso (`pg_advisory_xact_lock(hashtext('importacao:<concursoId>'))`, `consultas/importacoes.ts:245`): ação em massa e importação de Raio X ou de questões do mesmo concurso passam uma de cada vez, e a importação nunca lê um código→id que some no meio da gravação. A trava fica num helper em `consultas/travas.ts` (`travarImportacoesDoConcurso(tx, concursoId)`), que `gravarImportacao` também passa a chamar; fora de `importacoes.ts` porque ela já importa `raiox.ts`.
 - A trava `FOR UPDATE` conflita com o `KEY SHARE` que um `INSERT` em `respostas` (ou qualquer tabela com chave estrangeira) toma na questão: uma resposta gravada durante a exclusão espera a exclusão terminar ou a exclusão espera a resposta, e a conferência de uso, feita depois da trava, vê a resposta já gravada. A mesma coisa vale para `assuntos`.
 
 ---

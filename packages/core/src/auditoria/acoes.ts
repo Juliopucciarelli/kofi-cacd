@@ -10,6 +10,8 @@ const ROTULOS_ACAO_AUDITORIA = {
   'assuntos.importacao_iniciada': 'Importação do Raio X iniciada',
   'assuntos.importacao_concluida': 'Importação do Raio X concluída',
   'assuntos.importacao_falhou': 'Importação do Raio X falhou',
+  // Exclusão em massa de nós do Raio X (ARVORE-39).
+  'assuntos.excluido': 'Item do Raio X excluído',
   // Importação de questões (IMPQ-23).
   'questoes.importacao_iniciada': 'Importação de questões iniciada',
   'questoes.importacao_concluida': 'Importação de questões concluída',

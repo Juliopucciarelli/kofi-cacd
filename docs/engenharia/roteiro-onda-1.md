@@ -51,7 +51,8 @@
 | Feature | Entrega | REQ | RN | NFR | Tamanho | Depende de |
 |---|---|---|---|---|---|---|
 | `req-017a-arvore-carga-edital` | Importador CSV com prévia (base dos demais importadores), `vw_atlas`, faixas A a D | 17 (carga) | 022 | — | Large | 015 |
-| `req-017b-arvore-edicao-admin` | CRUD, arrastar e soltar, edição em massa, exportação; visualização do Raio X em cadeia; ações em massa em Conteúdos, Questões e Raio X (escopo do dono na seção 3, AD-020) | 17 (edição) | 010 | — | Large | 017a |
+| `req-017b-arvore-edicao-admin` | Visualização do Raio X em cadeia; ações em massa em Conteúdos, Questões e Raio X (escopo do dono na seção 3, AD-020) | 17 (edição em massa) | 010 | — | Large | 017a |
+| `req-017c-arvore-crud-admin` | CRUD de cada nó do Raio X, arrastar e soltar (`ArvoreAssuntos` em `modo="edicao"`), exportação CSV | 17 (CRUD, arrastar, exportação) | 010 | — | Large | 017b |
 | `req-018a-importacao-questoes` | Importador de 2 passos em lotes de 500, imagens no Bucket | 18 (importação) | 011 | — | Large | 017a |
 | `req-018b-gestao-e-retificacao-questoes` | Edição, anulação, triagem de reportes, recálculo por retificação de gabarito | 18 (gestão) | 023, 026 | — | Large + D | 010b, 010c |
 | `req-019a-importacao-apostilas` | Importação e CRUD das 720 apostilas | 19 (apostilas) | — | — | Large | 017a |
@@ -137,7 +138,7 @@ Uma fila só, da esquerda para a direita, marco a marco. A ordem foi conferida c
 |---|---|---|
 | M0 | Fundação | `000a` → `000b` |
 | M1 | Entrar na plataforma e ter conteúdo | `029` → `015` → `001` → `017a` → `018a` → `019a` |
-| M2 | Estudar e comprar por Pix | `023a` → `017b` → `011a` → `011b` → `012a` → `005` → `006` → `007a` → `007b` |
+| M2 | Estudar e comprar por Pix | `023a` → `017b` → `011a` → `017c` → `011b` → `012a` → `005` → `006` → `007a` → `007b` |
 | M3 | Cronograma, simulado e treino | `019b` → `004a` → `020a` → `009` → `010a` → `033` → `032b` → `008` |
 | M4 | Cartão, reembolso e IA | `035a` → `036a` → `004b` → `035b` → `032a` → `011c` → `012b` → `010b` → `010c` → `036b` |
 | M5 | Rotina diária e operação | `023b` → `030` → `012c` → `011d` → `003a` → `003b` → `002` → `021` → `014` → `019c` → `034` |
@@ -158,6 +159,8 @@ Uma fila só, da esquerda para a direita, marco a marco. A ordem foi conferida c
 - Visualização do Raio X em cadeia.
 
 Para a Specify da `017b`, ficam as perguntas que esse pedido abre: (1) as questões ainda não têm regra de exclusão (a `018a` só proíbe a importação de apagar, e a anulação é da `018b`); (2) uma questão pode estar ligada a mais de um subtópico, então "mover" precisa dizer se troca todos os vínculos ou um só; (3) o REQ-017 pede "edição em massa" da árvore, e o dono limitou o Raio X à exclusão em massa; (4) o que a exclusão de um nó do Raio X faz com as questões e os conteúdos ligados a ele, já que nenhuma questão pode ficar sem subtópico (N2 da `018a`); (5) o que é a "visualização em cadeia".
+
+**O resto do REQ-017 na `017c`.** Na Specify da `017b` (Q1), o dono separou o CRUD de cada nó do Raio X, o arrastar e soltar e a exportação CSV para a `017c`, "logo depois desta". A `011a` já estava na fila logo depois da `017b`, então a `017c` entra logo depois da `011a`. Ela depende só da `017b`, já concluída.
 
 **Telas do Admin que chegam depois de quem usa os dados.** O cronograma precisa de feriados e da data da prova, e as cotas precisam dos limites. Esses dados entram por seed em `000a` e `017a`. As telas `026`, `027` e `031` só permitem editá-los, por isso ficam no M6. A base já traz bancas, concursos, preços e 5 parâmetros carregados.
 
@@ -256,5 +259,5 @@ Quase todas as perguntas trazem uma recomendação. Se concordarem, basta respon
 
 ## 7. Próximos passos
 
-1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` e a `019a` estão concluídas, com as cargas reais das questões e das apostilas na `kofi` pendentes com o dono; o M1 fechou; no M2, a `023a` e a `017b`, trazida do M6 (AD-020), estão concluídas; a `011a` está em especificação. A `028a` está adiada (AD-013).
+1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` e a `019a` estão concluídas, com as cargas reais das questões e das apostilas na `kofi` pendentes com o dono; o M1 fechou; no M2, a `023a` e a `017b`, trazida do M6 (AD-020), estão concluídas; a `011a` tem as 3 slices na `main` e espera o `check_proofs`; a próxima é a `017c`. A `028a` está adiada (AD-013).
 2. Responder às demais perguntas até a feature de cada uma começar. As mais próximas são a 21 (`000b`) e a 23 e a 24 (`015`); a 10 e a 11 foram resolvidas pela AD-019.

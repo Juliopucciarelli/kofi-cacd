@@ -11,6 +11,14 @@ export type ColunaTabela<T> = {
   celula: (linha: T) => ReactNode;
 };
 
+/** A seleção das linhas da página: a caixa do cabeçalho marca ou desmarca todas as recebidas (ARVORE-42, ARVORE-49). */
+type SelecaoTabela<T> = {
+  selecionados: ReadonlySet<string>;
+  aoMudar: (selecionados: Set<string>) => void;
+  /** Como a caixa da linha se chama: "Marcar <rótulo>". */
+  rotuloDaLinha: (linha: T) => string;
+};
+
 type PropsTabela<T> = {
   /** Nome acessível da tabela. */
   rotulo: string;
@@ -20,13 +28,57 @@ type PropsTabela<T> = {
   chaveDaLinha: (linha: T) => string;
   /** Sem linhas, uma linha única com este texto ocupa a tabela toda. */
   textoVazio?: string;
+  /** Com ela, a primeira coluna tem as caixas de marcar. */
+  selecao?: SelecaoTabela<T>;
 };
 
+const CLASSE_CAIXA = 'size-5 accent-primaria';
+
+/** A caixa do cabeçalho: marcada com todas, em estado parcial com algumas. */
+function CaixaDaPagina({ chaves, selecionados, aoMudar }: { chaves: string[] } & Pick<SelecaoTabela<unknown>, 'selecionados' | 'aoMudar'>) {
+  const marcadas = chaves.filter((chave) => selecionados.has(chave)).length;
+  return (
+    <input
+      type="checkbox"
+      aria-label="Marcar todas da página"
+      className={CLASSE_CAIXA}
+      checked={chaves.length > 0 && marcadas === chaves.length}
+      ref={(caixa) => {
+        if (caixa) caixa.indeterminate = marcadas > 0 && marcadas < chaves.length;
+      }}
+      onChange={(evento) => aoMudar(evento.target.checked ? new Set(chaves) : new Set())}
+    />
+  );
+}
+
 /** Tabela do Admin sobre o TanStack Table. Ordenação, filtro e contagem ficam no servidor. */
-export function TabelaDados<T extends RowData>({ rotulo, colunas, linhas, chaveDaLinha, textoVazio }: PropsTabela<T>) {
+export function TabelaDados<T extends RowData>({ rotulo, colunas, linhas, chaveDaLinha, textoVazio, selecao }: PropsTabela<T>) {
+  const todas = useMemo<ColunaTabela<T>[]>(() => {
+    if (!selecao) return colunas;
+    const marcar = (chave: string, marcada: boolean) => {
+      const novos = new Set(selecao.selecionados);
+      if (marcada) novos.add(chave);
+      else novos.delete(chave);
+      selecao.aoMudar(novos);
+    };
+    const caixa: ColunaTabela<T> = {
+      id: 'selecao',
+      titulo: '',
+      celula: (linha) => (
+        <input
+          type="checkbox"
+          aria-label={`Marcar ${selecao.rotuloDaLinha(linha)}`}
+          className={CLASSE_CAIXA}
+          checked={selecao.selecionados.has(chaveDaLinha(linha))}
+          onChange={(evento) => marcar(chaveDaLinha(linha), evento.target.checked)}
+        />
+      ),
+    };
+    return [caixa, ...colunas];
+  }, [colunas, selecao, chaveDaLinha]);
   const definicoes = useMemo<ColumnDef<typeof recursos, T>[]>(
-    () => colunas.map((coluna) => ({ id: coluna.id, header: coluna.titulo, cell: ({ row }) => coluna.celula(row.original) })),
-    [colunas],
+    () => todas.map((coluna) => ({ id: coluna.id, header: coluna.titulo, cell: ({ row }) => coluna.celula(row.original) })),
+    [todas],
   );
   const tabela = useTable({ features: recursos, columns: definicoes, data: linhas, getRowId: chaveDaLinha });
 
@@ -38,7 +90,11 @@ export function TabelaDados<T extends RowData>({ rotulo, colunas, linhas, chaveD
             <tr key={grupo.id}>
               {grupo.headers.map((cabecalho) => (
                 <th key={cabecalho.id} scope="col" className="px-4 py-3 font-semibold">
-                  <tabela.FlexRender header={cabecalho} />
+                  {cabecalho.id === 'selecao' && selecao ? (
+                    <CaixaDaPagina chaves={linhas.map(chaveDaLinha)} selecionados={selecao.selecionados} aoMudar={selecao.aoMudar} />
+                  ) : (
+                    <tabela.FlexRender header={cabecalho} />
+                  )}
                 </th>
               ))}
             </tr>
@@ -47,7 +103,7 @@ export function TabelaDados<T extends RowData>({ rotulo, colunas, linhas, chaveD
         <tbody>
           {linhas.length === 0 && textoVazio && (
             <tr className="border-t border-borda">
-              <td colSpan={colunas.length} className="px-4 py-8 text-center text-texto-secundario">
+              <td colSpan={todas.length} className="px-4 py-8 text-center text-texto-secundario">
                 {textoVazio}
               </td>
             </tr>

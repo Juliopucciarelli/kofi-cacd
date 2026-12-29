@@ -2,6 +2,7 @@ import { type ApostilaDaImportacao, type ArquivoRecusado, codigoDaApostila, Erro
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
 import { registrarAuditoria } from './auditoria.js';
+import { trechoSemAcento } from './busca.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 
 /** Os subtópicos (nível 3) do Raio X do concurso, código → id, para ligar cada apostila ao dela (CONTEUDO-04). */
@@ -40,12 +41,6 @@ type FiltrosApostilas = {
   /** Trecho do código ou do título; `%`, `_` e `\` valem como letras. */
   q?: string;
 };
-
-/** O texto tem o trecho, sem diferença de maiúsculas e acentos; `%`, `_` e `\` do trecho valem como letras. */
-function trechoSemAcento(texto: Prisma.Sql, trecho: string): Prisma.Sql {
-  const literal = trecho.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
-  return Prisma.sql`f_unaccent(${texto}) ILIKE '%' || f_unaccent(${literal}) || '%' ESCAPE '\\'`;
-}
 
 /**
  * Uma página das apostilas do concurso, em ordem de código, e o total com os mesmos filtros: trilha,

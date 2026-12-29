@@ -46,7 +46,7 @@ export {
   listarFrentes,
   buscarSubtopicos,
 } from './consultas/conteudos.js';
-export { contarQuestoesPorTipo, gravarImportacaoQuestoes, lerReferenciasImportacao, listarQuestoesDoConcurso } from './consultas/questoes.js';
+export { contarQuestoesPorTipo, gravarImportacaoQuestoes, lerReferenciasImportacao, listarQuestoes, listarQuestoesDoConcurso } from './consultas/questoes.js';
 export {
   criarImportacao,
   gravarImportacaoRaioX,

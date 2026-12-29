@@ -39,7 +39,8 @@ reutilizado. Nunca crie componentes do catálogo antes de uma spec pedir.
 **Dados**
 - `Cartao`, `CartaoProduto`, `CartaoMetrica`
 - `ListaItens` + `ItemLista`
-- `TabelaDados` (TanStack Table), `Paginacao`
+- `TabelaDados` (TanStack Table), `Paginacao`. Com a prop `selecao`, a primeira coluna tem as caixas de
+  marcar e a do cabeçalho marca só as linhas da página, com estado parcial (`017b`, ações em massa)
 - `BarraBusca`, `BarraFiltros`, `ChipFiltro`
 - `ArvoreAssuntos` (ver `graficos-e-arvores.md`)
 - `GraficoBarras`, `GraficoLinha`, `GraficoArea`, `Histograma`, `MapaCalor`, `BarraProgresso`

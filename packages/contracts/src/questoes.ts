@@ -22,3 +22,43 @@ export const PreviaImportacaoQuestoesRes = z.discriminatedUnion('tipo', [
 ]);
 
 export type PreviaImportacaoQuestoesRes = z.infer<typeof PreviaImportacaoQuestoesRes>;
+
+export const TipoQuestao = z.enum(['certo_errado', 'multipla_escolha', 'discursiva']);
+
+export const SituacaoQuestao = z.enum(['ativa', 'inativa']);
+
+/** A lista de questões do Admin: o concurso, a página e os filtros (ARVORE-40). */
+export const ListaQuestoesReq = z.object({
+  concursoId: z.uuid(),
+  pagina: z.coerce.number().int().min(1).optional(),
+  /** A frente (nível 1) do subtópico principal; outra é ignorada. */
+  frente: z.uuid().optional(),
+  tipo: TipoQuestao.optional(),
+  situacao: SituacaoQuestao.optional(),
+  /** Trecho do código ou do enunciado. */
+  q: z.string().trim().min(2).max(100).optional(),
+});
+
+export type ListaQuestoesReq = z.infer<typeof ListaQuestoesReq>;
+
+/**
+ * Uma página da lista, em ordem de código, com o total que os filtros acham (ARVORE-40). Só código, tipo,
+ * subtópico principal, ano e situação: nem enunciado, nem gabarito, nem comentário, nem coluna da discursiva.
+ */
+export const ListaQuestoesRes = z.object({
+  linhas: z.array(
+    z.object({
+      id: z.uuid(),
+      codigo: z.string(),
+      tipo: TipoQuestao,
+      subtopico: z.string().nullable(),
+      ano: z.number().int().nullable(),
+      ativa: z.boolean(),
+    }),
+  ),
+  pagina: z.number().int(),
+  totalPaginas: z.number().int(),
+  total: z.number().int(),
+});
+
+export type ListaQuestoesRes = z.infer<typeof ListaQuestoesRes>;

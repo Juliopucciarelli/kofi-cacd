@@ -2,6 +2,7 @@ import { type AnaliseQuestoes, pacotesDeQuestoes, type QuestaoDaImportacao, type
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
 import { registrarAuditoria } from './auditoria.js';
+import { trechoSemAcento } from './busca.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 
 /** O que a gravação lê dentro da transação, depois da trava (R1, R2): os ids pelos códigos do arquivo. */
@@ -190,6 +191,61 @@ export async function listarQuestoesDoConcurso(concursoId: string): Promise<Ques
       LEFT JOIN editais e ON e.id = q.edital_id
      WHERE q.concurso_id = ${concursoId}::uuid
      ORDER BY q.codigo`;
+}
+
+export type QuestaoDaLista = {
+  id: string;
+  codigo: string;
+  tipo: 'certo_errado' | 'multipla_escolha' | 'discursiva';
+  subtopico: string | null;
+  ano: number | null;
+  ativa: boolean;
+};
+
+type FiltrosQuestoes = {
+  concursoId: string;
+  pagina: number;
+  porPagina: number;
+  /** Só as questões cujo subtópico principal está sob esta frente (nível 1). */
+  frenteId?: string;
+  tipo?: QuestaoDaLista['tipo'];
+  ativa?: boolean;
+  /** Trecho do código ou do enunciado; `%`, `_` e `\` valem como letras. */
+  q?: string;
+};
+
+/**
+ * Uma página das questões do concurso, em ordem de código, e o total com os mesmos filtros: frente do
+ * subtópico principal, tipo, situação e o trecho no código ou no enunciado, sem diferença de maiúsculas e
+ * acentos (ARVORE-40). Só as colunas da lista: o enunciado filtra, mas não sai.
+ */
+export async function listarQuestoes(filtros: FiltrosQuestoes): Promise<{ linhas: QuestaoDaLista[]; total: number }> {
+  const condicoes = [Prisma.sql`q.concurso_id = ${filtros.concursoId}::uuid`];
+  if (filtros.tipo) condicoes.push(Prisma.sql`q.tipo = ${filtros.tipo}::tipo_questao`);
+  if (filtros.ativa !== undefined) condicoes.push(Prisma.sql`q.ativo = ${filtros.ativa}`);
+  if (filtros.frenteId) {
+    // O principal é um subtópico (nível 3); o pai dele é o item, e o pai do item é a frente.
+    condicoes.push(Prisma.sql`EXISTS (
+      SELECT 1 FROM questao_assuntos qa
+        JOIN assuntos s ON s.id = qa.assunto_id
+        JOIN assuntos i ON i.id = s.pai_id
+       WHERE qa.questao_id = q.id AND qa.principal AND i.pai_id = ${filtros.frenteId}::uuid)`);
+  }
+  if (filtros.q) condicoes.push(trechoSemAcento(Prisma.sql`q.codigo || ' ' || q.enunciado`, filtros.q));
+  const onde = Prisma.join(condicoes, ' AND ');
+  const prisma = obterPrisma();
+  const [linhas, [contagem]] = await Promise.all([
+    prisma.$queryRaw<QuestaoDaLista[]>`
+      SELECT q.id::text AS id, q.codigo, q.tipo::text AS tipo, q.ano::int AS ano, q.ativo AS ativa,
+             (SELECT a.codigo FROM questao_assuntos qa JOIN assuntos a ON a.id = qa.assunto_id
+               WHERE qa.questao_id = q.id AND qa.principal LIMIT 1) AS subtopico
+        FROM questoes q
+       WHERE ${onde}
+       ORDER BY q.codigo
+       LIMIT ${filtros.porPagina}::int OFFSET ${(filtros.pagina - 1) * filtros.porPagina}::int`,
+    prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM questoes q WHERE ${onde}`,
+  ]);
+  return { linhas, total: contagem?.total ?? 0 };
 }
 
 /** Total de questões do concurso por tipo: certo/errado, múltipla escolha e discursiva (IMPQ-01). */

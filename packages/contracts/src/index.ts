@@ -11,7 +11,7 @@ export {
 } from './admins.js';
 export { AmbienteWeb, AmbienteWorker, lerAmbiente } from './ambiente.js';
 export { ConfirmacaoImportacaoRes, ImportacaoReq, UltimaImportacaoReq, UltimaImportacaoRes } from './importacao.js';
-export { PreviaImportacaoQuestoesRes } from './questoes.js';
+export { ListaQuestoesReq, ListaQuestoesRes, PreviaImportacaoQuestoesRes, SituacaoQuestao, TipoQuestao } from './questoes.js';
 export {
   ApostilaExcluidaRes,
   ApostilaRes,

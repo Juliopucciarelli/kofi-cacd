@@ -1,9 +1,13 @@
 import { type AnaliseQuestoes, pacotesDeQuestoes, type QuestaoDaImportacao, type ReferenciasImportacao } from '@kofi/core';
+import type { AcaoEmMassaReq, ExclusaoQuestoesRes } from '@kofi/contracts';
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
-import { registrarAuditoria } from './auditoria.js';
+import { type AtorAuditoria, registrarAuditoria } from './auditoria.js';
 import { trechoSemAcento } from './busca.js';
+import { naoEncontrados } from './em-massa.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
+import { existeEm, type Referencia } from './referencias.js';
+import { travarImportacoesDoConcurso } from './travas.js';
 
 /** O que a gravação lê dentro da transação, depois da trava (R1, R2): os ids pelos códigos do arquivo. */
 interface ContextoGravacao {
@@ -246,6 +250,74 @@ export async function listarQuestoes(filtros: FiltrosQuestoes): Promise<{ linhas
     prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM questoes q WHERE ${onde}`,
   ]);
   return { linhas, total: contagem?.total ?? 0 };
+}
+
+/**
+ * Toda tabela que aponta para `questoes`, fora o vínculo com o subtópico: com uma linha em qualquer delas, a
+ * questão está em uso e é desativada, nunca apagada (ARVORE-44, Q9, N1). Um teste confere esta lista e
+ * `questao_assuntos` contra o `pg_constraint`.
+ */
+export const REFERENCIAS_DE_QUESTAO: readonly Referencia[] = [
+  'respostas',
+  'respostas_simulado',
+  'simulado_itens',
+  'caderno_erros',
+  'reportes_erro',
+  'discursivas_submissoes',
+  'alerta_vinculos',
+  'tarefa_questoes',
+].map((tabela) => ({ tabela, coluna: 'questao_id' }));
+
+type QuestaoTravada = { id: string; codigo: string; ativa: boolean };
+
+/** As questões do concurso entre as dadas, travadas até o fim da transação, em ordem de id (`FOR UPDATE`). */
+async function travarQuestoes(tx: Prisma.TransactionClient, concursoId: string, ids: readonly string[]): Promise<QuestaoTravada[]> {
+  return tx.$queryRaw<QuestaoTravada[]>`
+    SELECT id::text AS id, codigo, ativo AS ativa
+      FROM questoes
+     WHERE concurso_id = ${concursoId}::uuid AND id = ANY(${ids}::uuid[])
+     ORDER BY id
+       FOR UPDATE`;
+}
+
+/** Os códigos dos subtópicos da questão, o principal primeiro, para o retrato da auditoria (ARVORE-48). */
+async function subtopicosDa(tx: Prisma.TransactionClient, questaoId: string): Promise<string[]> {
+  const linhas = await tx.$queryRaw<{ codigo: string }[]>`
+    SELECT a.codigo FROM questao_assuntos qa JOIN assuntos a ON a.id = qa.assunto_id
+     WHERE qa.questao_id = ${questaoId}::uuid
+     ORDER BY qa.principal DESC, a.codigo`;
+  return linhas.map(({ codigo }) => codigo);
+}
+
+/**
+ * Exclui as questões marcadas numa transação só (ARVORE-44, Q8): a que nada usa é apagada, com os vínculos pelo
+ * `ON DELETE CASCADE`; a em uso fica inativa, com tudo o que aponta para ela (ARVORE-45). A trava das
+ * importações do concurso vem primeiro (Q14), e as questões são travadas antes de conferir o uso, então uma
+ * resposta gravada ao mesmo tempo entra antes da conferência ou espera o fim. Cada questão grava
+ * `questoes.apagada` ou `questoes.desativada` com código, subtópicos e situação (ARVORE-48); a já inativa passa
+ * pelo mesmo caminho e ganha a sua linha (review R1).
+ */
+export async function excluirQuestoes(pedido: AcaoEmMassaReq, ator: AtorAuditoria): Promise<ExclusaoQuestoesRes> {
+  return obterPrisma().$transaction(async (tx) => {
+    await travarImportacoesDoConcurso(tx, pedido.concursoId);
+    const travadas = await travarQuestoes(tx, pedido.concursoId, pedido.ids);
+    const resumo: ExclusaoQuestoesRes = { apagadas: 0, desativadas: 0, recusados: naoEncontrados(pedido.ids, travadas) };
+    for (const questao of travadas) {
+      const antes = { codigo: questao.codigo, subtopicos: await subtopicosDa(tx, questao.id), ativa: questao.ativa };
+      const [uso] = await tx.$queryRaw<{ emUso: boolean }[]>`SELECT (${existeEm(REFERENCIAS_DE_QUESTAO, questao.id)}) AS "emUso"`;
+      const registro = { atorId: ator.id, entidade: 'questoes' as const, entidadeId: questao.id, antes, ip: ator.ip };
+      if (uso?.emUso) {
+        await tx.questoes.update({ where: { id: questao.id }, data: { ativo: false, updated_at: new Date() } });
+        await registrarAuditoria(tx, { ...registro, acao: 'questoes.desativada', depois: { ...antes, ativa: false } });
+        resumo.desativadas += 1;
+      } else {
+        await tx.questoes.delete({ where: { id: questao.id } });
+        await registrarAuditoria(tx, { ...registro, acao: 'questoes.apagada', depois: null });
+        resumo.apagadas += 1;
+      }
+    }
+    return resumo;
+  });
 }
 
 /** Total de questões do concurso por tipo: certo/errado, múltipla escolha e discursiva (IMPQ-01). */

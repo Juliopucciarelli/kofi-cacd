@@ -1,11 +1,13 @@
 'use client';
 
-import type { ListaQuestoesRes } from '@kofi/contracts';
-import { BarraBusca, BarraFiltros, type ColunaTabela, EstadoVazio, Paginacao, Selo, TabelaDados } from '@kofi/ui';
+import { ExclusaoQuestoesRes, type ListaQuestoesRes } from '@kofi/contracts';
+import { BarraBusca, BarraFiltros, type ColunaTabela, EstadoVazio, ModalConfirmacao, Paginacao, Selo, TabelaDados } from '@kofi/ui';
 import { SearchX } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
-import { useCallback, useTransition } from 'react';
+import { useCallback, useState, useTransition } from 'react';
 import { BarraEmMassa } from '../_em-massa/barra-em-massa';
+import { ResumoEmMassa } from '../_em-massa/resumo-em-massa';
+import { fraseDosRecusados, useAcaoEmMassa } from '../_em-massa/use-acao-em-massa';
 import { useSelecaoDaPagina } from '../_em-massa/use-selecao-da-pagina';
 import { enderecoDaListaQuestoes, PARAMETROS_LISTA_QUESTOES } from './parametros-lista';
 
@@ -38,6 +40,7 @@ function resumoDaBusca(total: number, comFiltros: boolean): string {
 }
 
 type PropsLista = {
+  concursoId: string;
   lista: ListaQuestoesRes;
   /** As frentes do Raio X do concurso, para o filtro "Frente". */
   frentes?: { valor: string; rotulo: string }[];
@@ -46,9 +49,10 @@ type PropsLista = {
 /**
  * A lista de questões do concurso: busca, filtros de frente, tipo e situação e a página, todos na URL; o servidor
  * filtra, ordena por código e conta (ARVORE-40, ARVORE-41). As caixas marcam linhas da página visível, e com
- * alguma marcada aparecem "Mover" e "Excluir" (ARVORE-42).
+ * alguma marcada aparecem "Mover" e "Excluir" (ARVORE-42). "Excluir" confirma antes; o servidor apaga as sem uso
+ * e desativa as em uso, e a página mostra o resumo (ARVORE-43, ARVORE-44).
  */
-export function ListaQuestoes({ lista, frentes = [] }: PropsLista) {
+export function ListaQuestoes({ concursoId, lista, frentes = [] }: PropsLista) {
   const [carregando, iniciar] = useTransition();
   const [parametros, mudar] = useQueryStates(PARAMETROS_LISTA_QUESTOES, { shallow: false, startTransition: iniciar });
   const termo = parametros.q ?? '';
@@ -58,6 +62,16 @@ export function ListaQuestoes({ lista, frentes = [] }: PropsLista) {
 
   const aoBuscar = useCallback((novo: string) => void mudar({ q: novo || null, pagina: null }), [mudar]);
   const limpar = () => void mudar({ frente: null, tipo: null, situacao: null, q: null, pagina: null });
+
+  const [excluindo, setExcluindo] = useState(false);
+  const { resumo, enviar } = useAcaoEmMassa(() => selecionar(new Set()));
+  const excluir = async () => {
+    await enviar('/api/v1/admin/questoes/exclusoes', { concursoId, ids: [...selecionadas] }, ExclusaoQuestoesRes, (resposta) => ({
+      frases: [`${resposta.apagadas} apagadas.`, `${resposta.desativadas} desativadas.`, ...fraseDosRecusados(resposta.recusados, 'recusadas')],
+      recusados: resposta.recusados,
+    }));
+    setExcluindo(false);
+  };
 
   return (
     <section aria-labelledby="titulo-questoes" className="flex flex-col gap-4">
@@ -86,7 +100,8 @@ export function ListaQuestoes({ lista, frentes = [] }: PropsLista) {
           },
         ]}
       />
-      <BarraEmMassa selecionadas={selecionadas.size} aoMover={() => undefined} aoExcluir={() => undefined} />
+      {resumo && <ResumoEmMassa key={JSON.stringify(resumo)} {...resumo} />}
+      <BarraEmMassa selecionadas={selecionadas.size} aoMover={() => undefined} aoExcluir={() => setExcluindo(true)} />
       <div aria-busy={carregando || undefined} className={carregando ? 'opacity-60' : undefined}>
         {lista.total === 0 && comFiltros ? (
           <EstadoVazio
@@ -107,6 +122,14 @@ export function ListaQuestoes({ lista, frentes = [] }: PropsLista) {
         )}
       </div>
       <Paginacao pagina={lista.pagina} totalPaginas={lista.totalPaginas} hrefDaPagina={(pagina) => enderecoDaListaQuestoes('/admin/questoes', { ...parametros, pagina })} />
+      <ModalConfirmacao
+        aberto={excluindo}
+        aoMudar={setExcluindo}
+        titulo="Excluir questões"
+        descricao={`Excluir as ${selecionadas.size} questões selecionadas? As que algum aluno já usou ficam inativas; as outras são apagadas.`}
+        rotuloConfirmar="Excluir"
+        aoConfirmar={excluir}
+      />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { atualizarAtlas, obterPrisma, REFERENCIAS_DE_ASSUNTO, semear } from '@kofi/db';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { listarAuditoriaDaTela } from '../../../../../../servidor/admins/listar-auditoria';
+import { chavesEstrangeirasPara, comoChaves } from '../../../../../../teste/banco';
 import { criarApostilas, criarConcursoComFrentes, ligarApostilas } from '../../../../../../teste/conteudos';
 import { postarNaRota } from '../../../../../../teste/raiox';
 import { entrarComo, usarAmbienteWebDeTeste } from '../../../../../../teste/sessao';
@@ -73,14 +74,7 @@ describe('POST /api/v1/admin/raiox/exclusoes', () => {
   });
 
   it('ARVORE-37 a conferência cobre toda chave estrangeira do banco que aponta para assuntos', async () => {
-    const chaves = await obterPrisma().$queryRaw<{ tabela: string; coluna: string }[]>`
-      SELECT c.conrelid::regclass::text AS tabela, a.attname AS coluna
-        FROM pg_constraint c
-        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
-       WHERE c.contype = 'f' AND c.confrelid = 'assuntos'::regclass`;
-    const conferidas = [...REFERENCIAS_DE_ASSUNTO, { tabela: 'assuntos', coluna: 'pai_id' }];
-    const chave = ({ tabela, coluna }: { tabela: string; coluna: string }) => `${tabela}.${coluna}`;
-    expect(chaves.map(chave).sort()).toEqual(conferidas.map(chave).sort());
+    expect(await chavesEstrangeirasPara('assuntos')).toEqual(comoChaves([...REFERENCIAS_DE_ASSUNTO, { tabela: 'assuntos', coluna: 'pai_id' }]));
   });
 
   it('ARVORE-38 com um nó excluído, a vw_atlas já está recalculada quando a resposta chega', async () => {

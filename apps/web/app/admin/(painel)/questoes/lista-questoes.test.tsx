@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 import type { ListaQuestoesRes } from '@kofi/contracts';
+import { ProvedorFeedback } from '@kofi/ui';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { envioFeito, responderFetch } from '../../../../teste/fetch-falso';
 import { ListaQuestoes } from './lista-questoes';
 
-afterEach(cleanup);
+const recarregar = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: recarregar }) }));
+
+afterEach(() => [cleanup(), vi.unstubAllGlobals(), recarregar.mockClear()]);
+
+const CONCURSO = '01900000-0000-7000-8000-00000000c0de';
 
 const linha = (n: number, ativa = true): ListaQuestoesRes['linhas'][number] => ({
   id: `01900000-0000-7000-8000-${String(n).padStart(12, '0')}`,
@@ -22,10 +29,18 @@ const LISTA: ListaQuestoesRes = { linhas: [linha(1), linha(2, false), linha(3)],
 function abrir(lista: ListaQuestoesRes = LISTA, busca = '?concurso=c1') {
   render(
     <NuqsTestingAdapter searchParams={busca}>
-      <ListaQuestoes lista={lista} />
+      <ProvedorFeedback />
+      <ListaQuestoes concursoId={CONCURSO} lista={lista} />
     </NuqsTestingAdapter>,
   );
   return { caixa: (nome: string) => screen.getByRole('checkbox', { name: nome }) as HTMLInputElement };
+}
+
+/** Marca as linhas dadas e usa "Excluir" da barra; devolve a pergunta aberta. */
+async function pedirExclusao(usuario: ReturnType<typeof userEvent.setup>, caixa: (nome: string) => HTMLInputElement, codigos: string[]) {
+  for (const codigo of codigos) await usuario.click(caixa(`Marcar ${codigo}`));
+  await usuario.click(within(screen.getByRole('toolbar', { name: 'Ações em massa' })).getByRole('button', { name: 'Excluir' }));
+  return screen.getByRole('alertdialog');
 }
 
 describe('lista de questões', () => {
@@ -64,5 +79,32 @@ describe('lista de questões', () => {
 
     await usuario.click(caixa('Marcar todas da página'));
     expect(screen.queryByRole('toolbar', { name: 'Ações em massa' })).toBeNull();
+  });
+
+  it('ARVORE-43 "Excluir" pede confirmação com o número de marcadas, e "Cancelar" fecha sem enviar nada', async () => {
+    const espiao = responderFetch({});
+    const usuario = userEvent.setup();
+    const { caixa } = abrir();
+
+    const pergunta = await pedirExclusao(usuario, caixa, ['Q-001', 'Q-003']);
+    expect(pergunta.textContent).toContain('Excluir as 2 questões selecionadas? As que algum aluno já usou ficam inativas; as outras são apagadas.');
+    await usuario.click(within(pergunta).getByRole('button', { name: 'Cancelar' }));
+
+    expect([screen.queryByRole('alertdialog'), espiao.mock.calls.length, caixa('Marcar Q-001').checked]).toEqual([null, 0, true]);
+  });
+
+  it('ARVORE-44 confirmar envia as marcadas, mostra "N apagadas. N desativadas.", limpa a seleção e recarrega a lista', async () => {
+    const espiao = responderFetch({ apagadas: 1, desativadas: 1, recusados: [] });
+    const usuario = userEvent.setup();
+    const { caixa } = abrir();
+
+    const pergunta = await pedirExclusao(usuario, caixa, ['Q-001', 'Q-002']);
+    await usuario.click(within(pergunta).getByRole('button', { name: 'Excluir' }));
+
+    expect(await screen.findByText('1 apagadas. 1 desativadas.')).toBeTruthy();
+    expect(envioFeito(espiao)).toEqual(['/api/v1/admin/questoes/exclusoes', 'POST', { concursoId: CONCURSO, ids: [linha(1).id, linha(2).id] }]);
+    expect(recarregar).toHaveBeenCalled();
+    expect(caixa('Marcar Q-001').checked).toBe(false);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 });

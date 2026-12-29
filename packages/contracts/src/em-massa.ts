@@ -29,3 +29,8 @@ export type Recusado = z.infer<typeof Recusado>;
 export const ExclusaoRaioXRes = z.object({ excluidos: z.number().int(), recusados: z.array(Recusado) });
 
 export type ExclusaoRaioXRes = z.infer<typeof ExclusaoRaioXRes>;
+
+/** O resumo da exclusão de questões: as sem uso apagadas, as em uso desativadas (ARVORE-44). */
+export const ExclusaoQuestoesRes = z.object({ apagadas: z.number().int(), desativadas: z.number().int(), recusados: z.array(Recusado) });
+
+export type ExclusaoQuestoesRes = z.infer<typeof ExclusaoQuestoesRes>;

@@ -19,7 +19,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   - `colunas-raiox.tsx` na página do Raio X; a linha da `017b` em `front-graficos-e-arvores.md` (`.agents`, depois `node scripts/sync-skills.mjs`).
 - [x] **S2** Lista de questões com filtros e seleção da página - ARVORE-40, ARVORE-41, ARVORE-42
   Where: `trechoSemAcento` em `consultas/busca.ts`; `ListaQuestoesReq`/`ListaQuestoesRes`; `listarQuestoes`; `listarQuestoesDoAdmin`; `GET /api/v1/admin/questoes`; a prop `selecao` em `TabelaDados` (e o registro em `front-componentes-e-layout.md`); `useSelecaoDaPagina` e `barra-em-massa.tsx` em `_em-massa/`; `lista-questoes.tsx`, `parametros-lista.ts` e `painelQuestoes` com a lista.
-- [ ] **S3** Exclusão em massa de questões: apagar a sem uso, desativar a em uso - ARVORE-43, ARVORE-44, ARVORE-45
+- [x] **S3** Exclusão em massa de questões: apagar a sem uso, desativar a em uso - ARVORE-43, ARVORE-44, ARVORE-45
   Where: `ExclusaoQuestoesRes`; `excluirQuestoes` e `REFERENCIAS_DE_QUESTAO` com o teste de cobertura; `questoes.apagada`, `questoes.desativada`; `excluirQuestoesDoAdmin`; `POST questoes/exclusoes`; `resumo-em-massa.tsx`; o "Excluir" com `ModalConfirmacao` em `lista-questoes.tsx`.
 - [ ] **S4** Mover questões para outro subtópico - ARVORE-46, ARVORE-47, ARVORE-48, ARVORE-57
   Where: `MoverReq`, `MovimentoRes`; `moverQuestoes`; `questoes.movida`; `moverQuestoesDoAdmin`; `POST questoes/movimentos`; `modal-mover.tsx` (Frente → Item → Subtópico); `arvore` em `painelQuestoes`.

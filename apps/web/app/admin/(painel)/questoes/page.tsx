@@ -30,7 +30,7 @@ export default async function PaginaQuestoes({ searchParams }: { searchParams: P
           ['Discursiva', totais.discursiva],
         ]}
       />
-      {lista && <ListaQuestoes lista={lista} frentes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))} />}
+      {lista && <ListaQuestoes concursoId={concursoId} lista={lista} frentes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))} />}
     </TelaQuestoes>
   );
 }

@@ -4,7 +4,7 @@ import { ProvedorFeedback } from '@kofi/ui';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { responderFetch } from '../../../../teste/fetch-falso';
+import { envioFeito, responderFetch } from '../../../../teste/fetch-falso';
 import { ColunasRaioX } from './colunas-raiox';
 
 const roteador = { refresh: vi.fn() };
@@ -110,8 +110,7 @@ describe('ColunasRaioX', () => {
 
     expect(await screen.findByText('1 excluídos. 1 recusados.')).toBeTruthy();
     expect(screen.getByText('DI-1.A: Tem questões ou apostilas.')).toBeTruthy();
-    const [url, init] = espiao.mock.calls[0] ?? [];
-    expect([url, init?.method, JSON.parse(String(init?.body))]).toEqual(['/api/v1/admin/raiox/exclusoes', 'POST', { concursoId: CONCURSO, ids: [id(6), id(7)] }]);
+    expect(envioFeito(espiao)).toEqual(['/api/v1/admin/raiox/exclusoes', 'POST', { concursoId: CONCURSO, ids: [id(6), id(7)] }]);
     expect(roteador.refresh).toHaveBeenCalled();
     expect((within(coluna('Subtópicos')).getByRole('checkbox', { name: 'Marcar DI-1.A' }) as HTMLInputElement).checked).toBe(false);
   });

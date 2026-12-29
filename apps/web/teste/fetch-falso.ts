@@ -6,3 +6,9 @@ export function responderFetch(corpo: unknown, status = 200) {
   vi.stubGlobal('fetch', espiao);
   return espiao;
 }
+
+/** O primeiro envio ao espião: a URL, o método e o corpo JSON lido. */
+export function envioFeito(espiao: ReturnType<typeof responderFetch>): [string | undefined, string | undefined, unknown] {
+  const [url, init] = espiao.mock.calls[0] ?? [];
+  return [url, init?.method, JSON.parse(String(init?.body))];
+}

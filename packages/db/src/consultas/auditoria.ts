@@ -2,6 +2,9 @@ import type { AcaoAuditoria } from '@kofi/core';
 import type { Prisma } from '../gerado/prisma/client.js';
 import { obterPrisma } from '../cliente.js';
 
+/** Quem fez a ação pela tela, e de que IP, para a auditoria (ADMAUTH-47). */
+export type AtorAuditoria = { id: string; ip: string | null };
+
 export interface RegistroAuditoria {
   /** Admin que fez a ação; nulo quando foi o sistema (ADMAUTH-43). */
   atorId: string | null;

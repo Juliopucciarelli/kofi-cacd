@@ -1,8 +1,10 @@
 import type { AssuntoDoRaioX } from '@kofi/core';
 import type { AcaoEmMassaReq, ExclusaoRaioXRes, NoDoRaioX, Recusado } from '@kofi/contracts';
 import { obterPrisma } from '../cliente.js';
-import { Prisma } from '../gerado/prisma/client.js';
-import { registrarAuditoria } from './auditoria.js';
+import type { Prisma } from '../gerado/prisma/client.js';
+import { type AtorAuditoria, registrarAuditoria } from './auditoria.js';
+import { naoEncontrados } from './em-massa.js';
+import { existeEm, type Referencia } from './referencias.js';
 import { travarImportacoesDoConcurso } from './travas.js';
 
 type EscopoPrisma = Prisma.assuntosCreateManyInput['escopo_fase'];
@@ -90,8 +92,6 @@ export async function listarArvore(concursoId: string): Promise<NoDoRaioX[]> {
      ORDER BY a.ordem_edital, a.codigo`;
 }
 
-type Referencia = { tabela: string; coluna: string };
-
 /** Os vínculos de questão e apostila: com um deles, o nó é recusado com "Tem questões ou apostilas." (ARVORE-37). */
 const VINCULOS_DE_CONTEUDO: readonly Referencia[] = [
   { tabela: 'questao_assuntos', coluna: 'assunto_id' },
@@ -118,14 +118,6 @@ export const REFERENCIAS_DE_ASSUNTO: readonly Referencia[] = [
 
 const DADOS_LIGADOS = REFERENCIAS_DE_ASSUNTO.filter((referencia) => !VINCULOS_DE_CONTEUDO.includes(referencia));
 
-/** `EXISTS` em alguma das tabelas, pela coluna que aponta para o id. Os nomes vêm das listas acima, nunca do pedido. */
-function existeEm(referencias: readonly Referencia[], id: string): Prisma.Sql {
-  return Prisma.join(
-    referencias.map(({ tabela, coluna }) => Prisma.sql`EXISTS (SELECT 1 FROM ${Prisma.raw(tabela)} WHERE ${Prisma.raw(coluna)} = ${id}::uuid)`),
-    ' OR ',
-  );
-}
-
 /** Por que o nó não pode sair, na ordem de ARVORE-37, ou nulo quando nada o prende. */
 async function motivoParaFicar(tx: Prisma.TransactionClient, id: string): Promise<Recusado['motivo'] | null> {
   const [uso] = await tx.$queryRaw<{ filhos: boolean; vinculos: boolean; dados: boolean }[]>`
@@ -138,9 +130,6 @@ async function motivoParaFicar(tx: Prisma.TransactionClient, id: string): Promis
   return null;
 }
 
-/** Quem fez a ação, para a auditoria (ARVORE-39). */
-type Ator = { id: string; ip: string | null };
-
 type NoTravado = { id: string; codigo: string; nome: string; nivel: number };
 
 /**
@@ -150,7 +139,7 @@ type NoTravado = { id: string; codigo: string; nome: string; nivel: number };
  * filhos marcados saíram antes já não tem filho quando chega a vez dele. Cada nó excluído grava
  * `assuntos.excluido` com código, nome e nível (ARVORE-39). A `vw_atlas` fica para quem chama, fora da transação.
  */
-export async function excluirAssuntos(pedido: AcaoEmMassaReq, ator: Ator): Promise<ExclusaoRaioXRes> {
+export async function excluirAssuntos(pedido: AcaoEmMassaReq, ator: AtorAuditoria): Promise<ExclusaoRaioXRes> {
   return obterPrisma().$transaction(async (tx) => {
     await travarImportacoesDoConcurso(tx, pedido.concursoId);
     const travados = await tx.$queryRaw<NoTravado[]>`
@@ -159,8 +148,7 @@ export async function excluirAssuntos(pedido: AcaoEmMassaReq, ator: Ator): Promi
        WHERE concurso_id = ${pedido.concursoId}::uuid AND id = ANY(${pedido.ids}::uuid[])
        ORDER BY id
          FOR UPDATE`;
-    const achados = new Set(travados.map(({ id }) => id));
-    const recusados: Recusado[] = pedido.ids.filter((id) => !achados.has(id)).map((id) => ({ id, codigo: null, motivo: 'nao_encontrado' }));
+    const recusados = naoEncontrados(pedido.ids, travados);
     let excluidos = 0;
     for (const no of [...travados].sort((a, b) => b.nivel - a.nivel)) {
       const motivo = await motivoParaFicar(tx, no.id);

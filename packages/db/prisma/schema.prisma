@@ -348,6 +348,7 @@ model concursos {
   sessoes_treino_livre   sessoes_treino_livre[]
   simulados              simulados[]
   vouchers               vouchers[]
+  usuarios_que_escolheram usuarios[]              @relation("usuarios_concurso_escolhido")
 }
 
 model configuracoes {
@@ -1085,9 +1086,12 @@ model usuarios {
   termos_versao_aceita                                     String?                       @db.VarChar(32)
   termos_aceito_em                                         DateTime?                     @db.Timestamptz(6)
   boas_vindas_vista_em                                     DateTime?                     @db.Timestamptz(6)
+  /// O concurso que o aluno escolheu no primeiro acesso; gravado uma vez, sem troca nesta onda (AD-021).
+  concurso_escolhido_id                                    String?                       @db.Uuid
   ativo                                                    Boolean                       @default(true)
   created_at                                               DateTime                      @default(now()) @db.Timestamptz(6)
   updated_at                                               DateTime                      @default(now()) @db.Timestamptz(6)
+  concurso_escolhido                                       concursos?                    @relation("usuarios_concurso_escolhido", fields: [concurso_escolhido_id], references: [id], onUpdate: NoAction)
   agenda_ausencias                                         agenda_ausencias[]
   ajuda_votos                                              ajuda_votos[]
   alerta_leituras                                          alerta_leituras[]

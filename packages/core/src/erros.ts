@@ -34,6 +34,8 @@ export const CODIGOS_ERRO = {
   apostila_ja_lida: { status: 409, mensagem: 'Apostila já lida por alunos. Arquive em vez de excluir.' },
   // Sessão encerrada pelo limite de 2 sessões do aluno; texto literal da PRD (REQ-001, AUTH-14).
   sessao_outro_dispositivo: { status: 401, mensagem: 'Sua conta foi acessada em outro dispositivo' },
+  // O concurso do aluno é escolhido uma vez, sem troca nesta onda (CHECKOUT-06, AD-021).
+  concurso_ja_escolhido: { status: 409, mensagem: 'Você já escolheu seu concurso.' },
 } as const;
 
 export type CodigoErro = keyof typeof CODIGOS_ERRO;

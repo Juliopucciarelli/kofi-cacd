@@ -25,3 +25,4 @@ export { CAMPO_DO_PASSAPORTE, CODIGOS_PASSAPORTE, type CodigoPassaporte, LerPrec
 export { type ChaveConfiguracao, ESQUEMAS_CONFIGURACAO, type ValorConfiguracao } from './configuracoes.js';
 export { RespostaErro } from './erros.js';
 export { EVENTOS_PRODUTO, type NomeEventoProduto } from './eventos.js';
+export { ConcursoEscolhidoRes, EscolherConcursoReq } from './destravamento.js';

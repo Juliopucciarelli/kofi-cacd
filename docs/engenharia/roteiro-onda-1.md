@@ -99,7 +99,7 @@
 | Feature | Entrega | REQ | RN | NFR | Tamanho | Depende de |
 |---|---|---|---|---|---|---|
 | `req-023a-planos-e-precos` | Preço cheio dos 2 Passaportes por concurso e desconto do Pix; avulsos inativos; sem tabela de acréscimo (AD-019) | 23 (preços) | 022, 033 | 012 | Large + D | 015 |
-| `req-011a-modal-destravamento` | Modal com Passaportes e avulso do contexto, vindos da API | 11 (modal) | 029, 030 | — | Large + D | 001, 023a, 029 |
+| `req-011a-modal-destravamento` | Concurso escolhido do aluno, botão "Upgrade" no cabeçalho, modal com os Passaportes que o aluno ainda não tem, vindos da API, e passo de aceite sem pagamento (AD-021) | 11 (modal) | 029, 030 | — | Large + D | 001, 023a, 029 |
 | `req-011b-checkout-pix-ativacao` | Dados fiscais cifrados, aceite, Pix, webhook idempotente, ativação da licença | 11 (Pix) | 014, 015, 024, 025, 042 | 006, 008, 014 | Complex | 011a |
 | `req-011c-checkout-cartao-parcelado` | Cartão tokenizado, 1x a 12x com preço fixo | 11 (cartão) | 014, 033 | 006, 014 | Complex | 011b |
 | `req-011d-nfse` | Emissão de NFS-e por pagamento (escopo depende da pergunta 13) | 11 (NFS-e) | 042 | 008, 014 | Complex | 011b |
@@ -256,5 +256,5 @@ Quase todas as perguntas trazem uma recomendação. Se concordarem, basta respon
 
 ## 7. Próximos passos
 
-1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` e a `019a` estão concluídas, com as cargas reais das questões e das apostilas na `kofi` pendentes com o dono; o M1 fechou; a `023a` (M2) está construída e fecha com o `check_proofs` verde; a próxima é a `017b`, trazida do M6 (AD-020), e depois a `011a`. A `028a` está adiada (AD-013).
+1. Seguir a fila da seção 3: `000a`, `000b`, `029`, `015`, `001` e `017a` estão concluídas; a `018a` e a `019a` estão concluídas, com as cargas reais das questões e das apostilas na `kofi` pendentes com o dono; o M1 fechou; no M2, a `023a` e a `017b`, trazida do M6 (AD-020), estão concluídas; a `011a` está em especificação. A `028a` está adiada (AD-013).
 2. Responder às demais perguntas até a feature de cada uma começar. As mais próximas são a 21 (`000b`) e a 23 e a 24 (`015`); a 10 e a 11 foram resolvidas pela AD-019.

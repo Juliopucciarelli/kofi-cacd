@@ -21,6 +21,7 @@ const ROTULOS_ACAO_AUDITORIA = {
   // Exclusão e movimento em massa de questões (ARVORE-48).
   'questoes.apagada': 'Questão apagada',
   'questoes.desativada': 'Questão desativada',
+  'questoes.movida': 'Questão movida',
   // Importação de apostilas (CONTEUDO-23).
   'conteudos.importacao_iniciada': 'Importação de apostilas iniciada',
   'conteudos.importacao_concluida': 'Importação de apostilas concluída',

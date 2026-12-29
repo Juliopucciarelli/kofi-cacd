@@ -1,10 +1,10 @@
 import { type AnaliseQuestoes, pacotesDeQuestoes, type QuestaoDaImportacao, type ReferenciasImportacao } from '@kofi/core';
-import type { AcaoEmMassaReq, ExclusaoQuestoesRes } from '@kofi/contracts';
+import type { AcaoEmMassaReq, ExclusaoQuestoesRes, MoverReq, MovimentoRes } from '@kofi/contracts';
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
 import { type AtorAuditoria, registrarAuditoria } from './auditoria.js';
 import { trechoSemAcento } from './busca.js';
-import { naoEncontrados } from './em-massa.js';
+import { lerDestino, naoEncontrados } from './em-massa.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 import { existeEm, type Referencia } from './referencias.js';
 import { travarImportacoesDoConcurso } from './travas.js';
@@ -317,6 +317,36 @@ export async function excluirQuestoes(pedido: AcaoEmMassaReq, ator: AtorAuditori
       }
     }
     return resumo;
+  });
+}
+
+/**
+ * Move as questões marcadas para um subtópico numa transação só (ARVORE-46, Q3): o destino é conferido antes
+ * de tudo (ARVORE-47), e cada questão troca todos os vínculos por um só, o destino como principal, então
+ * nenhuma fica sem subtópico nem ligada a outro concurso (ARVORE-57, N2). A trava das importações vem
+ * primeiro (Q14). Toda questão travada passa pelo mesmo caminho, inclusive a que já estava só no destino, e
+ * grava `questoes.movida` com os subtópicos antes e depois (ARVORE-48).
+ */
+export async function moverQuestoes(pedido: MoverReq, ator: AtorAuditoria): Promise<MovimentoRes> {
+  return obterPrisma().$transaction(async (tx) => {
+    const destino = await lerDestino(tx, pedido.concursoId, pedido.subtopicoId);
+    await travarImportacoesDoConcurso(tx, pedido.concursoId);
+    const travadas = await travarQuestoes(tx, pedido.concursoId, pedido.ids);
+    for (const questao of travadas) {
+      const antes = { codigo: questao.codigo, subtopicos: await subtopicosDa(tx, questao.id), ativa: questao.ativa };
+      await tx.questao_assuntos.deleteMany({ where: { questao_id: questao.id } });
+      await tx.questao_assuntos.create({ data: { questao_id: questao.id, assunto_id: destino.id, principal: true } });
+      await registrarAuditoria(tx, {
+        atorId: ator.id,
+        acao: 'questoes.movida',
+        entidade: 'questoes',
+        entidadeId: questao.id,
+        antes,
+        depois: { ...antes, subtopicos: [destino.codigo] },
+        ip: ator.ip,
+      });
+    }
+    return { movidas: travadas.length, recusados: naoEncontrados(pedido.ids, travadas) };
   });
 }
 

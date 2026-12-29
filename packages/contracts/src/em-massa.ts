@@ -34,3 +34,13 @@ export type ExclusaoRaioXRes = z.infer<typeof ExclusaoRaioXRes>;
 export const ExclusaoQuestoesRes = z.object({ apagadas: z.number().int(), desativadas: z.number().int(), recusados: z.array(Recusado) });
 
 export type ExclusaoQuestoesRes = z.infer<typeof ExclusaoQuestoesRes>;
+
+/** Os itens marcados e o subtópico (nível 3) do mesmo concurso para onde eles vão (ARVORE-46, ARVORE-47). */
+export const MoverReq = AcaoEmMassaReq.extend({ subtopicoId: z.uuid() });
+
+export type MoverReq = z.infer<typeof MoverReq>;
+
+/** O resumo de um movimento em massa (ARVORE-46, ARVORE-51). */
+export const MovimentoRes = z.object({ movidas: z.number().int(), recusados: z.array(Recusado) });
+
+export type MovimentoRes = z.infer<typeof MovimentoRes>;

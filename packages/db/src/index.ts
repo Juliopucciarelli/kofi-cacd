@@ -49,6 +49,7 @@ export {
 export {
   contarQuestoesPorTipo,
   excluirQuestoes,
+  moverQuestoes,
   gravarImportacaoQuestoes,
   lerReferenciasImportacao,
   listarQuestoes,

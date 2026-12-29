@@ -5,6 +5,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ARVORE_FALSA, idFalso } from '../../../../teste/arvore-falsa';
 import { envioFeito, responderFetch } from '../../../../teste/fetch-falso';
 import { ListaQuestoes } from './lista-questoes';
 
@@ -30,7 +31,7 @@ function abrir(lista: ListaQuestoesRes = LISTA, busca = '?concurso=c1') {
   render(
     <NuqsTestingAdapter searchParams={busca}>
       <ProvedorFeedback />
-      <ListaQuestoes concursoId={CONCURSO} lista={lista} />
+      <ListaQuestoes concursoId={CONCURSO} lista={lista} arvore={ARVORE_FALSA} />
     </NuqsTestingAdapter>,
   );
   return { caixa: (nome: string) => screen.getByRole('checkbox', { name: nome }) as HTMLInputElement };
@@ -106,5 +107,28 @@ describe('lista de questões', () => {
     expect(recarregar).toHaveBeenCalled();
     expect(caixa('Marcar Q-001').checked).toBe(false);
     expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('ARVORE-46 "Mover" abre "Mover para outro subtópico", envia as marcadas com o subtópico escolhido e mostra "N movidas."', async () => {
+    const espiao = responderFetch({ movidas: 2, recusados: [] });
+    const usuario = userEvent.setup();
+    const { caixa } = abrir();
+
+    for (const codigo of ['Q-001', 'Q-003']) await usuario.click(caixa(`Marcar ${codigo}`));
+    await usuario.click(within(screen.getByRole('toolbar', { name: 'Ações em massa' })).getByRole('button', { name: 'Mover' }));
+    const modal = screen.getByRole('dialog', { name: 'Mover para outro subtópico' });
+    const escolher = (rotulo: string, n: number) => usuario.selectOptions(within(modal).getByRole('combobox', { name: rotulo }), idFalso(n));
+    await escolher('Frente', 5);
+    await escolher('Item', 6);
+    await escolher('Subtópico', 7);
+    await usuario.click(within(modal).getByRole('button', { name: 'Mover' }));
+
+    expect(await screen.findByText('2 movidas.')).toBeTruthy();
+    expect([envioFeito(espiao), recarregar.mock.calls.length > 0, caixa('Marcar Q-003').checked, screen.queryByRole('dialog')]).toEqual([
+      ['/api/v1/admin/questoes/movimentos', 'POST', { concursoId: CONCURSO, ids: [linha(1).id, linha(3).id], subtopicoId: idFalso(7) }],
+      true,
+      false,
+      null,
+    ]);
   });
 });

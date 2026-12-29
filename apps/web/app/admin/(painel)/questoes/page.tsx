@@ -13,7 +13,7 @@ import { TelaQuestoes } from './tela-questoes';
 export default async function PaginaQuestoes({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const concursoPedido = await abrirPaginaDeImportacao(searchParams);
   const { pagina, frente, tipo, situacao, q } = lerParametrosListaQuestoes(await searchParams);
-  const { concursos, concursoId, totais, ultima, frentes, lista } = await painelQuestoes(concursoPedido, {
+  const { concursos, concursoId, totais, ultima, frentes, arvore, lista } = await painelQuestoes(concursoPedido, {
     pagina: pagina ?? undefined,
     frente: frente ?? undefined,
     tipo: tipo ?? undefined,
@@ -30,7 +30,7 @@ export default async function PaginaQuestoes({ searchParams }: { searchParams: P
           ['Discursiva', totais.discursiva],
         ]}
       />
-      {lista && <ListaQuestoes concursoId={concursoId} lista={lista} frentes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))} />}
+      {lista && <ListaQuestoes concursoId={concursoId} lista={lista} arvore={arvore} frentes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))} />}
     </TelaQuestoes>
   );
 }

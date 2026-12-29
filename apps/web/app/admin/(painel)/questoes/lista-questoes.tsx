@@ -1,14 +1,12 @@
 'use client';
 
-import { ExclusaoQuestoesRes, type ListaQuestoesRes, MovimentoRes, type NoDoRaioX } from '@kofi/contracts';
-import { BarraBusca, BarraFiltros, type ColunaTabela, EstadoVazio, ModalConfirmacao, Paginacao, Selo, TabelaDados } from '@kofi/ui';
+import { ExclusaoQuestoesRes, type ListaQuestoesRes, type NoDoRaioX } from '@kofi/contracts';
+import { BarraBusca, BarraFiltros, type ColunaTabela, EstadoVazio, Paginacao, Selo, TabelaDados } from '@kofi/ui';
 import { SearchX } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
-import { useCallback, useState, useTransition } from 'react';
-import { BarraEmMassa } from '../_em-massa/barra-em-massa';
-import { ModalMover } from '../_em-massa/modal-mover';
-import { ResumoEmMassa } from '../_em-massa/resumo-em-massa';
-import { fraseDosRecusados, useAcaoEmMassa } from '../_em-massa/use-acao-em-massa';
+import { useCallback, useTransition } from 'react';
+import { AcoesEmMassa } from '../_em-massa/acoes-em-massa';
+import { fraseDosRecusados } from '../_em-massa/use-acao-em-massa';
 import { useSelecaoDaPagina } from '../_em-massa/use-selecao-da-pagina';
 import { enderecoDaListaQuestoes, PARAMETROS_LISTA_QUESTOES } from './parametros-lista';
 
@@ -34,6 +32,18 @@ const COLUNAS: ColunaTabela<Questao>[] = [
   { id: 'ano', titulo: 'Ano', celula: (linha) => (linha.ano === null ? '—' : String(linha.ano)) },
   { id: 'situacao', titulo: 'Situação', celula: (linha) => <Selo variante={linha.ativa ? 'sucesso' : 'neutro'}>{linha.ativa ? 'Ativa' : 'Inativa'}</Selo> },
 ];
+
+/** A exclusão em massa de questões: apaga as sem uso e desativa as em uso (ARVORE-43, ARVORE-44). */
+const EXCLUSAO = {
+  caminho: '/api/v1/admin/questoes/exclusoes',
+  esquema: ExclusaoQuestoesRes,
+  titulo: 'Excluir questões',
+  pergunta: (quantas: number) => `Excluir as ${quantas} questões selecionadas? As que algum aluno já usou ficam inativas; as outras são apagadas.`,
+  resumir: (resposta: ExclusaoQuestoesRes) => ({
+    frases: [`${resposta.apagadas} apagadas.`, `${resposta.desativadas} desativadas.`, ...fraseDosRecusados(resposta.recusados, 'recusadas')],
+    recusados: resposta.recusados,
+  }),
+};
 
 function resumoDaBusca(total: number, comFiltros: boolean): string {
   const base = total === 1 ? '1 questão' : `${total} questões`;
@@ -67,21 +77,6 @@ export function ListaQuestoes({ concursoId, lista, frentes = [], arvore = [] }: 
   const aoBuscar = useCallback((novo: string) => void mudar({ q: novo || null, pagina: null }), [mudar]);
   const limpar = () => void mudar({ frente: null, tipo: null, situacao: null, q: null, pagina: null });
 
-  const [excluindo, setExcluindo] = useState(false);
-  const { resumo, enviar } = useAcaoEmMassa(() => selecionar(new Set()));
-  const excluir = async () => {
-    await enviar('/api/v1/admin/questoes/exclusoes', { concursoId, ids: [...selecionadas] }, ExclusaoQuestoesRes, (resposta) => ({
-      frases: [`${resposta.apagadas} apagadas.`, `${resposta.desativadas} desativadas.`, ...fraseDosRecusados(resposta.recusados, 'recusadas')],
-      recusados: resposta.recusados,
-    }));
-    setExcluindo(false);
-  };
-  const [movendo, setMovendo] = useState(false);
-  const mover = (subtopicoId: string) =>
-    enviar('/api/v1/admin/questoes/movimentos', { concursoId, ids: [...selecionadas], subtopicoId }, MovimentoRes, (resposta) => ({
-      frases: [`${resposta.movidas} movidas.`, ...fraseDosRecusados(resposta.recusados, 'recusadas')],
-      recusados: resposta.recusados,
-    }));
 
   return (
     <section aria-labelledby="titulo-questoes" className="flex flex-col gap-4">
@@ -110,8 +105,14 @@ export function ListaQuestoes({ concursoId, lista, frentes = [], arvore = [] }: 
           },
         ]}
       />
-      {resumo && <ResumoEmMassa key={JSON.stringify(resumo)} {...resumo} />}
-      <BarraEmMassa selecionadas={selecionadas.size} aoMover={() => setMovendo(true)} aoExcluir={() => setExcluindo(true)} />
+      <AcoesEmMassa
+        concursoId={concursoId}
+        arvore={arvore}
+        selecionadas={selecionadas}
+        limpar={() => selecionar(new Set())}
+        exclusao={EXCLUSAO}
+        caminhoDoMovimento="/api/v1/admin/questoes/movimentos"
+      />
       <div aria-busy={carregando || undefined} className={carregando ? 'opacity-60' : undefined}>
         {lista.total === 0 && comFiltros ? (
           <EstadoVazio
@@ -132,15 +133,6 @@ export function ListaQuestoes({ concursoId, lista, frentes = [], arvore = [] }: 
         )}
       </div>
       <Paginacao pagina={lista.pagina} totalPaginas={lista.totalPaginas} hrefDaPagina={(pagina) => enderecoDaListaQuestoes('/admin/questoes', { ...parametros, pagina })} />
-      <ModalConfirmacao
-        aberto={excluindo}
-        aoMudar={setExcluindo}
-        titulo="Excluir questões"
-        descricao={`Excluir as ${selecionadas.size} questões selecionadas? As que algum aluno já usou ficam inativas; as outras são apagadas.`}
-        rotuloConfirmar="Excluir"
-        aoConfirmar={excluir}
-      />
-      <ModalMover aberto={movendo} aoMudar={setMovendo} arvore={arvore} aoMover={mover} />
     </section>
   );
 }

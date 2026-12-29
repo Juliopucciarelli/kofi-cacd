@@ -94,7 +94,8 @@ sequenceDiagram
   - `moverQuestoes(pedido, ator): Promise<MovimentoRes>` - transação: confere o destino (`assuntos` nível 3 do concurso; senão `ErroDominio('entrada_invalida')` antes de travar, ARVORE-47); trava as questões; para cada uma, `DELETE FROM questao_assuntos WHERE questao_id = $1` e `INSERT (questao_id, subtopicoId, principal = true)`; auditoria `questoes.movida` com os subtópicos antes e depois. Toda questão travada passa por esse caminho, inclusive a que já tem só o destino: cada "movida" do resumo tem a sua linha de auditoria (ARVORE-46, ARVORE-48).
   - `REFERENCIAS_DE_QUESTAO` exportada para o teste de cobertura.
 - `consultas/conteudos.ts`:
-  - `excluirNaTx(tx, id, atual: Retrato, ator): Promise<'excluida' | 'ja_lida'>` - privada: confere `conclusoes_aula`; lida devolve `'ja_lida'` sem `throw` e sem escrita; senão `DELETE` e auditoria `conteudos.excluido`. `excluirApostila` passa a chamá-la e converte `'ja_lida'` em `ErroDominio('apostila_ja_lida')`, sem mudar o comportamento de CONTEUDO-20.
+  - `excluirNaTx(tx, id, antes, ator): Promise<'excluida' | 'ja_lida'>` - privada: confere `conclusoes_aula`; lida devolve `'ja_lida'` sem `throw` e sem escrita; senão `DELETE` e auditoria `conteudos.excluido` com o retrato `antes` dado. `excluirApostila` passa a chamá-la com `retratoDaApostila(atual)` e converte `'ja_lida'` em `ErroDominio('apostila_ja_lida')`, sem mudar o comportamento de CONTEUDO-20 nem de CONTEUDO-23; a exclusão em massa passa `{ codigo, subtopico }` (ARVORE-52).
+  - O começo comum das ações em massa fica em `consultas/em-massa.ts`: `travarItens(tx, pedido, travar)` (trava das importações, itens travados, `nao_encontrado` dos que faltam) e `lerDestino(tx, concursoId, subtopicoId)` (ARVORE-47).
   - `excluirApostilas(pedido, ator): Promise<ExclusaoApostilasRes>` - transação: trava as apostilas do concurso em ordem de id; por item, `excluirNaTx`, e `'ja_lida'` vira o recusado `ja_lida` (ARVORE-50, ARVORE-52).
   - `moverApostilas(pedido, ator): Promise<MovimentoRes>` - transação: confere o destino como acima; trava as apostilas; por item, código novo = `codigoDaApostila(destino.codigo, trilha)`; já existe outra apostila do concurso com esse código → `colide_no_destino`; senão `UPDATE conteudos SET codigo` e troca de `conteudo_assuntos`, auditoria `conteudos.movido` com `{ codigo, subtopico }` antes e depois (ARVORE-51, ARVORE-52). Os itens rodam em sequência, então duas apostilas da mesma trilha movidas para o mesmo subtópico: a primeira passa, a segunda colide.
 
@@ -126,7 +127,8 @@ sequenceDiagram
   - `resumo-em-massa.tsx` - o `Aviso` da página com as contagens e a lista dos recusados (código e texto do motivo); a seleção zera e a página faz `router.refresh()`.
   - `useSelecaoDaPagina(chaveDaPagina)` - o `Set` dos ids marcados, zerado quando a página ou um filtro muda.
 - `app/admin/(painel)/questoes/lista-questoes.tsx` - busca, filtros "Frente", "Tipo", "Situação", tabela com seleção, `Paginacao`, `EstadoVazio` "Nenhuma questão encontrada" (ARVORE-40, ARVORE-41); `parametros-lista.ts` próprio, no molde do de Conteúdos.
-- `app/admin/(painel)/conteudos/lista-apostilas.tsx` - recebe a seleção, a barra e os dois modais; o menu "Excluir" da linha fica como está (ARVORE-49).
+  - `acoes-em-massa.tsx` - `AcoesEmMassa`: o resumo, a barra, a confirmação da exclusão e o modal "Mover", ligados às rotas da lista; Questões e Conteúdos passam só a rota, a pergunta e as frases da exclusão.
+- `app/admin/(painel)/conteudos/lista-apostilas.tsx` - com a prop `emMassa: { concursoId, arvore }` (a página sempre passa), ganha a seleção e `AcoesEmMassa`; o menu "Excluir" da linha fica como está (ARVORE-49).
 - `app/admin/(painel)/raiox/colunas-raiox.tsx` - as três colunas, cada nó com caixa, código e nome (subtópico com os dois números); escolher uma frente ou um item é estado do navegador; "Excluir selecionados" com `ModalConfirmacao` (ARVORE-32 a ARVORE-36). Sem nós, a frase de ARVORE-34.
 
 ---

@@ -1,8 +1,10 @@
+import type { AcaoEmMassaReq, ExclusaoApostilasRes, MoverReq, MovimentoRes } from '@kofi/contracts';
 import { type ApostilaDaImportacao, type ArquivoRecusado, codigoDaApostila, ErroDominio, gerarId, pacotesDeApostilas } from '@kofi/core';
 import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
-import { registrarAuditoria } from './auditoria.js';
+import { type AtorAuditoria, registrarAuditoria } from './auditoria.js';
 import { trechoSemAcento } from './busca.js';
+import { lerDestino, travarItens } from './em-massa.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 
 /** Os subtópicos (nível 3) do Raio X do concurso, código → id, para ligar cada apostila ao dela (CONTEUDO-04). */
@@ -229,9 +231,87 @@ export async function editarApostila(id: string, dados: EdicaoApostila, ator: At
 export async function excluirApostila(id: string, ator: Ator): Promise<void> {
   await obterPrisma().$transaction(async (tx) => {
     const atual = await travarApostila(tx, id);
-    if ((await tx.conclusoes_aula.count({ where: { conteudo_id: id }, take: 1 })) > 0) throw new ErroDominio('apostila_ja_lida');
-    await tx.conteudos.delete({ where: { id } });
-    await registrarAuditoria(tx, { atorId: ator.id, acao: 'conteudos.excluido', entidade: 'conteudos', entidadeId: id, antes: retratoDaApostila(atual), depois: null, ip: ator.ip });
+    if ((await excluirNaTx(tx, id, retratoDaApostila(atual), ator)) === 'ja_lida') throw new ErroDominio('apostila_ja_lida');
+  });
+}
+
+/**
+ * Exclui uma apostila já travada, com a auditoria `conteudos.excluido` na mesma transação; a lida por algum aluno
+ * (`conclusoes_aula`) fica como está e volta `'ja_lida'`, sem escrita (CONTEUDO-20, ARVORE-50).
+ */
+async function excluirNaTx(tx: Prisma.TransactionClient, id: string, antes: Prisma.InputJsonObject, ator: Ator): Promise<'excluida' | 'ja_lida'> {
+  if ((await tx.conclusoes_aula.count({ where: { conteudo_id: id }, take: 1 })) > 0) return 'ja_lida';
+  await tx.conteudos.delete({ where: { id } });
+  await registrarAuditoria(tx, { atorId: ator.id, acao: 'conteudos.excluido', entidade: 'conteudos', entidadeId: id, antes, depois: null, ip: ator.ip });
+  return 'excluida';
+}
+
+type ApostilaTravada = { id: string; codigo: string; trilha: ApostilaDaLista['trilha']; subtopico: string | null };
+
+/** As apostilas do concurso entre as dadas, com o código do subtópico, travadas até o fim da transação, em ordem de id. */
+async function travarApostilas(tx: Prisma.TransactionClient, concursoId: string, ids: readonly string[]): Promise<ApostilaTravada[]> {
+  return tx.$queryRaw<ApostilaTravada[]>`
+    SELECT c.id::text AS id, c.codigo, c.trilha::text AS trilha,
+           (SELECT a.codigo FROM conteudo_assuntos ca JOIN assuntos a ON a.id = ca.assunto_id
+             WHERE ca.conteudo_id = c.id ORDER BY a.codigo LIMIT 1) AS subtopico
+      FROM conteudos c
+     WHERE c.concurso_id = ${concursoId}::uuid AND c.id = ANY(${ids}::uuid[])
+     ORDER BY c.id
+       FOR UPDATE OF c`;
+}
+
+/**
+ * Exclui as apostilas marcadas numa transação só, cada uma pelas regras da exclusão de uma (ARVORE-50): a lida
+ * por algum aluno é recusada como `ja_lida`. A trava das importações do concurso vem primeiro (Q14). Cada
+ * excluída grava `conteudos.excluido` com código e subtópico (ARVORE-52).
+ */
+export async function excluirApostilas(pedido: AcaoEmMassaReq, ator: AtorAuditoria): Promise<ExclusaoApostilasRes> {
+  return obterPrisma().$transaction(async (tx) => {
+    const { travadas, recusados } = await travarItens(tx, pedido, travarApostilas);
+    const resumo: ExclusaoApostilasRes = { excluidas: 0, recusados };
+    for (const apostila of travadas) {
+      const resultado = await excluirNaTx(tx, apostila.id, { codigo: apostila.codigo, subtopico: apostila.subtopico }, ator);
+      if (resultado === 'excluida') resumo.excluidas += 1;
+      else resumo.recusados.push({ id: apostila.id, codigo: apostila.codigo, motivo: 'ja_lida' });
+    }
+    return resumo;
+  });
+}
+
+/**
+ * Move as apostilas marcadas para um subtópico numa transação só (ARVORE-51, Q10): o destino é conferido antes de
+ * tudo (ARVORE-47); cada apostila ganha o código `<subtópico>-<TRILHA>` e o vínculo só com o destino, então
+ * nenhuma fica sem subtópico (ARVORE-57). A que colidiria com outra apostila do concurso com esse código é
+ * recusada como `colide_no_destino`; os itens rodam em ordem, então de duas da mesma trilha só a primeira passa.
+ * Cada movida grava `conteudos.movido` com código e subtópico antes e depois (ARVORE-52).
+ */
+export async function moverApostilas(pedido: MoverReq, ator: AtorAuditoria): Promise<MovimentoRes> {
+  return obterPrisma().$transaction(async (tx) => {
+    const destino = await lerDestino(tx, pedido.concursoId, pedido.subtopicoId);
+    const { travadas, recusados } = await travarItens(tx, pedido, travarApostilas);
+    const resumo: MovimentoRes = { movidas: 0, recusados };
+    for (const apostila of travadas) {
+      const codigo = codigoDaApostila(destino.codigo, apostila.trilha);
+      const outra = await tx.conteudos.findFirst({ where: { concurso_id: pedido.concursoId, codigo, id: { not: apostila.id } }, select: { id: true } });
+      if (outra) {
+        resumo.recusados.push({ id: apostila.id, codigo: apostila.codigo, motivo: 'colide_no_destino' });
+        continue;
+      }
+      await tx.conteudos.update({ where: { id: apostila.id }, data: { codigo, updated_at: new Date() } });
+      await tx.conteudo_assuntos.deleteMany({ where: { conteudo_id: apostila.id } });
+      await tx.conteudo_assuntos.create({ data: { conteudo_id: apostila.id, assunto_id: destino.id } });
+      await registrarAuditoria(tx, {
+        atorId: ator.id,
+        acao: 'conteudos.movido',
+        entidade: 'conteudos',
+        entidadeId: apostila.id,
+        antes: { codigo: apostila.codigo, subtopico: apostila.subtopico },
+        depois: { codigo, subtopico: destino.codigo },
+        ip: ator.ip,
+      });
+      resumo.movidas += 1;
+    }
+    return resumo;
   });
 }
 

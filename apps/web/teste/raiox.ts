@@ -28,6 +28,12 @@ export async function criarConcursoTeste(sigla: string): Promise<string> {
 
 type Rota = (requisicao: Request, contexto: { params: Promise<Record<string, string>> }) => Promise<Response>;
 
+/** POST com corpo JSON numa rota; devolve o status e o corpo da resposta já lido. */
+export async function postarELer(rota: Rota, caminho: string, corpo: unknown, cookie: string | null): Promise<{ status: number; corpo: Awaited<ReturnType<Response['json']>> }> {
+  const resposta = await postarNaRota(rota, caminho, corpo, cookie);
+  return { status: resposta.status, corpo: await resposta.json() };
+}
+
 /** POST com corpo JSON numa rota da importação; `cookie` nulo chama sem sessão. */
 export function postarNaRota(rota: Rota, caminho: string, corpo: unknown, cookie: string | null): Promise<Response> {
   return rota(

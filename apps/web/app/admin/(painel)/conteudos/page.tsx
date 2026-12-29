@@ -12,7 +12,7 @@ import { TelaConteudos } from './tela-conteudos';
 export default async function PaginaConteudos({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const concursoPedido = await abrirPaginaDeImportacao(searchParams);
   const { pagina, trilha, status, frente, q } = lerParametrosLista(await searchParams);
-  const { concursos, concursoId, ultima, frentes, lista } = await painelConteudos(concursoPedido, {
+  const { concursos, concursoId, ultima, frentes, arvore, lista } = await painelConteudos(concursoPedido, {
     pagina: pagina ?? undefined,
     trilha: trilha ?? undefined,
     status: status ?? undefined,
@@ -22,7 +22,13 @@ export default async function PaginaConteudos({ searchParams }: { searchParams: 
 
   return (
     <TelaConteudos concursos={concursos.map(({ id, nome }) => ({ valor: id, rotulo: nome }))} concursoId={concursoId} ultima={ultima}>
-      {lista && <ListaApostilas lista={lista} frentes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))} />}
+      {lista && (
+        <ListaApostilas
+          lista={lista}
+          frentes={frentes.map(({ id, codigo, nome }) => ({ valor: id, rotulo: `${codigo} · ${nome}` }))}
+          emMassa={{ concursoId, arvore }}
+        />
+      )}
     </TelaConteudos>
   );
 }

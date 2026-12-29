@@ -4,7 +4,7 @@ import { obterPrisma } from '../cliente.js';
 import { Prisma } from '../gerado/prisma/client.js';
 import { type AtorAuditoria, registrarAuditoria } from './auditoria.js';
 import { trechoSemAcento } from './busca.js';
-import { lerDestino, naoEncontrados } from './em-massa.js';
+import { lerDestino, naoEncontrados, travarItens } from './em-massa.js';
 import { erroSemConteudo, gravarImportacao } from './importacoes.js';
 import { existeEm, type Referencia } from './referencias.js';
 import { travarImportacoesDoConcurso } from './travas.js';
@@ -330,8 +330,7 @@ export async function excluirQuestoes(pedido: AcaoEmMassaReq, ator: AtorAuditori
 export async function moverQuestoes(pedido: MoverReq, ator: AtorAuditoria): Promise<MovimentoRes> {
   return obterPrisma().$transaction(async (tx) => {
     const destino = await lerDestino(tx, pedido.concursoId, pedido.subtopicoId);
-    await travarImportacoesDoConcurso(tx, pedido.concursoId);
-    const travadas = await travarQuestoes(tx, pedido.concursoId, pedido.ids);
+    const { travadas, recusados } = await travarItens(tx, pedido, travarQuestoes);
     for (const questao of travadas) {
       const antes = { codigo: questao.codigo, subtopicos: await subtopicosDa(tx, questao.id), ativa: questao.ativa };
       await tx.questao_assuntos.deleteMany({ where: { questao_id: questao.id } });
@@ -346,7 +345,7 @@ export async function moverQuestoes(pedido: MoverReq, ator: AtorAuditoria): Prom
         ip: ator.ip,
       });
     }
-    return { movidas: travadas.length, recusados: naoEncontrados(pedido.ids, travadas) };
+    return { movidas: travadas.length, recusados };
   });
 }
 

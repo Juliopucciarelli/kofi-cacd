@@ -35,6 +35,11 @@ export const ExclusaoQuestoesRes = z.object({ apagadas: z.number().int(), desati
 
 export type ExclusaoQuestoesRes = z.infer<typeof ExclusaoQuestoesRes>;
 
+/** O resumo da exclusão de apostilas: as lidas por alunos ficam e são recusadas (ARVORE-50). */
+export const ExclusaoApostilasRes = z.object({ excluidas: z.number().int(), recusados: z.array(Recusado) });
+
+export type ExclusaoApostilasRes = z.infer<typeof ExclusaoApostilasRes>;
+
 /** Os itens marcados e o subtópico (nível 3) do mesmo concurso para onde eles vão (ARVORE-46, ARVORE-47). */
 export const MoverReq = AcaoEmMassaReq.extend({ subtopicoId: z.uuid() });
 

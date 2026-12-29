@@ -65,7 +65,8 @@ describe('página "Conteúdos"', () => {
     const html = 'html' in pagina ? pagina.html : '';
     const tabela = /<table aria-label="Apostilas".*?<\/table>/s.exec(html)?.[0] ?? '';
     const celulas = [...tabela.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, conteudo]) => conteudo?.replace(/<[^>]+>/g, ''));
-    expect(celulas).toEqual(['Código', 'Título', 'Trilha', 'Status', 'Duração', 'Versão', 'Ações', 'DI-1.A-AVANCADO', 'Diplomacia e Itamaraty', 'Avançada', 'Rascunho', '90 min', '1', '']);
+    // A primeira célula do cabeçalho e de cada linha é a caixa de marcar (ARVORE-49).
+    expect(celulas).toEqual(['', 'Código', 'Título', 'Trilha', 'Status', 'Duração', 'Versão', 'Ações', '', 'DI-1.A-AVANCADO', 'Diplomacia e Itamaraty', 'Avançada', 'Rascunho', '90 min', '1', '']);
     expect(html).toContain('1 apostila, em ordem de código');
   });
 

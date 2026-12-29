@@ -30,6 +30,8 @@ const ROTULOS_ACAO_AUDITORIA = {
   'conteudos.criado': 'Apostila criada',
   'conteudos.editado': 'Apostila editada',
   'conteudos.excluido': 'Apostila excluída',
+  // Movimento em massa de apostilas (ARVORE-52).
+  'conteudos.movido': 'Apostila movida',
   // Preços dos Passaportes e desconto do Pix do concurso (PLANOS-08).
   'planos.preco_alterado': 'Preço do plano alterado',
   'concursos.desconto_pix_alterado': 'Desconto do Pix alterado',

@@ -1,6 +1,6 @@
 'use client';
 
-import { ApostilaExcluidaRes, type ListaApostilasRes } from '@kofi/contracts';
+import { ApostilaExcluidaRes, ExclusaoApostilasRes, type ListaApostilasRes, type NoDoRaioX } from '@kofi/contracts';
 import {
   BarraBusca,
   BarraFiltros,
@@ -20,6 +20,9 @@ import { useRouter } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 import { useCallback, useState, useTransition } from 'react';
 import { apiCliente } from '../../../../cliente/api-cliente';
+import { AcoesEmMassa } from '../_em-massa/acoes-em-massa';
+import { fraseDosRecusados } from '../_em-massa/use-acao-em-massa';
+import { useSelecaoDaPagina } from '../_em-massa/use-selecao-da-pagina';
 import { enderecoDaLista, PARAMETROS_LISTA } from './parametros-lista';
 import { rotuloDe, STATUS, TRILHAS } from './rotulos';
 
@@ -63,19 +66,37 @@ type PropsLista = {
   lista: ListaApostilasRes;
   /** As frentes do Raio X do concurso, para o filtro "Frente" (ADMIMP-15); sem Raio X, nenhuma. */
   frentes?: { valor: string; rotulo: string }[];
+  /** O concurso e o Raio X dele, para marcar linhas, excluir e mover em massa; sem isso, a lista só lista. */
+  emMassa?: { concursoId: string; arvore: readonly NoDoRaioX[] };
+};
+
+/** A exclusão em massa de apostilas: as lidas por alunos são recusadas (ARVORE-50). */
+const EXCLUSAO = {
+  caminho: '/api/v1/admin/conteudos/exclusoes',
+  esquema: ExclusaoApostilasRes,
+  titulo: 'Excluir apostilas',
+  pergunta: (quantas: number) => `Excluir as ${quantas} apostilas selecionadas? As já lidas por alunos não serão excluídas.`,
+  resumir: (resposta: ExclusaoApostilasRes) => ({
+    frases: [`${resposta.excluidas} excluídas.`, ...fraseDosRecusados(resposta.recusados, 'recusadas')],
+    recusados: resposta.recusados,
+  }),
 };
 
 /**
  * A lista de apostilas do concurso: busca, filtros de trilha, status e frente e a página, todos na URL; o
- * servidor filtra, ordena por código e conta (CONTEUDO-16, CONTEUDO-17, ADMIMP-15).
+ * servidor filtra, ordena por código e conta (CONTEUDO-16, CONTEUDO-17, ADMIMP-15). Com `emMassa`, as caixas
+ * marcam linhas da página visível, com "Mover" e "Excluir"; o menu da linha segue excluindo uma (ARVORE-49 a
+ * ARVORE-51).
  */
-export function ListaApostilas({ lista, frentes = [] }: PropsLista) {
+export function ListaApostilas({ lista, frentes = [], emMassa }: PropsLista) {
   const [carregando, iniciar] = useTransition();
   const [parametros, mudar] = useQueryStates(PARAMETROS_LISTA, { shallow: false, startTransition: iniciar });
   const termo = parametros.q ?? '';
   // A frente que não é do concurso o servidor ignora, e a tela também (ADMIMP-16).
   const frenteValida = frentes.some(({ valor }) => valor === parametros.frente);
   const comFiltros = Boolean(parametros.trilha || parametros.status || frenteValida || termo);
+  const [selecionadas, selecionar] = useSelecaoDaPagina(enderecoDaLista('', { ...parametros, pagina: lista.pagina }));
+  const selecao = emMassa ? { selecionados: selecionadas, aoMudar: selecionar, rotuloDaLinha: (linha: Apostila) => linha.codigo } : undefined;
 
   const aoBuscar = useCallback((novo: string) => void mudar({ q: novo || null, pagina: null }), [mudar]);
   const limpar = () => void mudar({ trilha: null, status: null, frente: null, q: null, pagina: null });
@@ -148,6 +169,15 @@ export function ListaApostilas({ lista, frentes = [] }: PropsLista) {
           { nome: 'frente', rotulo: 'Frente', rotuloTodos: 'Todas', opcoes: frentes, valor: frenteValida ? parametros.frente : null, aoMudar: (valor) => void mudar({ frente: valor, pagina: null }) },
         ]}
       />
+      {emMassa && (
+        <AcoesEmMassa
+          {...emMassa}
+          selecionadas={selecionadas}
+          limpar={() => selecionar(new Set())}
+          exclusao={EXCLUSAO}
+          caminhoDoMovimento="/api/v1/admin/conteudos/movimentos"
+        />
+      )}
       <div aria-busy={carregando || undefined} className={carregando ? 'opacity-60' : undefined}>
         {lista.total === 0 && comFiltros ? (
           <EstadoVazio
@@ -157,7 +187,14 @@ export function ListaApostilas({ lista, frentes = [] }: PropsLista) {
             acao={{ rotulo: 'Limpar filtros', aoClicar: limpar }}
           />
         ) : (
-          <TabelaDados rotulo="Apostilas" colunas={colunas} linhas={lista.linhas} chaveDaLinha={(linha) => linha.id} textoVazio="Nenhuma apostila neste concurso." />
+          <TabelaDados
+            rotulo="Apostilas"
+            colunas={colunas}
+            linhas={lista.linhas}
+            chaveDaLinha={(linha) => linha.id}
+            textoVazio="Nenhuma apostila neste concurso."
+            selecao={selecao}
+          />
         )}
       </div>
       <Paginacao

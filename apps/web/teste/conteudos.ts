@@ -45,6 +45,14 @@ export async function criarConcursoComFrentes(sigla: string, frentes: Record<str
   return { concursoId, ids };
 }
 
+/** Grava as apostilas dadas ligadas a um subtópico; devolve o id de cada uma, pelo código. */
+export async function criarApostilasNoSubtopico(concursoId: string, subtopicoId: string, apostilas: readonly ApostilaTeste[]): Promise<Record<string, string>> {
+  await criarApostilas(concursoId, apostilas);
+  await ligarApostilas(concursoId, Object.fromEntries(apostilas.map(({ codigo }) => [codigo, subtopicoId])));
+  const linhas = await obterPrisma().conteudos.findMany({ where: { concurso_id: concursoId, codigo: { in: apostilas.map(({ codigo }) => codigo) } }, select: { id: true, codigo: true } });
+  return Object.fromEntries(linhas.map(({ id, codigo }) => [codigo, id]));
+}
+
 /** Liga cada apostila do concurso, pelo código, ao subtópico dado. */
 export async function ligarApostilas(concursoId: string, vinculos: Record<string, string>): Promise<void> {
   const prisma = obterPrisma();

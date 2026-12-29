@@ -23,7 +23,7 @@ Antes da S1, fora de slice: commit `docs(specs)` com spec, design, review e task
   Where: `ExclusaoQuestoesRes`; `excluirQuestoes` e `REFERENCIAS_DE_QUESTAO` com o teste de cobertura; `questoes.apagada`, `questoes.desativada`; `excluirQuestoesDoAdmin`; `POST questoes/exclusoes`; `resumo-em-massa.tsx`; o "Excluir" com `ModalConfirmacao` em `lista-questoes.tsx`.
 - [x] **S4** Mover questões para outro subtópico - ARVORE-46, ARVORE-47, ARVORE-48, ARVORE-57
   Where: `MoverReq`, `MovimentoRes`; `moverQuestoes`; `questoes.movida`; `moverQuestoesDoAdmin`; `POST questoes/movimentos`; `modal-mover.tsx` (Frente → Item → Subtópico); `arvore` em `painelQuestoes`.
-- [ ] **S5** Apostilas: seleção, exclusão e movimento em massa - ARVORE-49, ARVORE-50, ARVORE-51, ARVORE-52
+- [x] **S5** Apostilas: seleção, exclusão e movimento em massa - ARVORE-49, ARVORE-50, ARVORE-51, ARVORE-52
   Where: `excluirNaTx` (e `excluirApostila` passa a usá-la), `excluirApostilas`, `moverApostilas`; `conteudos.movido`; `servidor/conteudos/em-massa.ts`; `POST conteudos/exclusoes` e `conteudos/movimentos`; seleção, barra e os dois modais em `lista-apostilas.tsx`; `arvore` em `painelConteudos`.
 - [ ] **S6** Regras comuns às seis rotas: limites, não encontrado, acesso e dado de aluno intacto - ARVORE-53, ARVORE-54, ARVORE-55, ARVORE-56
   Where: testes de integração que percorrem as 6 rotas (lote acima de 50, vazio, id inválido; item de outro concurso; sessão de aluno e sem sessão) e contam as tabelas de ARVORE-56 antes e depois das cinco ações; ajustes de código que esses testes apontarem.

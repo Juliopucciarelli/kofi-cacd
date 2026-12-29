@@ -64,6 +64,7 @@ None - every decision is answered under `## Answers`.
 - Q12 Auditoria por item ou por ação (perguntada com a spec, recomendação: uma linha por item afetado): "uma linha por item afetado" - criteria ARVORE-39, ARVORE-48, ARVORE-52
 - Q13 Questão numa sessão de treino livre (`sessoes_treino_livre.questoes_ids`, sem chave estrangeira) conta como em uso: "Não conta" - a opção dizia: apaga mesmo assim; a tela de treino (`005`), quando for construída, ignora os ids que não existem mais - criterion ARVORE-44; Out of Scope (treino livre)
 - Q14 Reimportação do CSV de uma questão desativada, movida ou apagada em massa: "O CSV prevalece (Recommended)" - a opção dizia: a importação continua como está, o arquivo é a fonte editorial e a prévia já conta essas questões como alteradas ou novas; ação em massa e importação do mesmo concurso passam uma de cada vez - Implicit-requirement dimensions (Concurrency, State-transition integrity); Out of Scope (reimportação)
+- Q15 Depois da execução, o usuário relatou "O Raio x não está listando os itens quando seleciono a frente"; à pergunta "Quando falhou, você clicou na caixa ou no nome?": "Na caixa" - a opção dizia: marcar a caixa também abre os itens da frente, e a linha inteira fica clicável, com a caixa só para marcar - criterion ARVORE-33
 
 ## User Stories
 
@@ -76,7 +77,7 @@ None - every decision is answered under `## Answers`.
 **Acceptance Criteria**:
 
 1. **ARVORE-32** WHEN o Admin abre `/admin/raiox` com um concurso escolhido THEN the system SHALL mostrar três colunas, "Frentes", "Itens" e "Subtópicos", e na coluna "Frentes" as frentes do concurso na ordem do Raio X, cada uma com código e nome.
-2. **ARVORE-33** WHEN o Admin escolhe uma frente THEN the system SHALL mostrar na coluna "Itens" os itens dela, e WHEN escolhe um item, na coluna "Subtópicos" os subtópicos dele, cada um com código, nome, o número de questões e o número de apostilas ligadas.
+2. **ARVORE-33** WHEN o Admin escolhe uma frente, pelo nome ou marcando a caixa dela, THEN the system SHALL mostrar na coluna "Itens" os itens dela, e WHEN escolhe um item, pelo nome ou pela caixa, na coluna "Subtópicos" os subtópicos dele, cada um com código, nome, o número de questões e o número de apostilas ligadas (Q15).
 3. **ARVORE-34** WHERE o concurso escolhido não tem Raio X, the system SHALL mostrar "Nenhum Raio X neste concurso." no lugar das colunas.
 4. **ARVORE-35** WHEN o Admin marca nós em qualquer coluna e usa "Excluir selecionados" THEN the system SHALL pedir confirmação com "Excluir os N itens selecionados do Raio X? Os que têm itens abaixo, questões, apostilas ou dados ligados não serão excluídos.", e "Cancelar" SHALL fechar a pergunta sem mudar nada.
 5. **ARVORE-36** WHEN o Admin confirma a exclusão THEN the system SHALL excluir os nós marcados que não estão em uso e mostrar "N excluídos." e, quando houver, "N recusados." com o código e o motivo de cada recusado.

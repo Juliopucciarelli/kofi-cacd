@@ -71,6 +71,16 @@ describe('ColunasRaioX', () => {
     expect(codigos('Subtópicos')).toEqual([]);
   });
 
+  it('ARVORE-33 marcar a caixa da frente também mostra os itens dela, e a do item os subtópicos dele', async () => {
+    const { usuario, coluna, codigos } = abrir();
+    await usuario.click(within(coluna('Frentes')).getByRole('checkbox', { name: 'Marcar DI' }));
+    expect(codigos('Itens')).toEqual(['DI-1Nome DI-1', 'DI-2Nome DI-2']);
+
+    await usuario.click(within(coluna('Itens')).getByRole('checkbox', { name: 'Marcar DI-1' }));
+    expect(codigos('Subtópicos').map((texto) => texto.slice(0, 6))).toEqual(['DI-1.A', 'DI-1.B']);
+    expect([within(coluna('Frentes')).getByRole('checkbox', { name: 'Marcar DI' }), within(coluna('Itens')).getByRole('checkbox', { name: 'Marcar DI-1' })].map((caixa) => (caixa as HTMLInputElement).checked)).toEqual([true, true]);
+  });
+
   it('ARVORE-34 sem Raio X, mostra "Nenhum Raio X neste concurso." no lugar das colunas', () => {
     abrir([]);
     expect(screen.getByText('Nenhum Raio X neste concurso.')).toBeTruthy();

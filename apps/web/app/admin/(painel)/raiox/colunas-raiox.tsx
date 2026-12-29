@@ -31,21 +31,25 @@ function Coluna({ titulo, nos, escolhido, aoEscolher, marcados, aoMarcar, textoV
       ) : (
         <ul className="flex flex-col">
           {nos.map((no) => (
-            <li key={no.id} className={`flex items-center gap-3 border-b border-borda px-4 py-2 last:border-b-0 ${escolhido === no.id ? 'bg-fundo-hover' : ''}`}>
+            <li key={no.id} className={`flex items-center gap-3 border-b border-borda px-4 last:border-b-0 ${escolhido === no.id ? 'bg-fundo-hover' : ''}`}>
               <input
                 type="checkbox"
                 aria-label={`Marcar ${no.codigo}`}
                 checked={marcados.has(no.id)}
-                onChange={(evento) => aoMarcar(no.id, evento.target.checked)}
+                onChange={(evento) => {
+                  aoMarcar(no.id, evento.target.checked);
+                  // Marcar uma frente ou um item também o escolhe, para os filhos aparecerem ao lado (Q15).
+                  if (evento.target.checked) aoEscolher?.(no.id);
+                }}
                 className="size-5 shrink-0 accent-primaria"
               />
               {aoEscolher ? (
-                <button type="button" aria-pressed={escolhido === no.id} onClick={() => aoEscolher(no.id)} className="flex min-w-0 flex-1 flex-col text-left">
+                <button type="button" aria-pressed={escolhido === no.id} onClick={() => aoEscolher(no.id)} className="flex min-w-0 flex-1 flex-col py-2 text-left">
                   <span className="font-semibold text-texto">{no.codigo}</span>
                   <span className="text-corpo text-texto-secundario">{no.nome}</span>
                 </button>
               ) : (
-                <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex min-w-0 flex-1 flex-col py-2">
                   <span className="font-semibold text-texto">{no.codigo}</span>
                   <span className="text-corpo text-texto-secundario">{no.nome}</span>
                   <span className="text-meta text-texto-secundario">
